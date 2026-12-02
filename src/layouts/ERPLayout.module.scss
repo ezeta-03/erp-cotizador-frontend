@@ -218,6 +218,22 @@
   min-width: 0;
 }
 
+/* Contador en el menú (p. ej. 4 pendientes), como en el ejemplo */
+.navBadge {
+  margin-left: auto;
+  margin-right: 0.6rem;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-danger);
+  color: #fff;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
 .navIcon {
   flex-shrink: 0;
 }

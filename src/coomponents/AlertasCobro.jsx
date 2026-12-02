@@ -4,6 +4,7 @@ import { HandCoins, RefreshCw } from "lucide-react";
 import { getAlertasCobro } from "../api/cuentas";
 import { monto } from "../utils/formato";
 import s from "./SolicitudesMargenPanel.module.scss";
+import DataTable from "../components/ui/DataTable";
 
 const montos = (obj) => Object.entries(obj || {}).map(([m, v]) => monto(v, m)).join(" · ");
 const fechaCorta = (iso) => (iso ? iso.split("-").reverse().join("/") : "—");
@@ -41,30 +42,23 @@ export default function AlertasCobro({ rol }) {
               <span style={{ color: "var(--color-warning)", fontWeight: 600 }}>Vence en 7 días: {montos(a.porVencer.montos)}</span>
             )}
           </div>
-          <div className={s.tableWrap}>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th className={s.th}>Comprobante</th>
-                  <th className={s.th}>Cliente</th>
-                  <th className={s.th} style={{ textAlign: "right" }}>Saldo</th>
-                  <th className={s.th}>Vencimiento</th>
-                </tr>
-              </thead>
-              <tbody>
-                {a.urgentes.map((d) => (
-                  <tr key={d.id} style={{ borderBottom: "1px solid var(--badge-gray-bg)" }}>
-                    <td className={s.tdNombre} style={{ whiteSpace: "nowrap" }}><span className={s.tdNombreMain}>{d.numero}</span></td>
-                    <td className={s.tdNombre}>{d.clienteNombre}</td>
-                    <td className={s.tdNombre} style={{ textAlign: "right", whiteSpace: "nowrap" }}>{monto(d.saldo, d.moneda)}</td>
-                    <td className={s.tdFecha} style={{ color: d.diasVencido > 0 ? "var(--color-danger)" : undefined }}>
-                      {d.diasVencido > 0 ? `${dias(d.diasVencido)} de atraso` : `vence ${fechaCorta(d.vencimiento)}`}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            rows={a.urgentes}
+            columns={[
+              { key: "numero", label: "Comprobante", width: "160px", render: (d) => <span className={s.tdNombreMain}>{d.numero}</span> },
+              { key: "cliente", label: "Cliente", render: (d) => d.clienteNombre },
+              { key: "saldo", label: "Saldo", align: "right", width: "140px", render: (d) => monto(d.saldo, d.moneda) },
+              {
+                key: "venc", label: "Vencimiento", width: "180px",
+                render: (d) => (
+                  <span style={{ color: d.diasVencido > 0 ? "var(--color-danger)" : undefined }}>
+                    {d.diasVencido > 0 ? `${dias(d.diasVencido)} de atraso` : `vence ${fechaCorta(d.vencimiento)}`}
+                  </span>
+                ),
+              },
+            ]}
+          />
+
         </>
       )}
       <div style={{ padding: "0.75rem 1.25rem", borderTop: "1px solid var(--color-border)", textAlign: "right" }}>

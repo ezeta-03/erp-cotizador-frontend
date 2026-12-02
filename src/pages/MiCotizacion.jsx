@@ -5,9 +5,12 @@ import { descargarPDFInteligente } from "../api/pdf";
 import CotizacionPDFPreview from "../coomponents/CotizacionPDFPreview";
 import { nombreItem } from "../utils/cotizacionItem";
 import styles from "./MiCotizacion.module.scss";
+import ResumenCliente from "../components/cliente/ResumenCliente";
 import { soles } from "../utils/formato";
 import { desglosarTotal } from "../utils/igv";
 import { EstadoCotizacionBadge as EstadoBadge } from "../components/ui";
+import DataTable from "../components/ui/DataTable";
+import dt from "../components/ui/DataTable.module.scss";
 
 const ESTADOS = ["TODAS", "PENDIENTE", "APROBADA", "RENEGOCIACION", "FACTURADA"];
 
@@ -19,6 +22,7 @@ export default function MiCotizacion() {
   const [cotizaciones, setCotizaciones] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtroEstado, setFiltroEstado] = useState("TODAS");
+  const [busqueda, setBusqueda] = useState("");
   const [selected, setSelected] = useState(null);
   const [comentario, setComentario] = useState("");
   const [respondiendo, setRespondiendo] = useState(false);
@@ -72,6 +76,8 @@ export default function MiCotizacion() {
 
   return (
     <div className={styles.container}>
+      <ResumenCliente />
+
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>Mis Cotizaciones</h1>
@@ -91,58 +97,49 @@ export default function MiCotizacion() {
         ))}
       </div>
 
-      {filtradas.length === 0 ? (
-        <p className={styles.empty}>No hay cotizaciones para mostrar.</p>
-      ) : (
-        <div className={styles.tableContainer}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Número</th>
-                <th>Vendedor</th>
-                <th>Total</th>
-                <th>Estado</th>
-                <th>Fecha</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtradas.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.numero}</td>
-                  <td>{c.usuario?.nombre}</td>
-                  <td className={styles.tdTotal}>{fmt(c.total)}</td>
-                  <td>
-                    <EstadoBadge estado={c.estado} />
-                    {c.respuestaComentario && (
-                      <div className={styles.tdComentario}>"{c.respuestaComentario}"</div>
-                    )}
-                  </td>
-                  <td>
-                    <div>{new Date(c.createdAt).toLocaleDateString("es-PE")}</div>
-                    <div className={styles.tdSub}>
-                      {new Date(c.createdAt).toLocaleTimeString("es-PE", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </div>
-                  </td>
-                  <td>
-                    <button
-                      className={styles.btnOutline}
-                      onClick={() => { setSelected(c); setComentario(""); }}
-                      disabled={c.id !== ultimaId}
-                      title={c.id !== ultimaId ? "Solo puedes ver la última cotización" : ""}
-                    >
-                      Ver
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <DataTable
+        rows={filtradas.filter((c) => !busqueda || `${c.numero} ${c.usuario?.nombre ?? ""}`.toLowerCase().includes(busqueda.toLowerCase()))}
+        search={{ value: busqueda, onChange: setBusqueda, placeholder: "Buscar por número o vendedor…" }}
+        empty="No hay cotizaciones para mostrar."
+        columns={[
+          { key: "numero", label: "Número", width: "130px", render: (c) => c.numero },
+          { key: "vendedor", label: "Vendedor", width: "170px", render: (c) => c.usuario?.nombre },
+          { key: "total", label: "Total", align: "right", width: "120px", render: (c) => <span className={styles.tdTotal}>{fmt(c.total)}</span> },
+          {
+            key: "estado", label: "Estado", width: "170px",
+            render: (c) => (
+              <>
+                <EstadoBadge estado={c.estado} />
+                {c.respuestaComentario && <div className={styles.tdComentario}>"{c.respuestaComentario}"</div>}
+              </>
+            ),
+          },
+          {
+            key: "fecha", label: "Fecha", width: "120px",
+            render: (c) => (
+              <>
+                <div>{new Date(c.createdAt).toLocaleDateString("es-PE")}</div>
+                <div className={dt.sub}>
+                  {new Date(c.createdAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}
+                </div>
+              </>
+            ),
+          },
+          {
+            key: "acciones", label: "", width: "90px",
+            render: (c) => (
+              <button
+                className={styles.btnOutline}
+                onClick={() => { setSelected(c); setComentario(""); }}
+                disabled={c.id !== ultimaId}
+                title={c.id !== ultimaId ? "Solo puedes ver la última cotización" : ""}
+              >
+                Ver
+              </button>
+            ),
+          },
+        ]}
+      />
 
       {selected && (() => {
         const cot = selected;

@@ -1,0 +1,224 @@
+@use "../../styles/tabla-look" as *;
+/* ── Barra: búsqueda + filtros (mismo estilo) + paginación a la derecha ── */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  /* 30% menos de ancho que el contenedor y pegado a la izquierda */
+  width: 70%;
+  margin-right: auto;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.75rem;
+}
+
+.toolbarLeft,
+.toolbarRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbarRight {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+/* Control común: buscador, selects y botones de página comparten altura y borde */
+.control {
+  height: 36px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text1);
+  font-family: inherit;
+  font-size: var(--text-base);
+  padding: 0 0.7rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus-within,
+  &:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+  }
+}
+
+.searchControl {
+  width: min(280px, 100%);
+  gap: 0.45rem;
+  padding: 0 0.5rem 0 0.7rem;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+
+    &::placeholder { color: var(--color-text3); }
+  }
+}
+
+.searchIcon { color: var(--color-text3); flex-shrink: 0; }
+
+.clearBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: var(--color-text3);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  &:hover { color: var(--color-text1); background: var(--color-surface2); }
+}
+
+select.control {
+  padding-right: 1.8rem;
+  cursor: pointer;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-text3) 50%),
+    linear-gradient(135deg, var(--color-text3) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+/* ── Paginación (arriba a la derecha) ── */
+.range {
+  font-size: var(--text-sm);
+  color: var(--color-text3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pagerBtn {
+  height: 36px;
+  width: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text2);
+  cursor: pointer;
+
+  &:hover:not(:disabled) { color: var(--color-accent); border-color: var(--color-accent); }
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+}
+
+.pageNum {
+  min-width: 56px;
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Tabla: columnas fijas, filas compactas (look compartido) ── */
+.tableContainer {
+  @include sh-tabla-filas-contenedor;
+  width: 100%;
+}
+
+.table {
+  @include sh-tabla-filas;
+  min-width: 620px;
+  table-layout: fixed;
+
+  th { overflow: hidden; }
+  td {
+    padding: 0.5rem 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Sublínea secundaria dentro de una celda (ej. email bajo el nombre) */
+.sub {
+  font-size: var(--text-xs);
+  color: var(--color-text3);
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Botones de acción dentro de una celda */
+.actions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.actBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 28px;
+  padding: 0 0.55rem;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text2);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: var(--color-surface2); color: var(--color-accent); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.footer {
+  text-align: right;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text2);
+  background: var(--color-surface2);
+  white-space: normal !important;
+}
+
+.alignRight { text-align: right; }
+
+.empty {
+  text-align: center;
+  padding: 2rem 1rem !important;
+  color: var(--color-text3);
+  white-space: normal !important;
+}
+
+@media (max-width: 900px) {
+  .wrap { width: 100%; }
+}
+
+@media (max-width: 720px) {
+  .toolbarRight { margin-left: 0; width: 100%; justify-content: space-between; }
+  .searchControl { width: 100%; }
+}

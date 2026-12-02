@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Sparkles, FileText, Globe } from "lucide-react";
 import useAuth from "../auth/useAuth";
+import DashboardLinea from "../components/lineas/DashboardLinea";
 import styles from "./BTLHome.module.scss";
 
 const SECCIONES = [
@@ -35,6 +36,8 @@ export default function NetwiseHome() {
         <h1 className={styles.heroTitle}>Netwise</h1>
         <p className={styles.heroSub}>Selecciona una sección para continuar</p>
       </section>
+
+      <DashboardLinea linea="NETWISE" titulo="el dashboard de Netwise" />
 
       <section className={styles.grid}>
         {SECCIONES.map((sec) => {

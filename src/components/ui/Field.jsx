@@ -1,9 +1,10 @@
 import { useId } from "react";
+import Ayuda from "../ayuda/Ayuda";
 import styles from "./ui.module.scss";
 
-// Campo con etiqueta, ayuda y error. as: "input" | "select" | "textarea"
+// Campo con etiqueta, pista y error; ayuda: concepto que explica el «?» junto a la etiqueta. as: "input" | "select" | "textarea"
 export default function Field({
-  label, hint, error, required, as = "input", id, className = "", children, ...rest
+  label, hint, error, required, ayuda, as = "input", id, className = "", children, ...rest
 }) {
   const Tag = as;
   const autoId = useId();
@@ -12,10 +13,13 @@ export default function Field({
   return (
     <div className={`${styles.field} ${className}`}>
       {label && (
-        <label htmlFor={fieldId} className={styles.label}>
-          {label}
-          {required && <span className={styles.required} aria-hidden="true">*</span>}
-        </label>
+        <div className={styles.labelFila}>
+          <label htmlFor={fieldId} className={styles.label}>
+            {label}
+            {required && <span className={styles.required} aria-hidden="true">*</span>}
+          </label>
+          {ayuda && <Ayuda concepto={ayuda} />}
+        </div>
       )}
       <Tag
         id={fieldId}

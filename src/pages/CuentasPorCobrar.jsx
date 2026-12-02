@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { FileText, FileUp, Mail, ScrollText, Upload, Wallet } from "lucide-react";
+import { AlertTriangle, Clock, FileText, FileUp, HandCoins, Landmark, Mail, ScrollText, Upload, Wallet } from "lucide-react";
 import { Badge, Button, Table } from "../components/ui";
 import { enviarRecordatorioCobro, getCuentasPorCobrar, getHistorialCobros } from "../api/cuentas";
 import { monto, soles } from "../utils/formato";
 import { TONO_COBRO } from "../constants/estados";
 import { useToast } from "../coomponents/Toast";
+import Ayuda from "../components/ayuda/Ayuda";
 import Spinner from "../coomponents/Spinner";
 import Antiguedad from "../coomponents/Antiguedad";
+import { KpiFinanzas } from "../components/finanzas/KpiFinanzas";
 import { TRAMOS } from "../constants/cuentas";
 import PagosDrawer from "../coomponents/PagosDrawer";
 import EstadoCuentaDrawer from "../coomponents/EstadoCuentaDrawer";
@@ -212,7 +214,7 @@ export default function CuentasPorCobrar() {
       <div className={styles.container}>
         <div className={styles.header}>
           <div>
-            <h2 className={styles.heading}>Cuentas por cobrar</h2>
+            <h2 className={styles.heading}>Cuentas por cobrar<Ayuda pantalla="cuentas-por-cobrar" /></h2>
             <p className={styles.subtitle}>
               {datos.documentos.length} comprobante{datos.documentos.length !== 1 ? "s" : ""} con saldo · {datos.clientes.length} cliente{datos.clientes.length !== 1 ? "s" : ""}
             </p>
@@ -224,26 +226,12 @@ export default function CuentasPorCobrar() {
         </div>
 
         <div className={styles.kpis}>
-          <div className={styles.kpi}>
-            <p className={styles.kpiLabel}>Por cobrar</p>
-            <p className={styles.kpiValor}>{montos(saldoTotal)}</p>
-            <p className={styles.kpiNota}>Neto de detracciones</p>
-          </div>
-          <div className={`${styles.kpi} ${datos.alertas.vencidos.cantidad ? styles.kpiAlerta : ""}`}>
-            <p className={styles.kpiLabel}>Vencido</p>
-            <p className={styles.kpiValor}>{montos(datos.alertas.vencidos.montos)}</p>
-            <p className={styles.kpiNota}>{datos.alertas.vencidos.cantidad} comprobante{datos.alertas.vencidos.cantidad !== 1 ? "s" : ""}</p>
-          </div>
-          <div className={`${styles.kpi} ${datos.alertas.porVencer.cantidad ? styles.kpiAviso : ""}`}>
-            <p className={styles.kpiLabel}>Vence en 7 días</p>
-            <p className={styles.kpiValor}>{montos(datos.alertas.porVencer.montos)}</p>
-            <p className={styles.kpiNota}>{datos.alertas.porVencer.cantidad} comprobante{datos.alertas.porVencer.cantidad !== 1 ? "s" : ""}</p>
-          </div>
-          <div className={styles.kpi}>
-            <p className={styles.kpiLabel}>Detracciones por recibir</p>
-            <p className={styles.kpiValor}>{soles(datos.detraccionPorCobrar)}</p>
-            <p className={styles.kpiNota}>Depósitos en el Banco de la Nación</p>
-          </div>
+          <KpiFinanzas destacada label="Por cobrar" ayuda="porCobrar" valor={montos(saldoTotal)} nota="Neto de detracciones" icono={<HandCoins size={16} />} />
+          <KpiFinanzas alerta={!!datos.alertas.vencidos.cantidad} label="Vencido" ayuda="vencido" valor={montos(datos.alertas.vencidos.montos)}
+            nota={`${datos.alertas.vencidos.cantidad} comprobante${datos.alertas.vencidos.cantidad !== 1 ? "s" : ""}`} icono={<AlertTriangle size={16} />} />
+          <KpiFinanzas label="Vence en 7 días" valor={montos(datos.alertas.porVencer.montos)}
+            nota={`${datos.alertas.porVencer.cantidad} comprobante${datos.alertas.porVencer.cantidad !== 1 ? "s" : ""}`} icono={<Clock size={16} />} />
+          <KpiFinanzas label="Detracciones por recibir" ayuda="detraccionPorRecibir" valor={soles(datos.detraccionPorCobrar)} nota="Depósitos en el Banco de la Nación" icono={<Landmark size={16} />} />
         </div>
 
         <Antiguedad titulo="Antigüedad de la deuda" totales={datos.totales} />

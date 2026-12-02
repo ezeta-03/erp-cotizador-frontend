@@ -11,6 +11,7 @@ import {
 } from "../api/rentabilidad";
 import { getEventosProduccion, crearEventoProduccion, eliminarEventoProduccion } from "../api/eventosProduccion";
 import styles from "./rentabilidad.module.scss";
+import DataTable from "../components/ui/DataTable";
 import { soles } from "../utils/formato";
 
 const MESES_LABEL = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
@@ -267,71 +268,74 @@ function EditableMoney({ value, isAdmin, highlight, onSave }) {
   );
 }
 
-function RegistroTabla({ filas, isAdmin, onPatchPrecioMinimo, onPatchPrecioContratado, onSeleccionarPanel }) {
+function RegistroTabla({ filas, isAdmin, busqueda, setBusqueda, onPatchPrecioMinimo, onPatchPrecioContratado, onSeleccionarPanel }) {
   return (
-    <div className={styles.tableContainer}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>Panel / Mupi</th>
-            <th>Cliente</th>
-            <th>Contacto</th>
-            <th>Mes inicio</th>
-            <th>Meses</th>
-            <th>Precio mínimo</th>
-            <th>Precio contrato</th>
-            <th>Costo Mes 01</th>
-            <th>Costo Mes 02+</th>
-            <th>Rentabilidad Mes 01</th>
-            <th>Rentabilidad Mes 02+</th>
-            <th>Utilidad contrato</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filas.length === 0 && (
-            <tr><td colSpan={12} className={styles.empty}>Sin reservas para los filtros seleccionados.</td></tr>
-          )}
-          {filas.map((f) => (
-            <tr key={f.reservaId}>
-              <td>
-                {onSeleccionarPanel ? (
-                  <button className={styles.linkEdit} onClick={() => onSeleccionarPanel(f)}>{f.panel.codigo}</button>
-                ) : f.panel.codigo}
-                <div className={styles.tdSub}>{f.panel.nombre} · {f.panel.tipo}</div>
-              </td>
-              <td>{f.cliente}</td>
-              <td>{f.contacto}</td>
-              <td>{mesLabel(f.fechaInicio)}</td>
-              <td>{f.meses}</td>
-              <td>
-                <EditableMoney
-                  value={f.precioMinimo}
-                  isAdmin={isAdmin}
-                  onSave={async (v) => { await updatePanelPrecioMes(f.panelId, v); onPatchPrecioMinimo(f.panelId, v); }}
-                />
-              </td>
-              <td>
-                <EditableMoney
-                  value={f.precioContratado}
-                  isAdmin={isAdmin}
-                  highlight={f.bajoMinimo}
-                  onSave={async (v) => { await updateReservaPrecioMensual(f.reservaId, v); onPatchPrecioContratado(f.reservaId, v); }}
-                />
-              </td>
-              <td>{fmt(f.costoMes1)}</td>
-              <td>{fmt(f.costoMes2)}</td>
-              <td className={f.rentabilidadMes1 >= 0 ? styles.positivo : styles.negativo}>
-                {fmt(f.rentabilidadMes1)} <span className={styles.resumenPct}>({pct(f.rentabilidadMes1, f.precioContratado)})</span>
-              </td>
-              <td className={f.rentabilidadMes2 >= 0 ? styles.positivo : styles.negativo}>
-                {fmt(f.rentabilidadMes2)} <span className={styles.resumenPct}>({pct(f.rentabilidadMes2, f.precioContratado)})</span>
-              </td>
-              <td className={f.rentabilidadTotalContrato >= 0 ? styles.positivo : styles.negativo}>{fmt(f.rentabilidadTotalContrato)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      rows={filas}
+      rowKey="reservaId"
+      search={{ value: busqueda, onChange: setBusqueda, placeholder: "Código, cliente o contacto…" }}
+      empty="Sin reservas para los filtros seleccionados."
+      columns={[
+        {
+          key: "panel", label: "Panel / Mupi", width: "170px",
+          render: (f) => (
+            <>
+              {onSeleccionarPanel ? (
+                <button className={styles.linkEdit} onClick={() => onSeleccionarPanel(f)}>{f.panel.codigo}</button>
+              ) : f.panel.codigo}
+              <div className={styles.tdSub}>{f.panel.nombre} · {f.panel.tipo}</div>
+            </>
+          ),
+        },
+        { key: "cliente", label: "Cliente", width: "150px", render: (f) => f.cliente },
+        { key: "contacto", label: "Contacto", width: "130px", render: (f) => f.contacto },
+        { key: "mes", label: "Mes inicio", width: "100px", render: (f) => mesLabel(f.fechaInicio) },
+        { key: "meses", label: "Meses", align: "right", width: "70px", render: (f) => f.meses },
+        {
+          key: "precioMinimo", label: "Precio mínimo", align: "right", width: "120px",
+          render: (f) => (
+            <EditableMoney
+              value={f.precioMinimo}
+              isAdmin={isAdmin}
+              onSave={async (v) => { await updatePanelPrecioMes(f.panelId, v); onPatchPrecioMinimo(f.panelId, v); }}
+            />
+          ),
+        },
+        {
+          key: "precioContrato", label: "Precio contrato", align: "right", width: "130px",
+          render: (f) => (
+            <EditableMoney
+              value={f.precioContratado}
+              isAdmin={isAdmin}
+              highlight={f.bajoMinimo}
+              onSave={async (v) => { await updateReservaPrecioMensual(f.reservaId, v); onPatchPrecioContratado(f.reservaId, v); }}
+            />
+          ),
+        },
+        { key: "costo1", label: "Costo Mes 01", align: "right", width: "110px", render: (f) => fmt(f.costoMes1) },
+        { key: "costo2", label: "Costo Mes 02+", align: "right", width: "120px", render: (f) => fmt(f.costoMes2) },
+        {
+          key: "rent1", label: "Rentabilidad Mes 01", align: "right", width: "170px",
+          render: (f) => (
+            <span className={f.rentabilidadMes1 >= 0 ? styles.positivo : styles.negativo}>
+              {fmt(f.rentabilidadMes1)} <span className={styles.resumenPct}>({pct(f.rentabilidadMes1, f.precioContratado)})</span>
+            </span>
+          ),
+        },
+        {
+          key: "rent2", label: "Rentabilidad Mes 02+", align: "right", width: "180px",
+          render: (f) => (
+            <span className={f.rentabilidadMes2 >= 0 ? styles.positivo : styles.negativo}>
+              {fmt(f.rentabilidadMes2)} <span className={styles.resumenPct}>({pct(f.rentabilidadMes2, f.precioContratado)})</span>
+            </span>
+          ),
+        },
+        {
+          key: "utilidad", label: "Utilidad contrato", align: "right", width: "140px",
+          render: (f) => <span className={f.rentabilidadTotalContrato >= 0 ? styles.positivo : styles.negativo}>{fmt(f.rentabilidadTotalContrato)}</span>,
+        },
+      ]}
+    />
   );
 }
 
@@ -396,21 +400,6 @@ function RentabilidadMensualChart({ filas, anio, setAnio }) {
   );
 }
 
-function BarraFiltros({ busqueda, setBusqueda }) {
-  return (
-    <div className={styles.filtros}>
-      <div className={styles.filtroGroup}>
-        <span className={styles.filtroLabel}>Buscar</span>
-        <div className={styles.filtroSearch}>
-          <Search size={13} />
-          <input placeholder="Código, cliente o contacto…" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
-          {busqueda && <button className={styles.filtroSearchClear} onClick={() => setBusqueda("")}><X size={12} /></button>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // Pestaña Paneles o Mupis: gráfico, resumen y registro se ven de inmediato;
 // los parámetros de costo de un panel/mupi se abren en un modal al hacer clic en su código.
 function VistaPorTipo({ filasBase, isAdmin, anio, setAnio, onGuardadoParametros, onPatchPrecioMinimo, onPatchPrecioContratado }) {
@@ -428,8 +417,6 @@ function VistaPorTipo({ filasBase, isAdmin, anio, setAnio, onGuardadoParametros,
 
   return (
     <>
-      <BarraFiltros busqueda={busqueda} setBusqueda={setBusqueda} />
-
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Rentabilidad mensual{busqueda && " — según filtro"}</h2>
         <RentabilidadMensualChart filas={filasFiltradas} anio={anio} setAnio={setAnio} />
@@ -445,6 +432,8 @@ function VistaPorTipo({ filasBase, isAdmin, anio, setAnio, onGuardadoParametros,
         <RegistroTabla
           filas={filasFiltradas}
           isAdmin={isAdmin}
+          busqueda={busqueda}
+          setBusqueda={setBusqueda}
           onPatchPrecioMinimo={onPatchPrecioMinimo}
           onPatchPrecioContratado={onPatchPrecioContratado}
           onSeleccionarPanel={setModalFila}
@@ -493,38 +482,27 @@ function OportunidadPerdida() {
         </div>
       </div>
 
-      <div className={styles.tableContainer}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Panel / Mupi</th>
-              <th>Desde</th>
-              <th>Hasta</th>
-              <th>Meses</th>
-              <th>Precio de referencia</th>
-              <th>Monto que se pudo generar</th>
-            </tr>
-          </thead>
-          <tbody>
-            {datos.filas.length === 0 && (
-              <tr><td colSpan={6} className={styles.empty}>Sin periodos "Libre externo" registrados.</td></tr>
-            )}
-            {datos.filas.map((f) => (
-              <tr key={f.reservaId}>
-                <td>
-                  <div>{f.panel.codigo}</div>
-                  <div className={styles.tdSub}>{f.panel.nombre} · {f.panel.tipo}</div>
-                </td>
-                <td>{mesLabel(f.fechaInicio)}</td>
-                <td>{mesLabel(f.fechaFin)}</td>
-                <td>{f.meses}</td>
-                <td>{fmt(f.precioReferencia)}</td>
-                <td>{fmt(f.montoPerdido)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        rows={datos.filas}
+        rowKey="reservaId"
+        empty='Sin periodos "Libre externo" registrados.'
+        columns={[
+          {
+            key: "panel", label: "Panel / Mupi", width: "200px",
+            render: (f) => (
+              <>
+                <div>{f.panel.codigo}</div>
+                <div className={styles.tdSub}>{f.panel.nombre} · {f.panel.tipo}</div>
+              </>
+            ),
+          },
+          { key: "desde", label: "Desde", width: "110px", render: (f) => mesLabel(f.fechaInicio) },
+          { key: "hasta", label: "Hasta", width: "110px", render: (f) => mesLabel(f.fechaFin) },
+          { key: "meses", label: "Meses", align: "right", width: "80px", render: (f) => f.meses },
+          { key: "ref", label: "Precio de referencia", align: "right", width: "170px", render: (f) => fmt(f.precioReferencia) },
+          { key: "perdido", label: "Monto que se pudo generar", align: "right", render: (f) => fmt(f.montoPerdido) },
+        ]}
+      />
     </>
   );
 }
@@ -637,46 +615,34 @@ function ProduccionInstalacion({ filas, isAdmin }) {
             </div>
           </div>
 
-          <div className={styles.tableContainer}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Panel / Mupi</th>
-                  <th>Cliente</th>
-                  <th>Fecha</th>
-                  <th>Cobrado</th>
-                  <th>Costo</th>
-                  <th>Rentabilidad</th>
-                  <th>Notas</th>
-                  {isAdmin && <th></th>}
-                </tr>
-              </thead>
-              <tbody>
-                {eventos.filas.length === 0 && (
-                  <tr><td colSpan={isAdmin ? 8 : 7} className={styles.empty}>Sin eventos de producción/instalación registrados.</td></tr>
-                )}
-                {eventos.filas.map((e) => (
-                  <tr key={e.id}>
-                    <td>
+            <DataTable
+              rows={eventos.filas}
+              empty="Sin eventos de producción/instalación registrados."
+              columns={[
+                {
+                  key: "panel", label: "Panel / Mupi", width: "200px",
+                  render: (e) => (
+                    <>
                       <div>{e.panel.codigo}</div>
                       <div className={styles.tdSub}>{e.panel.nombre} · {e.panel.tipo}</div>
-                    </td>
-                    <td>{e.cliente ?? "—"}</td>
-                    <td>{mesLabel(e.fecha)}</td>
-                    <td>{fmt(e.montoCobrado)}</td>
-                    <td>{fmt(e.costo)}</td>
-                    <td className={e.rentabilidad >= 0 ? styles.positivo : styles.negativo}>{fmt(e.rentabilidad)}</td>
-                    <td className={styles.tdSub}>{e.notas ?? "—"}</td>
-                    {isAdmin && (
-                      <td>
-                        <button className={styles.linkEdit} onClick={() => eliminar(e.id)}>Eliminar</button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </>
+                  ),
+                },
+                { key: "cliente", label: "Cliente", render: (e) => e.cliente ?? "—" },
+                { key: "fecha", label: "Fecha", width: "110px", render: (e) => mesLabel(e.fecha) },
+                { key: "cobrado", label: "Cobrado", align: "right", width: "120px", render: (e) => fmt(e.montoCobrado) },
+                { key: "costo", label: "Costo", align: "right", width: "120px", render: (e) => fmt(e.costo) },
+                {
+                  key: "rent", label: "Rentabilidad", align: "right", width: "130px",
+                  render: (e) => <span className={e.rentabilidad >= 0 ? styles.positivo : styles.negativo}>{fmt(e.rentabilidad)}</span>,
+                },
+                { key: "notas", label: "Notas", width: "180px", render: (e) => <span className={styles.tdSub}>{e.notas ?? "—"}</span> },
+                ...(isAdmin ? [{
+                  key: "acc", label: "", width: "90px",
+                  render: (e) => <button className={styles.linkEdit} onClick={() => eliminar(e.id)}>Eliminar</button>,
+                }] : []),
+              ]}
+            />
         </>
       )}
     </>
@@ -698,8 +664,6 @@ function VistaTodos({ filas, isAdmin, anio, setAnio, onGuardadoParametros, onPat
 
   return (
     <>
-      <BarraFiltros busqueda={busqueda} setBusqueda={setBusqueda} />
-
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Rentabilidad mensual del portafolio{busqueda && " — según filtro"}</h2>
         <RentabilidadMensualChart filas={filasFiltradas} anio={anio} setAnio={setAnio} />
@@ -715,6 +679,8 @@ function VistaTodos({ filas, isAdmin, anio, setAnio, onGuardadoParametros, onPat
         <RegistroTabla
           filas={filasFiltradas}
           isAdmin={isAdmin}
+          busqueda={busqueda}
+          setBusqueda={setBusqueda}
           onPatchPrecioMinimo={onPatchPrecioMinimo}
           onPatchPrecioContratado={onPatchPrecioContratado}
           onSeleccionarPanel={setModalFila}

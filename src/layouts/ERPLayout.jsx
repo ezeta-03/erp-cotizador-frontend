@@ -3,7 +3,7 @@ import { Outlet, Navigate, useNavigate, useLocation, NavLink } from "react-route
 import {
   LogOut, ChevronDown, Menu, X, Mail, Briefcase, Landmark,
   BarChart3, UserCircle, Users, MapPin, Megaphone, KeyRound,
-  Layers, Monitor, Truck, CalendarDays, TrendingUp, FileText, Package, Boxes, ShoppingCart, Globe, Sparkles,
+  Layers, Monitor, Truck, CalendarDays, TrendingUp, FileText, Package, Boxes, ShoppingCart, Globe, Sparkles, IdCard,
 } from "lucide-react";
 import useAuth from "../auth/useAuth";
 import { moduloDeSegmento } from "../constants/modulos";
@@ -26,6 +26,7 @@ const SECTION_LABELS = {
   "caja-bancos":        "Caja y Bancos",
   "libro-mayor":        "Libro Mayor",
   "flujo-efectivo":     "Flujo de Efectivo",
+  rrhh:                 "RRHH",
   reportes:             "Reportes",
   almacen:      "Almacén",
   compras:      "Compras",
@@ -101,6 +102,7 @@ function buildMenuRol(role) {
       item("Clientes", "clientes", UserCircle),
       item("Usuarios", "usuarios", Users),
       carpeta("Finanzas", Landmark, "finanzas", FINANZAS_CHILDREN),
+      item("RRHH", "rrhh", IdCard),
       item("Almacén", "almacen", Boxes),
       item("Compras", "compras", ShoppingCart),
       item("Proyectos", "proyectos", Briefcase),

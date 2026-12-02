@@ -3,6 +3,8 @@ import { LayoutGrid, List, Plus, X, Download } from "lucide-react";
 import { getCotizaciones, getCotizacionById, renegociarCotizacion, getCotizacionLog } from "../api/cotizaciones";
 import { descargarPDFInteligente } from "../api/pdf";
 import styles from "./cotizacionesHistorial.module.scss";
+import DataTable from "../components/ui/DataTable";
+import dt from "../components/ui/DataTable.module.scss";
 import CotizacionPDFPreview from "../coomponents/CotizacionPDFPreview";
 import CotizacionModal from "./CotizacionModal";
 import ConvertirReservaModal from "./ConvertirReservaModal";
@@ -230,6 +232,7 @@ export default function CotizacionesHistorial({ modulo }) {
         </div>
       </div>
 
+      {vista === "cards" && (<>
       {/* Filtros por estado */}
       <div className={styles.filtros}>
         {ESTADOS.map((f) => (
@@ -258,6 +261,7 @@ export default function CotizacionesHistorial({ modulo }) {
           onChange={(e) => setFiltroVendedor(e.target.value)}
         />
       </div>
+      </>)}
 
       {/* ── Vista tarjetas ── */}
       {vista === "cards" && (
@@ -310,74 +314,66 @@ export default function CotizacionesHistorial({ modulo }) {
 
       {/* ── Vista tabla ── */}
       {vista === "tabla" && (
-        filtradas.length === 0 ? (
-          <div className={styles.emptyState}>
-            <span className={styles.emptyIcon}>📋</span>
-            <strong>Sin cotizaciones</strong>
-            <span>No hay resultados para los filtros seleccionados.</span>
-          </div>
-        ) : (
-        <div className={styles.tableContainer}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Número</th>
-                <th>Cliente</th>
-                <th>Vendedor</th>
-                <th>Total</th>
-                <th>Estado</th>
-                <th>Fecha</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtradas.map((c) => (
-                <tr key={c.id}>
-                  <td>
-                    <div className={styles.numeroTabla}>{c.numero}</div>
-                  </td>
-                  <td className={styles.tdCliente}>{c.cliente.nombreComercial}</td>
-                  <td className={styles.tdVendedor}>
-                    <div>{c.usuario?.nombre}</div>
-                  </td>
-                  <td className={styles.tdTotal}>{fmt(c.total)}</td>
-                  <td>
-                    <EstadoBadge estado={c.estado} />
-                    {c.estado === "RENEGOCIACION" && c.respuestaComentario && (
-                      <div className={styles.tdComentario}>"{c.respuestaComentario}"</div>
-                    )}
-                  </td>
-                  <td>
-                    <div>{new Date(c.createdAt).toLocaleDateString("es-PE")}</div>
-                    <div className={styles.tdSub}>{new Date(c.createdAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}</div>
-                  </td>
-                  <td>
-                    <div className={styles.tdActions}>
-                      <button className={styles.btnGhost} onClick={() => handlePreview(c)}>
-                        PDF
-                      </button>
-                      {isAdmin && modulo === "outdoor" && c.estado === "APROBADA" && (
-                        <button className={styles.btnGhost} onClick={() => setCotAConvertir(c)}>
-                          Reserva
-                        </button>
-                      )}
-                      {c.estado === "RENEGOCIACION" && (
-                        <button
-                          className={styles.btnDanger}
-                          style={{ padding: "0.4rem" }}
-                          onClick={() => setCotizacionARenegociar(c)}
-                        >
-                          Re-enviar
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        )
+        <DataTable
+          rows={filtradas}
+          search={{ value: filtroCliente, onChange: setFiltroCliente, placeholder: "Filtrar por cliente…" }}
+          filters={[
+            {
+              label: "Estado", value: filtroEstado, onChange: setFiltroEstado,
+              options: ESTADOS.map((e) => ({ value: e, label: e === "TODAS" ? "Todos los estados" : ESTADO_COTIZACION_META[e]?.label ?? e })),
+            },
+            {
+              label: "Vendedor", value: filtroVendedor, onChange: setFiltroVendedor,
+              options: [
+                { value: "", label: "Todos los vendedores" },
+                ...[...new Set(cotizaciones.map((c) => c.usuario?.nombre).filter(Boolean))].sort().map((v) => ({ value: v, label: v })),
+              ],
+            },
+          ]}
+          empty="No hay resultados para los filtros seleccionados."
+          columns={[
+            { key: "numero", label: "Número", width: "130px", render: (c) => <div className={styles.numeroTabla}>{c.numero}</div> },
+            { key: "cliente", label: "Cliente", render: (c) => <span className={styles.tdCliente}>{c.cliente.nombreComercial}</span> },
+            { key: "vendedor", label: "Vendedor", width: "150px", render: (c) => <span className={styles.tdVendedor}>{c.usuario?.nombre}</span> },
+            { key: "total", label: "Total", align: "right", width: "120px", render: (c) => <span className={styles.tdTotal}>{fmt(c.total)}</span> },
+            {
+              key: "estado", label: "Estado", width: "170px",
+              render: (c) => (
+                <>
+                  <EstadoBadge estado={c.estado} />
+                  {c.estado === "RENEGOCIACION" && c.respuestaComentario && (
+                    <div className={styles.tdComentario}>"{c.respuestaComentario}"</div>
+                  )}
+                </>
+              ),
+            },
+            {
+              key: "fecha", label: "Fecha", width: "120px",
+              render: (c) => (
+                <>
+                  <div>{new Date(c.createdAt).toLocaleDateString("es-PE")}</div>
+                  <div className={dt.sub}>{new Date(c.createdAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}</div>
+                </>
+              ),
+            },
+            {
+              key: "acciones", label: "", width: "200px",
+              render: (c) => (
+                <div className={dt.actions}>
+                  <button className={dt.actBtn} onClick={() => handlePreview(c)}>PDF</button>
+                  {isAdmin && modulo === "outdoor" && c.estado === "APROBADA" && (
+                    <button className={dt.actBtn} onClick={() => setCotAConvertir(c)}>Reserva</button>
+                  )}
+                  {c.estado === "RENEGOCIACION" && (
+                    <button className={styles.btnDanger} style={{ padding: "0.3rem 0.5rem" }} onClick={() => setCotizacionARenegociar(c)}>
+                      Re-enviar
+                    </button>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+        />
       )}
 
       {showModal && (

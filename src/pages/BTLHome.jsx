@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Package, FileText, Megaphone } from "lucide-react";
 import useAuth from "../auth/useAuth";
+import DashboardLinea from "../components/lineas/DashboardLinea";
 import styles from "./BTLHome.module.scss";
 
 const SECCIONES = [
@@ -49,6 +50,8 @@ export default function BTLHome() {
       </section>
 
       {/* Secciones */}
+      <DashboardLinea linea="BTL" titulo="el dashboard de BTL" />
+
       <section className={styles.grid}>
         {SECCIONES.map((sec) => {
           const Icon = sec.icon;

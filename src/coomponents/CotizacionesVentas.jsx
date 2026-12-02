@@ -5,7 +5,10 @@ import Comprobantes from "./Comprobantes";
 import NuevaFacturaDrawer from "./NuevaFacturaDrawer";
 import ComprobanteExternoDrawer from "./ComprobanteExternoDrawer";
 import styles from "./CotizacionesVentas.module.scss";
+import DataTable from "../components/ui/DataTable";
+import dt from "../components/ui/DataTable.module.scss";
 import { useToast } from "./Toast";
+import Ayuda from "../components/ayuda/Ayuda";
 import Spinner from "./Spinner";
 import { soles } from "../utils/formato";
 
@@ -66,7 +69,7 @@ export default function CotizacionesVentas() {
     }
   };
 
-  const tieneRuc = (cot) => /^(10|15|17|20)\d{9}$/.test(String(cot.cliente?.documento || "").trim());
+  const tieneRuc = (cot) => /^(10|15|16|17|20)\d{9}$/.test(String(cot.cliente?.documento || "").trim());
 
   const filtradas = cotizaciones.filter((c) => {
     const matchEstado = filtroEstado === "TODAS" || c.estado === filtroEstado;
@@ -88,7 +91,7 @@ export default function CotizacionesVentas() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h2 className={styles.heading}>Facturar</h2>
+          <h2 className={styles.heading}>Facturar<Ayuda pantalla="facturar" /></h2>
           <p className={styles.subtitle}>
             {vista === "COTIZACIONES"
               ? `${filtradas.length} cotizacion${filtradas.length !== 1 ? "es" : ""}`
@@ -114,114 +117,82 @@ export default function CotizacionesVentas() {
       ) : (
       <>
 
-      {/* Chips de estado */}
-      <div className={styles.filtros}>
-        {["TODAS", "PENDIENTE", "APROBADA", "RENEGOCIACION", "FACTURADA"].map((f) => (
-          <button
-            key={f}
-            className={`${styles.filtroBtn} ${filtroEstado === f ? styles.active : ""}`}
-            onClick={() => setFiltroEstado(f)}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-
-      {/* Buscadores */}
-      <div className={styles.filtrosAvanzados}>
-        <input
-          type="text"
-          placeholder="Buscar por cliente..."
-          value={filtroCliente}
-          onChange={(e) => setFiltroCliente(e.target.value)}
-          className={styles.inputFiltro}
-        />
-        <input
-          type="text"
-          placeholder="Buscar por vendedor..."
-          value={filtroVendedor}
-          onChange={(e) => setFiltroVendedor(e.target.value)}
-          className={styles.inputFiltro}
-        />
-      </div>
-
-      {filtradas.length === 0 ? (
-        <div className={styles.empty}>
-          <span className={styles.emptyIcon}>📋</span>
-          <strong>Sin cotizaciones</strong>
-          <span>No hay resultados para los filtros seleccionados.</span>
-        </div>
-      ) : (
-        <div className={styles.tableWrapper}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Número</th>
-                <th>Cliente</th>
-                <th>Vendedor</th>
-                <th>Estado</th>
-                <th>Total</th>
-                <th>Portal SOL</th>
-                <th>Comprobante SUNAT</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtradas.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.numero}</td>
-                  <td>{c.cliente?.nombreComercial}</td>
-                  <td>{c.usuario?.nombre}</td>
-                  <td>
-                    <span className={`${styles.estado} ${styles[c.estado]}`}>{c.estado}</span>
-                  </td>
-                  <td>
-                    {fmt(c.total)}
-                    <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
-                      {c.condicionPago === "CREDITO" ? `Crédito ${c.diasCredito} días` : "Contado"}
-                    </div>
-                  </td>
-                  <td>
+      <DataTable
+        rows={filtradas}
+        search={{ value: filtroCliente, onChange: setFiltroCliente, placeholder: "Buscar por cliente…" }}
+        filters={[
+          {
+            label: "Estado", value: filtroEstado, onChange: setFiltroEstado,
+            options: ["TODAS", "PENDIENTE", "APROBADA", "RENEGOCIACION", "FACTURADA"].map((e) => ({ value: e, label: e === "TODAS" ? "Todos los estados" : e })),
+          },
+          {
+            label: "Vendedor", value: filtroVendedor, onChange: setFiltroVendedor,
+            options: [
+              { value: "", label: "Todos los vendedores" },
+              ...[...new Set(cotizaciones.map((c) => c.usuario?.nombre).filter(Boolean))].sort().map((v) => ({ value: v, label: v })),
+            ],
+          },
+        ]}
+        empty="No hay resultados para los filtros seleccionados."
+        columns={[
+          { key: "numero", label: "Número", width: "130px", render: (c) => c.numero },
+          { key: "cliente", label: "Cliente", render: (c) => c.cliente?.nombreComercial },
+          { key: "vendedor", label: "Vendedor", width: "150px", render: (c) => c.usuario?.nombre },
+          {
+            key: "estado", label: "Estado", width: "130px",
+            render: (c) => <span className={`${styles.estado} ${styles[c.estado]}`}>{c.estado}</span>,
+          },
+          {
+            key: "total", label: "Total", align: "right", width: "130px",
+            render: (c) => (
+              <>
+                {fmt(c.total)}
+                <div className={dt.sub}>{c.condicionPago === "CREDITO" ? `Crédito ${c.diasCredito} días` : "Contado"}</div>
+              </>
+            ),
+          },
+          {
+            key: "sol", label: "Portal SOL", width: "170px",
+            render: (c) => (
+              <button
+                className={styles.btnFacturar}
+                onClick={() => setExternoDe(c)}
+                disabled={!["APROBADA", "FACTURADA"].includes(c.estado) || !!vigentePorCotizacion[c.id]}
+                title="Registrar el comprobante emitido en el portal SOL (para cobrarlo en el ERP)"
+              >
+                Registrar factura SOL
+              </button>
+            ),
+          },
+          {
+            key: "sunat", label: "Comprobante SUNAT", width: "240px",
+            render: (c) => vigentePorCotizacion[c.id] ? (
+              <button className={styles.filtroBtn} onClick={() => setVista("COMPROBANTES")}>
+                {vigentePorCotizacion[c.id].numero} · {vigentePorCotizacion[c.id].estado}
+              </button>
+            ) : ["APROBADA", "FACTURADA"].includes(c.estado) ? (
+              <div style={{ display: "flex", gap: "0.35rem" }}>
+                {["FACTURA", "BOLETA"].map((tipo) => {
+                  const sinRuc = tipo === "FACTURA" && !tieneRuc(c);
+                  return (
                     <button
+                      key={tipo}
                       className={styles.btnFacturar}
-                      onClick={() => setExternoDe(c)}
-                      disabled={!["APROBADA", "FACTURADA"].includes(c.estado) || !!vigentePorCotizacion[c.id]}
-                      title="Registrar el comprobante emitido en el portal SOL (para cobrarlo en el ERP)"
+                      onClick={() => setEmision({ cotizacionId: c.id, tipo })}
+                      disabled={sinRuc}
+                      title={sinRuc ? "El cliente no tiene RUC: solo puede recibir boleta" : `Revisar y emitir ${tipo === "FACTURA" ? "factura" : "boleta"}`}
                     >
-                      Registrar factura SOL
+                      {tipo === "FACTURA" ? "Factura" : "Boleta"}
                     </button>
-                  </td>
-                  <td>
-                    {vigentePorCotizacion[c.id] ? (
-                      <button className={styles.filtroBtn} onClick={() => setVista("COMPROBANTES")}>
-                        {vigentePorCotizacion[c.id].numero} · {vigentePorCotizacion[c.id].estado}
-                      </button>
-                    ) : ["APROBADA", "FACTURADA"].includes(c.estado) ? (
-                      <div style={{ display: "flex", gap: "0.35rem" }}>
-                        {["FACTURA", "BOLETA"].map((tipo) => {
-                          const sinRuc = tipo === "FACTURA" && !tieneRuc(c);
-                          return (
-                            <button
-                              key={tipo}
-                              className={styles.btnFacturar}
-                              onClick={() => setEmision({ cotizacionId: c.id, tipo })}
-                              disabled={sinRuc}
-                              title={sinRuc ? "El cliente no tiene RUC: solo puede recibir boleta" : `Revisar y emitir ${tipo === "FACTURA" ? "factura" : "boleta"}`}
-                            >
-                              {tipo === "FACTURA" ? "Factura" : "Boleta"}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <span style={{ color: "var(--color-text3)" }}>—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                  );
+                })}
+              </div>
+            ) : (
+              <span style={{ color: "var(--color-text3)" }}>—</span>
+            ),
+          },
+        ]}
+      />
       </>
       )}
     </div>

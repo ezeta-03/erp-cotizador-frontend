@@ -7,6 +7,7 @@ import { getClientes } from "../api/clientes";
 import PresupuestoProyectoModal from "./PresupuestoProyectoModal";
 import CatalogoPartidasModal from "./CatalogoPartidasModal";
 import styles from "./proyectos.module.scss";
+import DataTable from "../components/ui/DataTable";
 
 const ESTADO_LABEL = {
   PLANIFICACION: "Planificación",
@@ -238,87 +239,89 @@ function ProyectoDetalleModal({ proyectoId, isAdmin, puedePresupuestar, usuarios
 
 /* ── Pestaña: proyectos del ERP (nacidos de una cotización, o con stub) ──── */
 function TablaProyectosErp({ proyectos, loading, onAbrir }) {
+  const [busqueda, setBusqueda] = useState("");
+  const [estadoFiltro, setEstadoFiltro] = useState("");
+  const q = busqueda.trim().toLowerCase();
+  const filas = proyectos.filter((p) => {
+    const texto = `${p.cotizacion?.numero ?? ""} ${p.cliente?.nombreComercial ?? ""} ${p.jefeResponsable?.nombre ?? ""}`.toLowerCase();
+    return (!q || texto.includes(q)) && (!estadoFiltro || p.estado === estadoFiltro);
+  });
   return (
-    <div className={styles.tableContainer}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>Cotización</th>
-            <th>Cliente</th>
-            <th>Estado</th>
-            <th>Jefe responsable</th>
-            <th>Proyectado</th>
-            <th>Asignado</th>
-            <th>Fechas</th>
-          </tr>
-        </thead>
-        <tbody>
-          {loading ? (
-            <tr><td colSpan={7} className={styles.empty}>Cargando…</td></tr>
-          ) : proyectos.length === 0 ? (
-            <tr><td colSpan={7} className={styles.empty}>Todavía no hay proyectos — se crean solos al aprobar una cotización.</td></tr>
-          ) : (
-            proyectos.map((p) => (
-              <tr key={p.id} className={styles.rowClickable} onClick={() => onAbrir(p.id)}>
-                <td>{p.cotizacion?.numero || <span className={styles.sinAsignar}>Seguimiento de Actividades</span>}</td>
-                <td>{p.cliente?.nombreComercial || "—"}</td>
-                <td><span className={`${styles.badgeEstado} ${ESTADO_BADGE[p.estado]}`}>{ESTADO_LABEL[p.estado]}</span></td>
-                <td>{p.jefeResponsable?.nombre || <span className={styles.sinAsignar}>Sin asignar</span>}</td>
-                <td>{fmtMoney(p.presupuestoEstimado)}</td>
-                <td className={p.asignado > p.presupuestoEstimado ? styles.montoAlerta : undefined}>{fmtMoney(p.asignado)}</td>
-                <td>{fmtFecha(p.fechaInicio)} → {fmtFecha(p.fechaFin)}</td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      rows={filas}
+      search={{ value: busqueda, onChange: setBusqueda, placeholder: "Buscar cotización, cliente o jefe…" }}
+      filters={[{
+        label: "Estado", value: estadoFiltro, onChange: setEstadoFiltro,
+        options: [{ value: "", label: "Todos los estados" }, ...Object.entries(ESTADO_LABEL).map(([v, l]) => ({ value: v, label: l }))],
+      }]}
+      empty={loading ? "Cargando…" : proyectos.length === 0 ? "Todavía no hay proyectos — se crean solos al aprobar una cotización." : "Sin resultados para los filtros aplicados"}
+      onRowClick={(p) => onAbrir(p.id)}
+      columns={[
+        {
+          key: "cotizacion", label: "Cotización", width: "150px",
+          render: (p) => p.cotizacion?.numero || <span className={styles.sinAsignar}>Seguimiento de Actividades</span>,
+        },
+        { key: "cliente", label: "Cliente", render: (p) => p.cliente?.nombreComercial || "—" },
+        {
+          key: "estado", label: "Estado", width: "130px",
+          render: (p) => <span className={`${styles.badgeEstado} ${ESTADO_BADGE[p.estado]}`}>{ESTADO_LABEL[p.estado]}</span>,
+        },
+        {
+          key: "jefe", label: "Jefe responsable", width: "170px",
+          render: (p) => p.jefeResponsable?.nombre || <span className={styles.sinAsignar}>Sin asignar</span>,
+        },
+        { key: "proyectado", label: "Proyectado", align: "right", width: "120px", render: (p) => fmtMoney(p.presupuestoEstimado) },
+        {
+          key: "asignado", label: "Asignado", align: "right", width: "120px",
+          render: (p) => <span className={p.asignado > p.presupuestoEstimado ? styles.montoAlerta : undefined}>{fmtMoney(p.asignado)}</span>,
+        },
+        { key: "fechas", label: "Fechas", width: "190px", render: (p) => `${fmtFecha(p.fechaInicio)} → ${fmtFecha(p.fechaFin)}` },
+      ]}
+    />
   );
 }
 
 /* ── Pestaña: proyectos que viven en seguimiento-actividades (solo lectura) ── */
 function TablaProyectosExternos({ proyectos, loading, onAbrir }) {
+  const [busqueda, setBusqueda] = useState("");
+  const [estadoFiltro, setEstadoFiltro] = useState("");
+  const q = busqueda.trim().toLowerCase();
+  const filas = proyectos.filter((p) => {
+    const texto = `${p.nombre ?? ""} ${p.jefeResponsable ?? ""}`.toLowerCase();
+    return (!q || texto.includes(q)) && (!estadoFiltro || p.estado === estadoFiltro);
+  });
+  const estadosExternos = [...new Set(proyectos.map((p) => p.estado).filter(Boolean))].sort();
   return (
-    <div className={styles.tableContainer}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>Proyecto</th>
-            <th>Estado</th>
-            <th>Jefe responsable</th>
-            <th>Proyectado</th>
-            <th>Ejecutado</th>
-            <th>En Almacén</th>
-          </tr>
-        </thead>
-        <tbody>
-          {loading ? (
-            <tr><td colSpan={6} className={styles.empty}>Cargando…</td></tr>
-          ) : proyectos.length === 0 ? (
-            <tr><td colSpan={6} className={styles.empty}>No se encontraron proyectos en seguimiento-actividades.</td></tr>
-          ) : (
-            proyectos.map((p) => (
-              <tr
-                key={p.id}
-                className={p.proyectoInternoId ? styles.rowClickable : undefined}
-                onClick={() => p.proyectoInternoId && onAbrir(p.proyectoInternoId)}
-              >
-                <td>{p.nombre}</td>
-                <td>{p.estado ? <span className={`${styles.badgeEstado} ${ESTADO_BADGE_POR_TEXTO[p.estado] || styles.badgeGrisExterno}`}>{p.estado}</span> : "—"}</td>
-                <td>{p.jefeResponsable || <span className={styles.sinAsignar}>Sin asignar</span>}</td>
-                <td>{fmtMoney(p.presupuestoEstimado)}</td>
-                <td>{fmtMoney(p.presupuestoEjecutado)}</td>
-                <td>
-                  {p.proyectoInternoId
-                    ? <span className={styles.badgeEnAlmacen}>{fmtMoney(p.asignado)} asignado</span>
-                    : <span className={styles.sinAsignar}>Sin movimientos todavía</span>}
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      rows={filas}
+      search={{ value: busqueda, onChange: setBusqueda, placeholder: "Buscar proyecto o jefe…" }}
+      filters={[{
+        label: "Estado", value: estadoFiltro, onChange: setEstadoFiltro,
+        options: [{ value: "", label: "Todos los estados" }, ...estadosExternos.map((e) => ({ value: e, label: e }))],
+      }]}
+      empty={loading ? "Cargando…" : proyectos.length === 0 ? "No se encontraron proyectos en seguimiento-actividades." : "Sin resultados para los filtros aplicados"}
+      onRowClick={(p) => p.proyectoInternoId && onAbrir(p.proyectoInternoId)}
+      rowClassName={(p) => (p.proyectoInternoId ? styles.rowClickable : undefined)}
+      columns={[
+        { key: "nombre", label: "Proyecto", render: (p) => p.nombre },
+        {
+          key: "estado", label: "Estado", width: "130px",
+          render: (p) => p.estado ? <span className={`${styles.badgeEstado} ${ESTADO_BADGE_POR_TEXTO[p.estado] || styles.badgeGrisExterno}`}>{p.estado}</span> : "—",
+        },
+        {
+          key: "jefe", label: "Jefe responsable", width: "170px",
+          render: (p) => p.jefeResponsable || <span className={styles.sinAsignar}>Sin asignar</span>,
+        },
+        { key: "proyectado", label: "Proyectado", align: "right", width: "120px", render: (p) => fmtMoney(p.presupuestoEstimado) },
+        { key: "ejecutado", label: "Ejecutado", align: "right", width: "120px", render: (p) => fmtMoney(p.presupuestoEjecutado) },
+        {
+          key: "almacen", label: "En Almacén", width: "170px",
+          render: (p) => p.proyectoInternoId
+            ? <span className={styles.badgeEnAlmacen}>{fmtMoney(p.asignado)} asignado</span>
+            : <span className={styles.sinAsignar}>Sin movimientos todavía</span>,
+        },
+      ]}
+    />
   );
 }
 

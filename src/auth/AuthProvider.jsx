@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "./AuthContext";
+import api from "../api/axios";
+
+// Cada 10 minutos con la pestaña abierta, un ping mantiene despierto el backend (Render duerme tras 15 min sin uso).
+const PING_MS = 10 * 60 * 1000;
 
 export default function AuthProvider({ children }) {
   const navigate = useNavigate();
@@ -9,6 +13,12 @@ export default function AuthProvider({ children }) {
     const token = localStorage.getItem("token");
     return token ? JSON.parse(atob(token.split(".")[1])) : null;
   });
+
+  useEffect(() => {
+    const ping = () => api.get("/health").catch(() => {});
+    const id = setInterval(ping, PING_MS);
+    return () => clearInterval(id);
+  }, []);
 
   // Marca de la interfaz (solo apariencia): <html data-marca="netwise"> activa
   // los tokens de Netwise en _theme.scss. Sin sesión, vuelve a Zaazmago.

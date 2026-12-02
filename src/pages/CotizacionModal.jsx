@@ -24,8 +24,10 @@ function DecimalInput({ value, onChange, className, disabled, min = 0.01, placeh
   const [raw, setRaw] = useState(() => (value != null ? String(value) : ""));
   const isFocused = useRef(false);
 
+  // Sincroniza el texto con el valor externo mientras el campo no tiene foco.
   useEffect(() => {
     if (!isFocused.current) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setRaw(value != null ? String(value) : "");
     }
   }, [value]);
@@ -405,17 +407,6 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
     } finally {
       setEnviandoSolicitud(false);
     }
-  };
-
-  // ── Helper: string descriptivo de medida para vista previa / PDF ───────────
-  const medidaStr = (item) => {
-    if (!item.tipoMedida || item.tipoMedida === "UNIDAD") return "—";
-    if (item.tipoMedida === "AREA") {
-      const a = parseFloat((item.medidaAncho || 1).toFixed(4));
-      const b = parseFloat((item.medidaAlto || 1).toFixed(4));
-      return `${a} × ${b}${item.unidad ? ` ${item.unidad}` : ""}`;
-    }
-    return `${parseFloat((item.medida || 1).toFixed(4))}${item.unidad ? ` ${item.unidad}` : ""}`;
   };
 
   // ── Celda de dimensiones en tabla interna ──────────────────────────────────

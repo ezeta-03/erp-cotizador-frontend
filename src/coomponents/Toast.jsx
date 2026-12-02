@@ -32,6 +32,7 @@ export function Toast({ message, type = "error", onDismiss }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook junto al componente Toast (uso ya extendido)
 export function useToast() {
   const [toast, setToast] = useState(null);
 

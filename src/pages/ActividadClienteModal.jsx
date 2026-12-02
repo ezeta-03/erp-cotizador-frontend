@@ -27,6 +27,8 @@ export default function ActividadClienteModal({ cliente, onClose }) {
   const [pagina, setPagina] = useState(1);
   const POR_PAGINA = 8;
 
+  // Al cambiar de cliente se reinicia la lista y se vuelve a cargar.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!cliente) return;
     setLoading(true);
@@ -38,6 +40,7 @@ export default function ActividadClienteModal({ cliente, onClose }) {
       .catch(() => setActividad([]))
       .finally(() => setLoading(false));
   }, [cliente]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Vendedores únicos para el dropdown
   const vendedores = useMemo(() => {

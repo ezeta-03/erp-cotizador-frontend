@@ -23,12 +23,9 @@ import {
   ArrowRight,
   X,
   PlusCircle,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import { soles } from "../utils/formato";
-
-const POR_PAGINA = 15;
+import DataTable from "../components/ui/DataTable";
 
 const PLANTILLA_CSV = `Producto;Precio de Produccion\nBANNER DELGADO 10 ONZAS;S/ 9.00\nBANNER GRUESO 12 ONZAS;S/ 13.50`;
 
@@ -44,7 +41,6 @@ export default function Productos() {
   const [categoriaFiltro, setCategoriaFiltro] = useState("TODOS");
   const [loading, setLoading] = useState(true);
   const [confirmEliminarTodos, setConfirmEliminarTodos] = useState(false);
-  const [paginaActual, setPaginaActual] = useState(1);
 
   // Formulario nuevo producto
   const [mostrarFormNuevo, setMostrarFormNuevo] = useState(false);
@@ -88,8 +84,88 @@ export default function Productos() {
     return matchTexto && matchCat;
   }), [productos, busqueda, categoriaFiltro]);
 
-  const totalPaginas = Math.max(1, Math.ceil(productosFiltrados.length / POR_PAGINA));
-  const productosPagina = productosFiltrados.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA);
+  const esAdmin = user.role === "ADMIN";
+  const columnas = [
+    {
+      key: "idx", label: "#", width: "52px",
+      render: (p, i) => <span className={styles.tdIdx}>{i + 1}</span>,
+    },
+    {
+      key: "nombre", label: "Nombre del producto",
+      render: (p) => (
+        <>
+          <span className={styles.productoNombreText}>{p.nombre || p.servicio}</span>
+          <div className={styles.productoBadges}>
+            {p.categoria && <span className={styles.badgeCat}>{p.categoria}</span>}
+            {p.tipoMedida && p.tipoMedida !== "UNIDAD" && (
+              <span className={styles.badgeTipo}>
+                {p.tipoMedida === "AREA" ? "m²" : p.tipoMedida === "LINEAL" ? "lineal" : "peso"}
+                {p.unidad ? ` · ${p.unidad}` : ""}
+              </span>
+            )}
+            {p.origen === "MANUAL" && <span className={styles.badgeManual}>Manual</span>}
+          </div>
+        </>
+      ),
+    },
+    {
+      key: "precio", label: "Precio producción", width: "140px",
+      render: (p) => <span className={styles.tdPrecio}>{fmt(p.precio_final)}</span>,
+    },
+    ...(esAdmin ? [{
+      key: "tipo", label: "Tipo de medida", width: "200px",
+      render: (p) => (
+        <select
+          className={styles.selectTipo}
+          value={p.tipoMedida || "UNIDAD"}
+          onChange={(e) => handleTipoMedidaChange(p.id, e.target.value)}
+        >
+          <option value="UNIDAD">Unidades (pzas)</option>
+          <option value="LINEAL">Lineal (m, cm…)</option>
+          <option value="AREA">Area (Ancho × Alto)</option>
+          <option value="PESO">Peso / Volumen (oz, kg…)</option>
+        </select>
+      ),
+    }] : []),
+    ...(esAdmin ? [{
+      key: "unidad", label: "Unidad", width: "110px",
+      render: (p) => (p.tipoMedida && p.tipoMedida !== "UNIDAD") ? (
+        <input
+          type="text"
+          className={styles.inputUnidad}
+          value={p.unidad || ""}
+          placeholder="m², oz…"
+          onChange={(e) =>
+            setProductos((prev) => prev.map((x) => x.id === p.id ? { ...x, unidad: e.target.value } : x))
+          }
+          onBlur={(e) => handleUnidadChange(p.id, e.target.value)}
+        />
+      ) : (
+        <span className={styles.tdNA}>—</span>
+      ),
+    }] : []),
+    {
+      key: "estado", label: "Estado", width: "96px",
+      render: (p) => (
+        <span className={p.activo ? styles.badgeActivo : styles.badgeInactivo}>
+          {p.activo ? "Activo" : "Inactivo"}
+        </span>
+      ),
+    },
+    ...(esAdmin ? [{
+      key: "acciones", label: "", width: "56px",
+      render: (p) => (
+        <button
+          className={styles.btnDelete}
+          onClick={() => handleDelete(p.id, p.nombre || p.servicio)}
+          title="Desactivar"
+        >
+          <Trash2 size={15} />
+        </button>
+      ),
+    }] : []),
+  ];
+
 
   // ── Descarga de plantilla ─────────────────────────────────────────────────
   const descargarPlantilla = () => {
@@ -552,186 +628,35 @@ export default function Productos() {
         </div>
       )}
 
-      {/* ── Chips de categoría ── */}
-      {!loading && productos.length > 0 && (
-        <div className={styles.catFiltros}>
-          {categorias.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              className={`${styles.catChip} ${categoriaFiltro === cat ? styles.catChipActive : ""}`}
-              onClick={() => { setCategoriaFiltro(cat); setPaginaActual(1); }}
-            >
-              {cat}
-              {cat !== "TODOS" && (
-                <span className={styles.catCount}>{contPorCategoria[cat] ?? 0}</span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* ── Buscador ── */}
-      <div className={styles.searchBar}>
-        <Search size={16} className={styles.searchIcon} />
-        <input
-          type="text"
-          placeholder={`Buscar${categoriaFiltro !== "TODOS" ? ` en ${categoriaFiltro}` : " producto"}…`}
-          value={busqueda}
-          onChange={(e) => { setBusqueda(e.target.value); setPaginaActual(1); }}
-          className={styles.searchInput}
-        />
-        {busqueda && (
-          <button className={styles.btnClear} onClick={() => { setBusqueda(""); setPaginaActual(1); }}>
-            <X size={14} />
-          </button>
-        )}
-      </div>
-
-      {/* ── Tabla de productos ── */}
+      {/* ── Tabla de productos (búsqueda, filtro y paginación en DataTable) ── */}
       {loading ? (
         <div className={styles.loadingRow}>
           <RefreshCw size={20} className={styles.spin} /> Cargando productos...
         </div>
-      ) : productosFiltrados.length === 0 ? (
-        <div className={styles.emptyState}>
-          {busqueda || categoriaFiltro !== "TODOS"
-            ? `Sin resultados${busqueda ? ` para "${busqueda}"` : ""}${categoriaFiltro !== "TODOS" ? ` en ${categoriaFiltro}` : ""}`
-            : "No hay productos. Importa un CSV para comenzar."}
-        </div>
       ) : (
-        <div className={styles.tableWrapper}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th style={{ width: "3rem" }}>#</th>
-                <th>Nombre del producto</th>
-                <th style={{ width: "130px" }}>Precio producción</th>
-                {user.role === "ADMIN" && <th style={{ width: "180px" }}>Tipo de medida</th>}
-                {user.role === "ADMIN" && <th style={{ width: "88px" }}>Unidad</th>}
-                <th style={{ width: "90px" }}>Estado</th>
-                {user.role === "ADMIN" && <th style={{ width: "3rem" }}></th>}
-              </tr>
-            </thead>
-            <tbody>
-              {productosPagina.map((p, idx) => (
-                <tr key={p.id}>
-                  <td className={styles.tdIdx}>{(paginaActual - 1) * POR_PAGINA + idx + 1}</td>
-                  <td className={styles.tdNombre}>
-                    <span className={styles.productoNombreText}>{p.nombre || p.servicio}</span>
-                    <div className={styles.productoBadges}>
-                      {p.categoria && (
-                        <span className={styles.badgeCat}>{p.categoria}</span>
-                      )}
-                      {p.tipoMedida && p.tipoMedida !== "UNIDAD" && (
-                        <span className={styles.badgeTipo}>
-                          {p.tipoMedida === "AREA" ? "m²" : p.tipoMedida === "LINEAL" ? "lineal" : "peso"}
-                          {p.unidad ? ` · ${p.unidad}` : ""}
-                        </span>
-                      )}
-                      {p.origen === "MANUAL" && <span className={styles.badgeManual}>Manual</span>}
-                    </div>
-                  </td>
-                  <td className={styles.tdPrecio}>{fmt(p.precio_final)}</td>
-                  {user.role === "ADMIN" && (
-                    <td>
-                      <select
-                        className={styles.selectTipo}
-                        value={p.tipoMedida || "UNIDAD"}
-                        onChange={(e) => handleTipoMedidaChange(p.id, e.target.value)}
-                      >
-                        <option value="UNIDAD">Unidades (pzas)</option>
-                        <option value="LINEAL">Lineal (m, cm…)</option>
-                        <option value="AREA">Area (Ancho × Alto)</option>
-                        <option value="PESO">Peso / Volumen (oz, kg…)</option>
-                      </select>
-                    </td>
-                  )}
-                  {user.role === "ADMIN" && (
-                    <td>
-                      {(p.tipoMedida && p.tipoMedida !== "UNIDAD") ? (
-                        <input
-                          type="text"
-                          className={styles.inputUnidad}
-                          value={p.unidad || ""}
-                          placeholder="m², oz…"
-                          onChange={(e) =>
-                            setProductos((prev) => prev.map((x) => x.id === p.id ? { ...x, unidad: e.target.value } : x))
-                          }
-                          onBlur={(e) => handleUnidadChange(p.id, e.target.value)}
-                        />
-                      ) : (
-                        <span className={styles.tdNA}>—</span>
-                      )}
-                    </td>
-                  )}
-                  <td>
-                    <span className={p.activo ? styles.badgeActivo : styles.badgeInactivo}>
-                      {p.activo ? "Activo" : "Inactivo"}
-                    </span>
-                  </td>
-                  {user.role === "ADMIN" && (
-                    <td>
-                      <button
-                        className={styles.btnDelete}
-                        onClick={() => handleDelete(p.id, p.nombre || p.servicio)}
-                        title="Desactivar"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          rows={productosFiltrados}
+          search={{
+            value: busqueda,
+            onChange: setBusqueda,
+            placeholder: `Buscar${categoriaFiltro !== "TODOS" ? ` en ${categoriaFiltro}` : " producto"}…`,
+          }}
+          filters={[
+            {
+              label: "Categoría",
+              value: categoriaFiltro,
+              onChange: setCategoriaFiltro,
+              options: categorias.map((cat) => ({
+                value: cat,
+                label: cat === "TODOS" ? "Todas las categorías" : `${cat} (${contPorCategoria[cat] ?? 0})`,
+              })),
+            },
+          ]}
+          empty={productos.length === 0 ? "No hay productos. Importa un CSV para comenzar." : "Sin resultados para los filtros aplicados"}
+          columns={columnas}
+        />
       )}
 
-      {/* ── Paginación ── */}
-      {!loading && productosFiltrados.length > POR_PAGINA && (
-        <div className={styles.paginacion}>
-          <span className={styles.paginaInfo}>
-            Mostrando {(paginaActual - 1) * POR_PAGINA + 1}–{Math.min(paginaActual * POR_PAGINA, productosFiltrados.length)} de {productosFiltrados.length}
-          </span>
-          <div className={styles.paginaBtns}>
-            <button
-              className={styles.pagBtn}
-              onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
-              disabled={paginaActual === 1}
-            >
-              <ChevronLeft size={15} />
-            </button>
-            {Array.from({ length: totalPaginas }, (_, i) => i + 1)
-              .filter((n) => n === 1 || n === totalPaginas || Math.abs(n - paginaActual) <= 2)
-              .reduce((acc, n, i, arr) => {
-                if (i > 0 && n - arr[i - 1] > 1) acc.push("…");
-                acc.push(n);
-                return acc;
-              }, [])
-              .map((item, i) =>
-                item === "…" ? (
-                  <span key={`ellipsis-${i}`} className={styles.pagEllipsis}>…</span>
-                ) : (
-                  <button
-                    key={item}
-                    className={`${styles.pagBtn} ${item === paginaActual ? styles.pagBtnActive : ""}`}
-                    onClick={() => setPaginaActual(item)}
-                  >
-                    {item}
-                  </button>
-                )
-              )}
-            <button
-              className={styles.pagBtn}
-              onClick={() => setPaginaActual((p) => Math.min(totalPaginas, p + 1))}
-              disabled={paginaActual === totalPaginas}
-            >
-              <ChevronRight size={15} />
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

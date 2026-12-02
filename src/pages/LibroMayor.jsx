@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
-import { FileSpreadsheet, FileText } from "lucide-react";
+import { FileSpreadsheet, FileText, Package, Receipt, Scale, TrendingUp } from "lucide-react";
+import { KpiFinanzas, TarjetaGrafica } from "../components/finanzas/KpiFinanzas";
+import { BarrasGrupos } from "../components/finanzas/GraficasFinanzas";
+import finStyles from "../components/finanzas/finanzas.module.scss";
 import { Badge, Button, Table } from "../components/ui";
 import { descargarLibroMayor, getLibroMayor } from "../api/libroMayor";
 import { monto, soles } from "../utils/formato";
 import { useToast } from "../coomponents/Toast";
+import Ayuda from "../components/ayuda/Ayuda";
 import Spinner from "../coomponents/Spinner";
 import styles from "./cuentas.module.scss";
 
@@ -100,7 +104,7 @@ export default function LibroMayor() {
     { key: "haber", label: "Haber", align: "right", render: (m) => (m.haber ? M(c)(m.haber) : <span className={styles.sub}>—</span>) },
     { key: "saldo", label: "Saldo", align: "right", render: (m) => <strong>{M(c)(m.saldo)}</strong> },
     ...(esGasto(c) ? [{
-      key: "conciliado", label: "Conciliado", render: (m) => (m.conciliado === true ? <Badge tone="green">Sí</Badge>
+      key: "conciliado", label: <>Conciliado<Ayuda concepto="conciliacion" /></>, render: (m) => (m.conciliado === true ? <Badge tone="green">Sí</Badge>
         : m.conciliado === false ? <Badge tone="red">No</Badge> : <span className={styles.sub}>—</span>),
     }] : []),
   ];
@@ -115,7 +119,7 @@ export default function LibroMayor() {
       <div className={styles.container}>
         <div className={styles.header}>
           <div>
-            <h2 className={styles.heading}>Libro Mayor</h2>
+            <h2 className={styles.heading}>Libro Mayor<Ayuda pantalla="libro-mayor" /></h2>
             <p className={styles.subtitle}>
               Caja y Bancos, ventas y gastos por categoría (devengado) · del {fechaCorta(periodo.desde)} al {fechaCorta(periodo.hasta)}
             </p>
@@ -152,27 +156,20 @@ export default function LibroMayor() {
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={18} /> Calculando el mayor...</div>
         ) : (
           <>
-            <div className={styles.kpis}>
-              <div className={styles.kpi}>
-                <p className={styles.kpiLabel}>Ventas del periodo</p>
-                <p className={styles.kpiValor}>{soles(datos.totales.INGRESOS.periodo)}</p>
-                <p className={styles.kpiNota}>Base sin IGV, menos notas de crédito</p>
-              </div>
-              <div className={styles.kpi}>
-                <p className={styles.kpiLabel}>Costo de venta</p>
-                <p className={styles.kpiValor}>{soles(datos.totales.COSTO_VENTA.periodo)}</p>
-                <p className={styles.kpiNota}>Acumulado del año: {soles(datos.totales.COSTO_VENTA.saldoFinal)}</p>
-              </div>
-              <div className={styles.kpi}>
-                <p className={styles.kpiLabel}>Gasto operativo</p>
-                <p className={styles.kpiValor}>{soles(datos.totales.GASTO_OPERATIVO.periodo)}</p>
-                <p className={styles.kpiNota}>Acumulado del año: {soles(datos.totales.GASTO_OPERATIVO.saldoFinal)}</p>
-              </div>
-              <div className={`${styles.kpi} ${datos.resultadoPeriodo < 0 ? styles.kpiAlerta : ""}`}>
-                <p className={styles.kpiLabel}>Resultado del periodo</p>
-                <p className={styles.kpiValor}>{soles(datos.resultadoPeriodo)}</p>
-                <p className={styles.kpiNota}>Ventas − costo de venta − gasto operativo</p>
-              </div>
+            <div className={finStyles.kpis}>
+              <KpiFinanzas destacada label="Ventas del periodo" valor={soles(datos.totales.INGRESOS.periodo)} nota="Base sin IGV, menos notas de crédito" icono={<TrendingUp size={16} />} />
+              <KpiFinanzas label="Costo de venta" ayuda="costoGasto" valor={soles(datos.totales.COSTO_VENTA.periodo)} nota={`Acumulado del año: ${soles(datos.totales.COSTO_VENTA.saldoFinal)}`} icono={<Package size={16} />} />
+              <KpiFinanzas label="Gasto operativo" valor={soles(datos.totales.GASTO_OPERATIVO.periodo)} nota={`Acumulado del año: ${soles(datos.totales.GASTO_OPERATIVO.saldoFinal)}`} icono={<Receipt size={16} />} />
+              <KpiFinanzas alerta={datos.resultadoPeriodo < 0} label="Resultado del periodo" ayuda="resultado" valor={soles(datos.resultadoPeriodo)} nota="Ventas − costo de venta − gasto operativo" icono={<Scale size={16} />} />
+            </div>
+            <div style={{ marginBottom: "1.25rem" }}>
+              <TarjetaGrafica titulo="Ventas, costos y gastos" sub="Del periodo, en soles">
+                <BarrasGrupos data={[
+                  { nombre: "Ventas", valor: datos.totales.INGRESOS.periodo },
+                  { nombre: "Costo de venta", valor: datos.totales.COSTO_VENTA.periodo },
+                  { nombre: "Gasto operativo", valor: datos.totales.GASTO_OPERATIVO.periodo },
+                ]} />
+              </TarjetaGrafica>
             </div>
 
             {datos.conciliacion && (

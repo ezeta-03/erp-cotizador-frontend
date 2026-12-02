@@ -1,3 +1,4 @@
+/* global process, Buffer, require, __dirname */
 import axios from 'axios';
 
 // Configuración

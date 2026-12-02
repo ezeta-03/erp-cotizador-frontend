@@ -1,5 +1,6 @@
 @use "./variables" as *;
 @use "./_theme" as *;
+@use "./components";
 
 * {
   box-sizing: border-box;

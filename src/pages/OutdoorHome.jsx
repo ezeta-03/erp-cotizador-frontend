@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Layers, Monitor, FileText, Truck, TrendingUp, CalendarDays } from "lucide-react";
 import useAuth from "../auth/useAuth";
+import DashboardLinea from "../components/lineas/DashboardLinea";
 import styles from "./OutdoorHome.module.scss";
 
 const SECCIONES = [
@@ -81,6 +82,8 @@ export default function OutdoorHome() {
       </section>
 
       {/* Secciones */}
+      <DashboardLinea linea="OUTDOOR" titulo="el dashboard de Outdoor" />
+
       <section className={styles.grid}>
         {SECCIONES.map((sec) => {
           const Icon = sec.icon;

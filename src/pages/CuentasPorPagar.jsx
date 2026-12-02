@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
-import { Ban, Pencil, Plus, Truck, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Ban, Clock, Landmark, Pencil, Plus, Receipt, Truck, Wallet } from "lucide-react";
 import { Badge, Button, Drawer, Field, Table } from "../components/ui";
 import {
-  anularDocumentoPorPagar, getCuentasPorPagar, getDocumentosPorPagar, getOpcionesPorPagar, getProveedoresCompra, pagarCuotaPanel,
+  anularDocumentoPorPagar, getCuentasPorPagar, getDocumentoPorPagar, getDocumentosPorPagar, getOpcionesPorPagar, getProveedoresCompra, pagarCuotaPanel,
 } from "../api/cuentas";
 import { monto, soles } from "../utils/formato";
 import { TONO_COBRO } from "../constants/estados";
 import { useToast } from "../coomponents/Toast";
+import Ayuda from "../components/ayuda/Ayuda";
 import Spinner from "../coomponents/Spinner";
 import Antiguedad from "../coomponents/Antiguedad";
+import { KpiFinanzas } from "../components/finanzas/KpiFinanzas";
+import DetraccionesPorDepositar from "../components/finanzas/DetraccionesPorDepositar";
 import { ESTADO_ALMACEN, GRUPO_GASTO_LABEL, TIPO_DOC_LABEL, TRAMOS, nombreCategoria } from "../constants/cuentas";
 import ProveedorCompraDrawer from "../coomponents/ProveedorCompraDrawer";
 import CategoriasGasto from "../coomponents/CategoriasGasto";
@@ -132,9 +135,11 @@ export default function CuentasPorPagar() {
 
   // Para editar desde la cartera hace falta el documento completo.
   const editarDesdeCartera = async (fila) => {
-    const lista = historial.length ? historial : await getDocumentosPorPagar();
-    const c = lista.find((x) => x.id === fila.id);
-    if (c) setDocumento(c);
+    try {
+      setDocumento(await getDocumentoPorPagar(fila.id));
+    } catch (err) {
+      showToast(err.response?.data?.message || "No se pudo abrir el documento");
+    }
   };
 
   if (error) return <div className={styles.container}><p className={styles.error}>{error}</p></div>;
@@ -273,7 +278,7 @@ export default function CuentasPorPagar() {
       <div className={styles.container}>
         <div className={styles.header}>
           <div>
-            <h2 className={styles.heading}>Cuentas por pagar</h2>
+            <h2 className={styles.heading}>Cuentas por pagar<Ayuda pantalla="cuentas-por-pagar" /></h2>
             <p className={styles.subtitle}>
               {datos.documentos.length} deuda{datos.documentos.length !== 1 ? "s" : ""} pendiente{datos.documentos.length !== 1 ? "s" : ""} ·
               cuotas de paneles que vencen en los próximos {datos.horizonteCuotasPanel} días
@@ -286,34 +291,19 @@ export default function CuentasPorPagar() {
         </div>
 
         <div className={styles.kpis}>
-          <div className={styles.kpi}>
-            <p className={styles.kpiLabel}>Por pagar</p>
-            <p className={styles.kpiValor}>{montos(saldoTotal)}</p>
-            <p className={styles.kpiNota}>Neto de detracciones y retenciones</p>
-          </div>
-          <div className={`${styles.kpi} ${datos.alertas.vencidos.cantidad ? styles.kpiAlerta : ""}`}>
-            <p className={styles.kpiLabel}>Vencido</p>
-            <p className={styles.kpiValor}>{montos(datos.alertas.vencidos.montos)}</p>
-            <p className={styles.kpiNota}>{datos.alertas.vencidos.cantidad} pendiente{datos.alertas.vencidos.cantidad !== 1 ? "s" : ""}</p>
-          </div>
-          <div className={`${styles.kpi} ${datos.alertas.porVencer.cantidad ? styles.kpiAviso : ""}`}>
-            <p className={styles.kpiLabel}>Vence en 7 días</p>
-            <p className={styles.kpiValor}>{montos(datos.alertas.porVencer.montos)}</p>
-            <p className={styles.kpiNota}>{datos.alertas.porVencer.cantidad} pendiente{datos.alertas.porVencer.cantidad !== 1 ? "s" : ""}</p>
-          </div>
-          <div className={styles.kpi}>
-            <p className={styles.kpiLabel}>Costo de venta / gasto operativo</p>
-            <p className={styles.kpiValor} style={{ fontSize: "var(--text-base)" }}>{montos(datos.porGrupo?.costoVenta)}</p>
-            <p className={styles.kpiNota}>Gasto operativo: {montos(datos.porGrupo?.gastoOperativo)}</p>
-          </div>
-          <div className={styles.kpi}>
-            <p className={styles.kpiLabel}>Detracciones por depositar</p>
-            <p className={styles.kpiValor}>{soles(datos.detraccionPorPagar)}</p>
-            <p className={styles.kpiNota}>En las cuentas BN de los proveedores</p>
-          </div>
+          <KpiFinanzas destacada label="Por pagar" ayuda="porPagar" valor={montos(saldoTotal)} nota="Neto de detracciones y retenciones" icono={<Receipt size={16} />} />
+          <KpiFinanzas alerta={!!datos.alertas.vencidos.cantidad} label="Vencido" ayuda="vencido" valor={montos(datos.alertas.vencidos.montos)}
+            nota={`${datos.alertas.vencidos.cantidad} pendiente${datos.alertas.vencidos.cantidad !== 1 ? "s" : ""}`} icono={<AlertTriangle size={16} />} />
+          <KpiFinanzas label="Vence en 7 días" valor={montos(datos.alertas.porVencer.montos)}
+            nota={`${datos.alertas.porVencer.cantidad} pendiente${datos.alertas.porVencer.cantidad !== 1 ? "s" : ""}`} icono={<Clock size={16} />} />
+          <KpiFinanzas label="Costo de venta / gasto operativo" ayuda="costoGasto" valor={montos(datos.porGrupo?.costoVenta)}
+            nota={`Gasto operativo: ${montos(datos.porGrupo?.gastoOperativo)}`} icono={<ArrowLeftRight size={16} />} />
+          <KpiFinanzas label="Detracciones de proveedores" ayuda="detraccionProveedores" valor={soles(datos.detraccionPorPagar)} nota="En las cuentas BN de los proveedores" icono={<Landmark size={16} />} />
         </div>
 
         <Antiguedad titulo="Antigüedad de lo que debemos" totales={datos.totales} />
+
+        <DetraccionesPorDepositar />
 
         <div className={styles.tabs}>
           {VISTAS.map(([v, label]) => (

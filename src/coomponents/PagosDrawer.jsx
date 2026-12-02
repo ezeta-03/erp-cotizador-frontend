@@ -63,7 +63,7 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
     setGuardando(true);
     try {
       actualizar(await registrarPagoComprobante(comprobanteId, { ...pago, monto: Number(pago.monto) }, archivos));
-      setPago(pagoVacio(pago.tipo));
+      setPago(pagoVacio());
       setArchivos([]);
       showToast("Pago registrado", "success");
     } catch (err) {
@@ -141,7 +141,9 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
             {fila("Cobrado", M(cobro.cobrado))}
             {conRetencion && fila(`Retenido (esperado ${M(cobro.retencionEsperada)})`, M(cobro.retenido))}
             {fila("Saldo del cliente", M(cobro.saldo), true)}
-            {conDetraccion && fila("Detracción por depositar", soles(cobro.saldoDetraccion))}
+            {conDetraccion && (cobro.pagoTotal
+              ? fila("Detracción", "la depositas tú (cliente pagó el 100 %)")
+              : fila("Detracción por depositar", soles(cobro.saldoDetraccion)))}
             {cobro.proximoVencimiento && fila("Próximo vencimiento", cobro.proximoVencimiento.split("-").reverse().join("/"))}
           </div>
 
@@ -180,7 +182,7 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
             <div style={{ display: "grid", gap: "0.75rem", borderTop: "1px solid var(--color-border)", paddingTop: "1rem" }}>
               <strong>Registrar pago</strong>
               {(conDetraccion || conRetencion) && (
-                <Field as="select" label="Tipo" value={pago.tipo} onChange={(e) => setPago(pagoVacio(e.target.value))}>
+                <Field as="select" label="Tipo" ayuda="tipoCobro" value={pago.tipo} onChange={(e) => setPago(pagoVacio(e.target.value))}>
                   <option value="COBRO">Cobro al cliente</option>
                   {conDetraccion && <option value="DETRACCION">Depósito de detracción (Banco de la Nación)</option>}
                   {conRetencion && <option value="RETENCION">Retención del cliente (3%)</option>}
@@ -200,7 +202,7 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
               </div>
               {pago.tipo !== "RETENCION" && (
                 <CuentaFinancieraField
-                  label="Cuenta donde entró"
+                  label="Cuenta donde entró" ayuda="cuentaMovimiento"
                   value={pago.cuentaFinancieraId} onChange={(v) => setPago((p) => ({ ...p, cuentaFinancieraId: v }))}
                   tipoCambio={pago.tipoCambioCuenta} onTipoCambio={(v) => setPago((p) => ({ ...p, tipoCambioCuenta: v }))}
                   monedaPago={pago.tipo === "DETRACCION" ? "PEN" : moneda} montoPago={pago.monto}
@@ -209,8 +211,14 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
               )}
               <ConstanciaInput archivos={archivos} onArchivos={setArchivos} onLeido={precargar} />
               <Field label="Nota" value={pago.nota} onChange={(e) => setPago((p) => ({ ...p, nota: e.target.value }))} />
-              <div style={{ display: "flex", gap: "0.5rem" }}>
-                <Button variant="ghost" size="sm" onClick={() => setPago((p) => ({ ...p, monto: String(pendiente) }))}>Pagar todo lo pendiente</Button>
+              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                <Button variant="ghost" size="sm" disabled={!(pendiente > 0)} onClick={() => setPago((p) => ({ ...p, monto: String(pendiente) }))}>Pagar todo lo pendiente</Button>
+                {pago.tipo === "COBRO" && cobro.faltaTotal > 0 && (
+                  <Button variant="ghost" size="sm" title="El cliente pagó también la detracción: la depositas tú"
+                    onClick={() => setPago((p) => ({ ...p, monto: String(cobro.faltaTotal) }))}>
+                    Pagó el 100 %: {M(cobro.faltaTotal)}
+                  </Button>
+                )}
                 <Button onClick={registrar} loading={guardando} disabled={!(Number(pago.monto) > 0) || (pago.tipo !== "RETENCION" && !pago.cuentaFinancieraId)}>Registrar pago</Button>
               </div>
             </div>

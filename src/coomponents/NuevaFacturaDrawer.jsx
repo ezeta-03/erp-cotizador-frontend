@@ -16,7 +16,7 @@ const UNIDADES = [
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const itemVacio = () => ({ cantidad: "1", unidad: "NIU", descripcion: "", valorUnitario: "" });
-const esRuc = (doc) => /^(10|15|17|20)\d{9}$/.test(String(doc || "").trim());
+const esRuc = (doc) => /^(10|15|16|17|20)\d{9}$/.test(String(doc || "").trim());
 
 function enDias(dias = 30) {
   const d = new Date();
@@ -136,16 +136,27 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
   const cuentaIds = cuentaIdsElegidas
     ?? (cuentasEmpresa ? cuentasSugeridas(cuentasEmpresa, { moneda, conDetraccion: totales.aplica }) : []);
 
+  // Las cotizaciones están en soles: al cambiar de moneda sus precios se convierten
+  // con el tipo de cambio del día (los ítems libres se dejan como se escribieron).
   const cambiarMoneda = async (m) => {
+    if (m === moneda) return;
+    let tc = tipoCambio;
+    if (m === "USD" && !tc) {
+      try {
+        tc = await getTipoCambio();
+        setTipoCambio(tc);
+      } catch (err) {
+        setError(err.response?.data?.message || "No se pudo obtener el tipo de cambio");
+        return;
+      }
+    }
     setMoneda(m);
     setCuotas([]);
     setFormaPago("CONTADO");
-    if (m !== "USD" || tipoCambio) return;
-    try {
-      setTipoCambio(await getTipoCambio());
-    } catch (err) {
-      setMoneda("PEN");
-      setError(err.response?.data?.message || "No se pudo obtener el tipo de cambio");
+    setCuentaIdsElegidas(null);
+    if (cotizacion && tc?.venta) {
+      const convertir = (v) => String(m === "USD" ? Number((v / tc.venta).toFixed(4)) : r2(v * tc.venta));
+      setItems((prev) => prev.map((it) => ({ ...it, valorUnitario: convertir(Number(it.valorUnitario) || 0) })));
     }
   };
 
@@ -265,7 +276,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
           </option>
           <option value="BOLETA">Boleta</option>
         </Field>
-        <Field as="select" label="Moneda" value={moneda} onChange={(e) => cambiarMoneda(e.target.value)}
+        <Field as="select" label="Moneda" ayuda="moneda" value={moneda} onChange={(e) => cambiarMoneda(e.target.value)}
           hint={moneda === "USD" && tipoCambio ? `Tipo de cambio venta SUNAT del ${tipoCambio.fecha}: ${tipoCambio.venta}` : undefined}>
           <option value="PEN">Soles (S/)</option>
           <option value="USD">Dólares (US$)</option>
@@ -350,9 +361,9 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
             </>
           )}
         </div>
-        {cotizacion && Math.abs(totales.total - cotizacion.total) > 0.009 && (
+        {cotizacion && Math.abs(totales.totalSoles - cotizacion.total) > (moneda === "USD" ? 1 : 0.009) && (
           <div style={aviso("info")}>
-            El total ({M(totales.total)}) es distinto al de la cotización ({soles(cotizacion.total)}).
+            El total ({soles(totales.totalSoles)}) es distinto al de la cotización ({soles(cotizacion.total)}).
           </div>
         )}
         {totales.retencion > 0 && (
@@ -369,7 +380,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
               Aplicar detracción (factura mayor a {soles(opciones?.detraccion.montoMinimo)})
             </label>
             {totales.aplica && (
-              <Field as="select" label="Bien o servicio sujeto a detracción" value={codigoElegido}
+              <Field as="select" label="Bien o servicio sujeto a detracción" ayuda="detraccionFactura" value={codigoElegido}
                 onChange={(e) => setCodigoDetraccion(e.target.value)}>
                 {codigos.map((d) => (
                   <option key={d.codigo} value={d.codigo}>{d.codigo} — {d.descripcion} ({d.porcentaje}%)</option>
@@ -381,7 +392,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
 
         {tipo === "FACTURA" && (
           <div style={{ display: "grid", gap: "0.5rem" }}>
-            <Field as="select" label="Forma de pago" value={formaPago} onChange={(e) => cambiarFormaPago(e.target.value)}
+            <Field as="select" label="Forma de pago" ayuda="formaPago" value={formaPago} onChange={(e) => cambiarFormaPago(e.target.value)}
               hint={diasCredito ? `Condición pactada: crédito a ${diasCredito} días` : undefined}>
               <option value="CONTADO">Contado</option>
               <option value="CREDITO">Crédito</option>

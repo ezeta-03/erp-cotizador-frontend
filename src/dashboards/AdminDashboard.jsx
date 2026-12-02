@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { DonutChart, LineChart } from '../coomponents/Charts';
 import {
   getProgresoTodosVendedores,
   getCotizacionesPorDia,
@@ -11,8 +10,32 @@ import Spinner from '../coomponents/Spinner';
 import SolicitudesMargenPanel from '../coomponents/SolicitudesMargenPanel';
 import AlertasCobro from '../coomponents/AlertasCobro';
 import AlertasDetraccion from '../coomponents/AlertasDetraccion';
-import styles from './AdminDashboard.module.scss';
+import DataTable from "../components/ui/DataTable";
 import { solesCompacto } from "../utils/formato";
+import { CotizacionesPorDiaChart, MetaDonut, VendedoresChart } from './DashboardCharts';
+import { toneColor } from './tono';
+import { token } from '../styles/tokens';
+import ResumenErp from '../components/dashboard/ResumenErp';
+import d from './Dashboard.module.scss';
+import styles from './AdminDashboard.module.scss';
+
+function Kpi({ label, value, sub, icono, tono, progreso }) {
+  return (
+    <div className="sh-kpi">
+      <div className={d.kpiHead}>
+        <span className="sh-kpi-label">{label}</span>
+        <span className={d.kpiIcon}>{icono}</span>
+      </div>
+      <span className="sh-kpi-value" style={tono ? { color: tono } : undefined}>{value}</span>
+      {progreso != null && (
+        <div className={`sh-progress ${d.kpiBar}`}>
+          <div className="sh-progress-bar" style={{ width: `${Math.min(progreso, 100)}%`, background: tono }} />
+        </div>
+      )}
+      {sub && <span className="sh-kpi-sub">{sub}</span>}
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
   const [datos, setDatos] = useState(null);
@@ -23,6 +46,8 @@ export default function AdminDashboard() {
   const [logVendedor, setLogVendedor] = useState(null);
   const [logEntradas, setLogEntradas] = useState([]);
   const [loadingLog, setLoadingLog] = useState(false);
+  const [busquedaVend, setBusquedaVend] = useState('');
+
   const cargarDatos = async () => {
     try {
       setLoading(true);
@@ -74,11 +99,9 @@ export default function AdminDashboard() {
         alert('Por favor ingresa un monto válido');
         return;
       }
-
       await setMetaMensual(vendedorId, monto);
       setEditandoMeta(null);
       setNuevoMonto('');
-      
       await cargarDatos();
     } catch (error) {
       console.error('Error al guardar meta:', error);
@@ -88,7 +111,7 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className={styles.dashboardPage} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", minHeight: "40vh", color: "var(--color-text2)" }}>
+      <div className="sh-page" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", minHeight: "40vh", color: "var(--color-text2)" }}>
         <Spinner size={24} /> Cargando estadísticas...
       </div>
     );
@@ -96,215 +119,163 @@ export default function AdminDashboard() {
 
   if (!datos) {
     return (
-      <div className={styles.dashboardPage}>
+      <div className="sh-page">
         <p>No se pudieron cargar los datos.</p>
       </div>
     );
   }
 
+  const g = datos.general;
+  const tono = toneColor(g.porcentaje);
+  const vendedoresConMeta = datos.vendedores.filter((v) => v.meta > 0).length;
+
   return (
-    <div className={styles.dashboardPage}>
-      {/* Header */}
-      <div className={styles.dashboardHeader}>
+    <div className="sh-page">
+      <div className="sh-page-head">
         <div>
-          <h1 className={styles.pageTitle}>Dashboard Administrativo</h1>
-          <p className={styles.pageSubtitle}>Monitorea el desempeño del equipo de ventas</p>
+          <h1 className="sh-page-title">Dashboard administrativo</h1>
+          <div className="sh-breadcrumb">Monitorea el desempeño del equipo de ventas</div>
         </div>
+        <button className="sh-btn" onClick={cargarDatos}>
+          <RefreshCw size={15} /> Actualizar
+        </button>
       </div>
 
-      {/* Top Section */}
-      <div className={styles.topSection}>
-        <div className={styles.card}>
-          <DonutChart 
-            meta={datos.general.meta} 
-            avance={datos.general.avance} 
-            titulo="Meta General del Equipo" 
-          />
-        </div>
+      <ResumenErp />
 
-        <div className={styles.card}>
-          <LineChart data={cotizacionesPorDia} />
-        </div>
-
-        <div className={styles.badgesStack}>
-          <div className={`${styles.statCard} ${styles.statCard_indigo}`}>
-            <div className={styles.statIcon} style={{ background: 'rgba(99, 102, 241, 0.1)', padding: '10px', borderRadius: '10px' }}>
-              <Target size={26} style={{ color: "var(--color-violet)" }} />
-            </div>
-            <div className={styles.statContent}>
-              <p className={styles.statLabel}>Meta Total</p>
-              <p className={styles.statValue}>
-                {solesCompacto(datos.general.meta)}
-              </p>
-            </div>
-          </div>
-
-          <div className={`${styles.statCard} ${styles.statCard_teal}`}>
-            <div className={styles.statIcon} style={{ background: 'rgba(20, 184, 166, 0.1)', padding: '10px', borderRadius: '10px' }}>
-              <TrendingUp size={26} style={{ color: "var(--color-teal)" }} />
-            </div>
-            <div className={styles.statContent}>
-              <p className={styles.statLabel}>Aprobado Total</p>
-              <p className={styles.statValue} style={{color: 'var(--color-teal)'}}>
-                {solesCompacto(datos.general.avance)}
-              </p>
-            </div>
-          </div>
-
-          <div className={`${styles.statCard} ${
-            datos.general.porcentaje >= 100 ? styles.statCard_emerald : 
-            datos.general.porcentaje >= 70 ? styles.statCard_amber : styles.statCard_red
-          }`}>
-            <div className={styles.statIcon} style={{ 
-              background: datos.general.porcentaje >= 100 ? 'rgba(16, 185, 129, 0.1)' : 
-                          datos.general.porcentaje >= 70 ? 'rgba(245, 158, 11, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-              padding: '10px', borderRadius: '10px' 
-            }}>
-              <Users size={26} color={
-                datos.general.porcentaje >= 100 ? 'var(--color-success)' : 
-                datos.general.porcentaje >= 70 ? 'var(--color-warning)' : 'var(--color-danger)'
-              } />
-            </div>
-            <div className={styles.statContent}>
-              <p className={styles.statLabel}>Progreso General</p>
-              <p className={styles.statValue} style={{
-                color: datos.general.porcentaje >= 100 ? 'var(--color-success)' : 
-                       datos.general.porcentaje >= 70 ? 'var(--color-warning)' : 'var(--color-danger)'
-              }}>
-                {datos.general.porcentaje.toFixed(1)}%
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="sh-kpi-grid">
+        <Kpi label="Meta total" value={solesCompacto(g.meta)} icono={<Target size={18} />} sub="Meta mensual del equipo" />
+        <Kpi label="Aprobado total" value={solesCompacto(g.avance)} icono={<TrendingUp size={18} />} tono={token('--chart-2') || undefined} sub="Cotizaciones aprobadas en el mes" />
+        <Kpi label="Progreso general" value={`${g.porcentaje.toFixed(1)}%`} icono={<Users size={18} />} tono={tono} progreso={g.porcentaje} sub={g.porcentaje >= 100 ? "Meta cumplida" : "Avance hacia la meta"} />
+        <Kpi label="Vendedores con meta" value={vendedoresConMeta} icono={<Users size={18} />} sub={`de ${datos.vendedores.length} en el equipo`} />
       </div>
 
-      {/* Bottom Section */}
-      <div className={styles.bottomSection}>
-        <div className={styles.tableCard}>
-          {datos && datos.vendedores.length > 0 && (
-            <>
-              {/* Header Tabla */}
-              <div className={styles.tableHeader}>
-                <h3 style={{ margin: 0, fontWeight: 700, fontSize: "var(--text-md)", color: "var(--color-text1)" }}>
-                  Desempeño por Vendedor
-                </h3>
-                <button onClick={cargarDatos} className={styles.btnRefresh}>
-                  <RefreshCw size={14} /> Actualizar
-                </button>
-              </div>
+      <div className={d['grid-main']}>
+        <section className="sh-card">
+          <div className={d.cardHead}>
+            <div>
+              <h2 className={d.cardTitle}>Cotizaciones por día</h2>
+              <p className={d.cardSub}>Enviadas frente a aprobadas en el mes</p>
+            </div>
+          </div>
+          <CotizacionesPorDiaChart data={cotizacionesPorDia} />
+        </section>
 
-              {/* Tabla */}
-              <table className={styles.vendedoresTable}>
-                  <thead>
-                    <tr>
-                      {["Vendedor", "Meta", "Aprobado", "Progreso", "Acciones"].map((h) => (
-                        <th key={h}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {datos.vendedores.map((vendedor) => (
-                      <tr key={vendedor.vendedorId}>
-                        <td>
-                          <div className={styles.vendedorNombre}>{vendedor.vendedor}</div>
-                          <div className={styles.vendedorEmail}>{vendedor.email}</div>
-                        </td>
-                        <td>
-                          {editandoMeta === vendedor.vendedorId ? (
-                            <input
-                              type="number"
-                              value={nuevoMonto}
-                              onChange={(e) => setNuevoMonto(e.target.value)}
-                              className={styles.metaInput}
-                              placeholder="Monto"
-                            />
-                          ) : (
-                            <span style={{ fontWeight: 500 }}>
-                              {solesCompacto(vendedor.meta)}
-                            </span>
-                          )}
-                        </td>
-                        <td>
-                          <span className={styles.vendedorAvance}>
-                            {solesCompacto(vendedor.avance)}
-                          </span>
-                        </td>
-                        <td style={{ minWidth: "120px" }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                            <div className={styles.progressTrack}>
-                              <div
-                                style={{
-                                  width: `${Math.min(vendedor.porcentaje, 100)}%`,
-                                  height: "100%",
-                                  backgroundColor: vendedor.porcentaje >= 100 ? "var(--color-success)" :
-                                                   vendedor.porcentaje >= 70 ? "var(--color-warning)" : "var(--color-danger)",
-                                  transition: "width 0.3s",
-                                }}
-                              />
-                            </div>
-                            <span
-                              style={{
-                                fontSize: "var(--text-xs)",
-                                fontWeight: 700,
-                                minWidth: "35px",
-                                color: vendedor.porcentaje >= 100 ? "var(--color-success)" :
-                                       vendedor.porcentaje >= 70 ? "var(--color-warning)" : "var(--color-danger)",
-                              }}
-                            >
-                              {vendedor.porcentaje.toFixed(0)}%
-                            </span>
+        <section className="sh-card">
+          <div className={d.cardHead}>
+            <div>
+              <h2 className={d.cardTitle}>Meta general</h2>
+              <p className={d.cardSub}>Avance del equipo frente a la meta</p>
+            </div>
+          </div>
+          <MetaDonut meta={g.meta} avance={g.avance} titulo="de la meta" />
+          <div className={d.stack} style={{ marginTop: '0.75rem', gap: '0.4rem', fontSize: 'var(--text-sm)', color: 'var(--color-text2)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Aprobado</span><strong>{solesCompacto(g.avance)}</strong></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Falta</span><strong>{solesCompacto(Math.max(g.meta - g.avance, 0))}</strong></div>
+          </div>
+        </section>
+      </div>
+
+      <section className="sh-card">
+        <div className={d.cardHead}>
+          <div>
+            <h2 className={d.cardTitle}>Avance por vendedor</h2>
+            <p className={d.cardSub}>Meta asignada frente a lo aprobado este mes</p>
+          </div>
+          <div className="sh-badge sh-badge-neutral">Meta · Aprobado</div>
+        </div>
+        <VendedoresChart data={datos.vendedores} />
+      </section>
+
+      <section className="sh-card">
+        <div className={d.cardHead}>
+          <div>
+            <h2 className={d.cardTitle}>Detalle por vendedor</h2>
+            <p className={d.cardSub}>Edita la meta mensual o revisa su historial</p>
+          </div>
+        </div>
+        <DataTable
+                rows={datos.vendedores}
+                rowKey="vendedorId"
+                search={{ value: busquedaVend, onChange: setBusquedaVend, placeholder: "Buscar vendedor…" }}
+                columns={[
+                  {
+                    key: "vendedor", label: "Vendedor",
+                    render: (vendedor) => (
+                      <>
+                        <div className={styles.vendedorNombre}>{vendedor.vendedor}</div>
+                        <div className={styles.vendedorEmail}>{vendedor.email}</div>
+                      </>
+                    ),
+                  },
+                  {
+                    key: "meta", label: "Meta", width: "150px",
+                    render: (vendedor) => editandoMeta === vendedor.vendedorId ? (
+                      <input
+                        type="number"
+                        value={nuevoMonto}
+                        onChange={(e) => setNuevoMonto(e.target.value)}
+                        className={styles.metaInput}
+                        placeholder="Monto"
+                      />
+                    ) : (
+                      <span style={{ fontWeight: 500 }}>{solesCompacto(vendedor.meta)}</span>
+                    ),
+                  },
+                  {
+                    key: "avance", label: "Aprobado", width: "120px",
+                    render: (vendedor) => <span className={styles.vendedorAvance}>{solesCompacto(vendedor.avance)}</span>,
+                  },
+                  {
+                    key: "progreso", label: "Progreso", width: "170px",
+                    render: (vendedor) => {
+                      const color = vendedor.porcentaje >= 100 ? "var(--color-success)" :
+                                    vendedor.porcentaje >= 70 ? "var(--color-warning)" : "var(--color-danger)";
+                      return (
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                          <div className={styles.progressTrack}>
+                            <div style={{ width: `${Math.min(vendedor.porcentaje, 100)}%`, height: "100%", backgroundColor: color, transition: "width 0.3s" }} />
                           </div>
-                        </td>
-                        <td>
-                          {editandoMeta === vendedor.vendedorId ? (
-                            <div style={{ display: "flex", gap: "0.4rem" }}>
-                              <button
-                                onClick={() => guardarMeta(vendedor.vendedorId)}
-                                className={styles.btnTableSave}
-                              >
-                                <Save size={13} />
-                              </button>
-                              <button
-                                onClick={cancelarEdicion}
-                                className={styles.btnTableCancel}
-                              >
-                                <X size={13} />
-                              </button>
-                            </div>
-                          ) : (
-                            <div style={{ display: "flex", gap: "0.4rem" }}>
-                              <button
-                                onClick={() => iniciarEdicion(vendedor)}
-                                className={styles.btnTableEdit}
-                              >
-                                <Edit2 size={13} /> Meta
-                              </button>
-                              <button
-                                onClick={() => verHistorialMeta(vendedor)}
-                                className={styles.btnTableHistory}
-                                title="Ver historial de cambios"
-                              >
-                                <History size={13} />
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-            </>
-          )}
-        </div>
+                          <span style={{ fontSize: "var(--text-xs)", fontWeight: 700, minWidth: "35px", color }}>
+                            {vendedor.porcentaje.toFixed(0)}%
+                          </span>
+                        </div>
+                      );
+                    },
+                  },
+                  {
+                    key: "acciones", label: "Acciones", width: "170px",
+                    render: (vendedor) => editandoMeta === vendedor.vendedorId ? (
+                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                        <button onClick={() => guardarMeta(vendedor.vendedorId)} className={styles.btnTableSave}>
+                          <Save size={13} />
+                        </button>
+                        <button onClick={cancelarEdicion} className={styles.btnTableCancel}>
+                          <X size={13} />
+                        </button>
+                      </div>
+                    ) : (
+                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                        <button onClick={() => iniciarEdicion(vendedor)} className={styles.btnTableEdit}>
+                          <Edit2 size={13} /> Meta
+                        </button>
+                        <button onClick={() => verHistorialMeta(vendedor)} className={styles.btnTableHistory} title="Ver historial de cambios">
+                          <History size={13} />
+                        </button>
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+      </section>
 
-        <div className={styles.solicitudesWrapper}>
-          <SolicitudesMargenPanel />
-          <AlertasCobro rol="admin" />
-          <AlertasDetraccion rol="admin" />
-        </div>
+      <div className={d['grid-third']}>
+        <SolicitudesMargenPanel />
+        <AlertasCobro rol="admin" />
+        <AlertasDetraccion rol="admin" />
       </div>
 
-      {logVendedor && (
+            {logVendedor && (
         <div style={{
           position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)",
           backdropFilter: "blur(3px)", zIndex: 1200,

@@ -26,7 +26,7 @@ function sugerir(cuentas, { tipoPago, medio, banco, monedaPago }) {
 // monedaPago: moneda del monto (la detracción es en soles); montoPago: para mostrar
 // cuánto entra/sale de la cuenta.
 export default function CuentaFinancieraField({
-  value, onChange, tipoCambio, onTipoCambio, monedaPago, montoPago, tipoPago, medio, banco, label = "Cuenta",
+  value, onChange, tipoCambio, onTipoCambio, monedaPago, montoPago, tipoPago, medio, banco, label = "Cuenta", ayuda = "cuentaMovimiento",
 }) {
   const [cuentas, setCuentas] = useState(null);
   const manual = useRef(false);
@@ -53,7 +53,7 @@ export default function CuentaFinancieraField({
 
   return (
     <>
-      <Field as="select" label={label} value={value ?? ""} required disabled={!cuentas}
+      <Field as="select" label={label} ayuda={ayuda} value={value ?? ""} required disabled={!cuentas}
         onChange={(e) => { manual.current = true; onChange(e.target.value); }}>
         <option value="">{cuentas ? "Elige la cuenta" : "Cargando cuentas…"}</option>
         {(cuentas || []).map((c) => (

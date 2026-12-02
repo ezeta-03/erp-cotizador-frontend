@@ -5,6 +5,7 @@ import { Button } from "../components/ui";
 import { exportarReporte, getReporte } from "../api/reportes";
 import { soles } from "../utils/formato";
 import { useToast } from "../coomponents/Toast";
+import Ayuda from "../components/ayuda/Ayuda";
 import Spinner from "../coomponents/Spinner";
 import styles from "./cuentas.module.scss";
 
@@ -15,6 +16,7 @@ const REPORTES = [
   { id: "compras-clientes", nombre: "Qué compraron los clientes" },
   { id: "mejores-vendedores", nombre: "Mejores vendedores" },
   { id: "mejores-compradores", nombre: "Mejores compradores" },
+  { id: "productos-mas-vendidos", nombre: "Productos o servicios más vendidos" },
 ];
 
 const hoy = () => new Date().toLocaleDateString("en-CA");
@@ -119,7 +121,7 @@ export default function Reportes() {
       {ToastNode}
       <div className={styles.header}>
         <div>
-          <h2 className={styles.heading}>Reportes</h2>
+          <h2 className={styles.heading}>Reportes<Ayuda pantalla="reportes" /></h2>
           <p className={styles.subtitle}>
             {reporte?.subtitulo || "Zaazmago"} · del {fechaCorta(periodo.desde)} al {fechaCorta(periodo.hasta)}
           </p>
@@ -180,7 +182,7 @@ export default function Reportes() {
                 <p className={styles.kpiNota}>Saldo hoy de lo facturado en el periodo</p>
               </div>
               <div className={styles.kpi}>
-                <p className={styles.kpiLabel}>% cobrado</p>
+                <p className={styles.kpiLabel}>% cobrado<Ayuda concepto="porcentajeCobrado" /></p>
                 <p className={styles.kpiValor}>{`${num(t.porcentajeCobrado)} %`}</p>
                 <p className={styles.kpiNota}>Cobrado de lo facturado en el periodo</p>
               </div>
@@ -198,7 +200,7 @@ export default function Reportes() {
                   <Tooltip formatter={(v) => soles(v)} />
                   {series.length > 1 && <Legend />}
                   {series.map((s) => (
-                    <Bar key={s.clave} dataKey={s.clave} name={s.nombre} fill={s.color || "#FF6600"} />
+                    <Bar key={s.clave} dataKey={s.clave} name={s.nombre} fill={s.color || "#F6671E"} />
                   ))}
                 </BarChart>
               </ResponsiveContainer>

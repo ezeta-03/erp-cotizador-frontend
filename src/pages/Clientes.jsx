@@ -10,6 +10,8 @@ import {
   getActividadClientes,
 } from "../api/clientes";
 import styles from "./clientes.module.scss";
+import DataTable, { TableToolbar } from "../components/ui/DataTable";
+import dt from "../components/ui/DataTable.module.scss";
 import ClienteFormModal from "./ClienteFormModal";
 import ActividadClienteModal from "./ActividadClienteModal";
 
@@ -65,6 +67,41 @@ export default function Clientes() {
   const [selectedCliente, setSelectedCliente] = useState(null);
   const [actividad, setActividad] = useState([]);
   const [invitandoId, setInvitandoId] = useState(null);
+  const [busqueda, setBusqueda] = useState("");
+  const [portalFiltro, setPortalFiltro] = useState("TODOS");
+  const [estadoFiltro, setEstadoFiltro] = useState("TODOS");
+
+  const clientesFiltrados = clientes.filter((c) => {
+    const q = busqueda.trim().toLowerCase();
+    const texto = `${c.nombreComercial ?? ""} ${c.documento ?? ""} ${c.nombreContacto ?? ""} ${c.email ?? ""}`.toLowerCase();
+    const matchTexto = !q || texto.includes(q);
+    const estadoPortal = !c.usuario ? "SIN_CUENTA" : c.usuario.activo ? "ACTIVO" : "INVITADO";
+    const matchPortal = portalFiltro === "TODOS" || portalFiltro === estadoPortal;
+    const activo = c.activo !== false;
+    const matchEstado = estadoFiltro === "TODOS" || (estadoFiltro === "ACTIVO" ? activo : !activo);
+    return matchTexto && matchPortal && matchEstado;
+  });
+
+  const searchProps = { value: busqueda, onChange: setBusqueda, placeholder: "Buscar empresa, RUC, contacto o email…" };
+  const filterProps = [
+    {
+      label: "Portal", value: portalFiltro, onChange: setPortalFiltro,
+      options: [
+        { value: "TODOS", label: "Todos los portales" },
+        { value: "ACTIVO", label: "Portal activo" },
+        { value: "INVITADO", label: "Invitado" },
+        { value: "SIN_CUENTA", label: "Sin cuenta" },
+      ],
+    },
+    {
+      label: "Estado", value: estadoFiltro, onChange: setEstadoFiltro,
+      options: [
+        { value: "TODOS", label: "Todos los estados" },
+        { value: "ACTIVO", label: "Activos" },
+        { value: "INACTIVO", label: "Inactivos" },
+      ],
+    },
+  ];
 
   const cargarClientes = useCallback(async () => {
     const data = await getClientes();
@@ -171,8 +208,12 @@ export default function Clientes() {
 
       {/* ── Vista tarjetas ── */}
       {vista === "cards" && (
+        <>
+        <div style={{ marginBottom: "0.75rem" }}>
+          <TableToolbar search={searchProps} filters={filterProps} />
+        </div>
         <div className={styles.lista}>
-          {clientes.filter((c) => c.activo !== false).map((c) => (
+          {clientesFiltrados.filter((c) => c.activo !== false).map((c) => (
             <div key={c.id} className={styles.card}>
               <div className={styles.cardHeader}>
                 <span className={styles.nombre}>{c.nombreComercial}</span>
@@ -213,65 +254,66 @@ export default function Clientes() {
             </div>
           ))}
         </div>
+        </>
       )}
 
       {/* ── Vista tabla ── */}
       {vista === "tabla" && (
-        <div className={styles.tableContainer}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Empresa</th>
-                <th>Contacto</th>
-                <th>Portal</th>
-                <th>Activo</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {clientes.map((c) => (
-                <tr key={c.id}>
-                  <td>
-                    <div>{c.nombreComercial}</div>
-                    <div className={styles.tdSub}>{c.documento}</div>
-                  </td>
-                  <td>
-                    <div>{c.nombreContacto}</div>
-                    <div className={styles.tdSub}>{c.email}</div>
-                  </td>
-                  <td><EstadoUsuarioBadge usuario={c.usuario} /></td>
-                  <td>
-                    {esAdmin && (
-                      <Toggle
-                        checked={c.activo !== false}
-                        onChange={(val) => handleToggleEstado(c, val)}
-                      />
-                    )}
-                  </td>
-                  <td>
-                    <div className={styles.tdActions}>
-                      <button className={styles.btnGhost} onClick={() => handleActividad(c)}>
-                        <Activity size={14} /> Actividad
-                      </button>
-                      {puedeGestionar && (
-                        <button className={styles.btnGhost} onClick={() => handleEdit(c)}>Editar</button>
-                      )}
-                      {puedeGestionar && (!c.usuario || !c.usuario.activo) && (
-                        <button
-                          className={styles.btnGhost}
-                          disabled={invitandoId === c.id}
-                          onClick={() => handleInvitar(c)}
-                        >
-                          {c.usuario ? "Reinvitar" : "Invitar"}
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          rows={clientesFiltrados}
+          search={searchProps}
+          filters={filterProps}
+          empty={busqueda || portalFiltro !== "TODOS" || estadoFiltro !== "TODOS" ? "Sin resultados para los filtros aplicados" : "Sin clientes"}
+          columns={[
+            {
+              key: "nombreComercial", label: "Empresa",
+              render: (c) => (
+                <>
+                  <div>{c.nombreComercial}</div>
+                  <div className={dt.sub}>{c.documento}</div>
+                </>
+              ),
+            },
+            {
+              key: "nombreContacto", label: "Contacto",
+              render: (c) => (
+                <>
+                  <div>{c.nombreContacto}</div>
+                  <div className={dt.sub}>{c.email}</div>
+                </>
+              ),
+            },
+            { key: "portal", label: "Portal", width: "140px", render: (c) => <EstadoUsuarioBadge usuario={c.usuario} /> },
+            {
+              key: "activo", label: "Activo", width: "96px",
+              render: (c) => esAdmin ? (
+                <Toggle checked={c.activo !== false} onChange={(val) => handleToggleEstado(c, val)} />
+              ) : null,
+            },
+            {
+              key: "acciones", label: "Acciones", width: "300px",
+              render: (c) => (
+                <div className={dt.actions}>
+                  <button className={dt.actBtn} onClick={() => handleActividad(c)}>
+                    <Activity size={14} /> Actividad
+                  </button>
+                  {puedeGestionar && (
+                    <button className={dt.actBtn} onClick={() => handleEdit(c)}>Editar</button>
+                  )}
+                  {puedeGestionar && (!c.usuario || !c.usuario.activo) && (
+                    <button
+                      className={dt.actBtn}
+                      disabled={invitandoId === c.id}
+                      onClick={() => handleInvitar(c)}
+                    >
+                      {c.usuario ? "Reinvitar" : "Invitar"}
+                    </button>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+        />
       )}
 
       {showFormModal && (

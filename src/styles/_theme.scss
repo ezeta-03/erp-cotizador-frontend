@@ -36,19 +36,20 @@
   --radius-pill: 999px;
 
   /* ── Fondos ── */
-  --color-bg:       #f5f6f8;
+  --color-bg:       #ffffff;
   --color-surface:  #ffffff;
-  --color-surface2: #f0f2f5;
-  --color-surface3: #e4e7ec;
+  --color-surface2: #fff7f3;
+  --color-surface3: #e6e9f0;
 
   /* ── Bordes ── */
-  --color-border:   #e4e7ec;
-  --color-border2:  #f0f2f5;
+  --color-border:   #ffdece;
+  --color-border2:  #fde9dd;
+  --radius-card:    var(--radius-lg);  /* tarjetas: 12px, con borde suave */
 
   /* ── Texto ── */
-  --color-text1:    #161a1f;
-  --color-text2:    #4b5360;
-  --color-text3:    #6b7380;
+  --color-text1:    #1c2330;
+  --color-text2:    #4a5263;
+  --color-text3:    #6b7480;
   --color-on-accent: #ffffff; /* texto sobre rellenos de color */
 
   /* ── Inputs ── */
@@ -56,9 +57,9 @@
   --color-input-border: #cfd4db;
 
   /* ── Acento de marca: naranja Zaazmago, reservado para acción y estado ── */
-  --color-accent:       #ff6600;
-  --color-accent-hover: #e65c00;
-  --color-accent-light: #fff0e5;
+  --color-accent:       #f6671e;
+  --color-accent-hover: #e0581a;
+  --color-accent-light: #ffdece;
   --color-accent-text:  #c24d00; /* naranja legible como texto sobre blanco */
 
   /* ── Semánticos ── */
@@ -73,6 +74,17 @@
   --color-violet:     #6366f1;
   --color-violet-bg:  #ede9fe;
   --color-teal:       #0d9488;
+
+  /* ── Secundario: azul petróleo del dashboard de referencia (barras, gráficos) ── */
+  --color-secondary:       #1e4a5c;
+  --color-secondary-light: #e7eef2;
+
+  /* ── Paleta de gráficos, en orden de uso ── */
+  --chart-1: #f6671e; /* acento */
+  --chart-2: #1e4a5c; /* petróleo */
+  --chart-3: #64748b; /* pizarra */
+  --chart-4: #d97706; /* ámbar */
+  --chart-5: #cbd5e1; /* gris claro */
 
   /* ── Sombras ── */
   --shadow-soft:  0 1px 2px rgba(22,26,31,0.04), 0 4px 16px -6px rgba(22,26,31,0.08);
@@ -89,7 +101,7 @@
   --badge-yellow-text:#8a4b0b;
   --badge-red-bg:     #fde3e3;
   --badge-red-text:   #a12626;
-  --badge-orange-bg:  #fff0e5;
+  --badge-orange-bg:  #ffdece;
   --badge-orange-text:#a8420a;
   --badge-gray-bg:    #eef0f3;
   --badge-gray-text:  #555d69;
@@ -97,19 +109,19 @@
   --badge-purple-text:#5b21b6;
 
   /* ── Hover: tinte naranja suave, coherente con el acento ── */
-  --color-hover:        rgba(255, 102, 0, 0.06);
-  --color-hover-border: rgba(255, 102, 0, 0.28);
-  --color-focus-ring:   var(--color-focus-ring);
+  --color-hover:        rgba(246, 103, 30, 0.06);
+  --color-hover-border: rgba(246, 103, 30, 0.28);
+  --color-focus-ring:   rgba(246, 103, 30, 0.18);
 
   /* ── Barra lateral (Zaazmago: clara, sigue al contenido) ── */
-  --sidebar-bg:          var(--color-surface2);
-  --sidebar-border:      var(--color-border);
-  --sidebar-text:        var(--color-text2);
-  --sidebar-text-muted:  var(--color-text3);
-  --sidebar-text-strong: var(--color-text1);
-  --sidebar-hover:       var(--color-hover);
-  --sidebar-active-bg:   var(--color-accent-light);
-  --sidebar-active-text: var(--color-accent);
+  --sidebar-bg:          #272e33;
+  --sidebar-border:      rgba(255, 255, 255, 0.08);
+  --sidebar-text:        #c3cad0;
+  --sidebar-text-muted:  #8c969e;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-hover:       rgba(255, 255, 255, 0.06);
+  --sidebar-active-bg:   #f6671e;  /* naranja de la paleta de Finanzas */
+  --sidebar-active-text: #ffffff;
 
   --theme-transition: background-color 0.2s ease, color 0.2s ease,
                       border-color 0.2s ease, box-shadow 0.2s ease;

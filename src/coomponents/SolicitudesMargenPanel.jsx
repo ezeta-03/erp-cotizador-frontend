@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getSolicitudes, aprobarSolicitud, rechazarSolicitud } from "../api/solicitudesMargen";
 import { CheckCircle, XCircle, RefreshCw } from "lucide-react";
 import s from "./SolicitudesMargenPanel.module.scss";
@@ -18,7 +18,7 @@ export default function SolicitudesMargenPanel() {
   const [enviando, setEnviando]       = useState(false);
   const { show: showToast, ToastNode } = useToast();
 
-  const cargar = async () => {
+  const cargar = useCallback(async () => {
     setLoading(true);
     try {
       const data = await getSolicitudes(filtro);
@@ -28,9 +28,9 @@ export default function SolicitudesMargenPanel() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filtro]);
 
-  useEffect(() => { cargar(); }, [filtro]);
+  useEffect(() => { cargar(); }, [cargar]);
 
   const handleAprobar = async (id) => {
     try {

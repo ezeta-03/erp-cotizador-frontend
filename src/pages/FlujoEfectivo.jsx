@@ -1,8 +1,13 @@
 import { Fragment, useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, FileSpreadsheet, FileText } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, ChevronRight, FileSpreadsheet, FileText, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import { KpiFinanzas, TarjetaGrafica } from "../components/finanzas/KpiFinanzas";
+import { EntradasSalidas } from "../components/finanzas/GraficasFinanzas";
+import finStyles from "../components/finanzas/finanzas.module.scss";
+import { monto } from "../utils/formato";
 import { Button } from "../components/ui";
 import { descargarFlujoEfectivo, getFlujoEfectivo } from "../api/flujoEfectivo";
 import { useToast } from "../coomponents/Toast";
+import Ayuda from "../components/ayuda/Ayuda";
 import Spinner from "../coomponents/Spinner";
 import styles from "./cuentas.module.scss";
 
@@ -104,6 +109,32 @@ function TablaFlujo({ datos, meses, titulo, color, conDetalle = true }) {
   );
 }
 
+// Tarjetas KPI y gráfica de entradas y salidas de una moneda.
+function KpisFlujo({ moneda, b, meses }) {
+  const ultimo = meses[meses.length - 1]?.clave;
+  const serie = meses.map((m) => ({
+    mes: m.etiqueta,
+    entradas: b.entradas.totales.meses[m.clave] || 0,
+    salidas: b.salidas.totales.meses[m.clave] || 0,
+  }));
+  const dinero = (v) => monto(v, moneda);
+  return (
+    <>
+      <div className={finStyles.kpis}>
+        <KpiFinanzas label="Entradas" valor={dinero(b.entradas.totales.total)} icono={<TrendingUp size={16} />} />
+        <KpiFinanzas label="Salidas" valor={dinero(b.salidas.totales.total)} icono={<TrendingDown size={16} />} />
+        <KpiFinanzas destacada label="Flujo neto del periodo" ayuda="flujoNeto" valor={dinero(b.neto.total)} icono={<ArrowLeftRight size={16} />} />
+        <KpiFinanzas label="Saldo final acumulado" ayuda="saldoFinalFlujo" valor={ultimo && b.saldoFinal[ultimo] != null ? dinero(b.saldoFinal[ultimo]) : "—"} icono={<Wallet size={16} />} />
+      </div>
+      <div style={{ marginBottom: "1.25rem" }}>
+        <TarjetaGrafica titulo="Entradas y salidas por mes" sub={moneda === "USD" ? "Dólares" : "Soles"}>
+          <EntradasSalidas data={serie} moneda={moneda} />
+        </TarjetaGrafica>
+      </div>
+    </>
+  );
+}
+
 // Resumen de una moneda, con la forma de la captura de referencia:
 // saldo inicial del mes arriba, luego entradas, salidas, flujo neto y saldo final acumulado.
 function ResumenMoneda({ moneda, datos, meses }) {
@@ -193,7 +224,7 @@ export default function FlujoEfectivo() {
       <div className={styles.container}>
         <div className={styles.header}>
           <div>
-            <h2 className={styles.heading}>Flujo de Efectivo</h2>
+            <h2 className={styles.heading}>Flujo de Efectivo<Ayuda pantalla="flujo-efectivo" /></h2>
             <p className={styles.subtitle}>
               Dinero que entró y salió, por la fecha del cobro o pago · del {fechaCorta(periodo.desde)} al {fechaCorta(periodo.hasta)} · soles y dólares por separado
             </p>
@@ -233,6 +264,7 @@ export default function FlujoEfectivo() {
                       No hay cuentas en {mon === "USD" ? "dólares" : "soles"} en Caja y Bancos: el saldo inicial y el acumulado no se pueden calcular.
                     </p>
                   )}
+                  <KpisFlujo moneda={mon} b={b} meses={meses} />
                   <ResumenMoneda moneda={mon} datos={b} meses={meses} />
                   <TablaFlujo datos={b.entradas} meses={meses} titulo="Entradas" color="var(--color-success)" />
                   <TablaFlujo datos={b.salidas} meses={meses} titulo="Salidas" color="var(--color-danger)" />

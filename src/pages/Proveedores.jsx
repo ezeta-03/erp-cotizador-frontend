@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
-import { Plus, Edit2, Trash2, RefreshCw, X, FileText, AlertTriangle, ChevronDown, ChevronUp, Search } from "lucide-react";
+import { Plus, Edit2, Trash2, RefreshCw, X, FileText, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import useAuth from "../auth/useAuth";
+import DataTable from "../components/ui/DataTable";
+import dt from "../components/ui/DataTable.module.scss";
 import {
   getProveedores, createProveedor, updateProveedor, deleteProveedor, getAlertasPagos, getResumenPagos,
 } from "../api/proveedores";
@@ -323,8 +325,7 @@ export default function Proveedores() {
   const [showForm, setShowForm]       = useState(false);
   const [alertas, setAlertas]         = useState([]);
   const [busqueda, setBusqueda]       = useState("");
-  const [pagina, setPagina]           = useState(1);
-  const [porPagina, setPorPagina]     = useState(10);
+  const [vigenciaFiltro, setVigenciaFiltro] = useState("TODOS");
   const [resumenPagos, setResumenPagos] = useState(null);
 
   const cargarResumen = useCallback(async () => {
@@ -348,28 +349,80 @@ export default function Proveedores() {
     try {
       const provs = await getProveedores();
       setProveedores(provs);
-      setPagina(1);
     } catch { /* silencioso */ }
     finally { setLoading(false); }
     recargarAlertas();
     cargarResumen();
-  }, [isAdmin, recargarAlertas, cargarResumen]);
+  }, [recargarAlertas, cargarResumen]);
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  const q = busqueda.trim().toLowerCase();
-  const provFiltrados = q
-    ? proveedores.filter((p) =>
-        p.codigo?.toLowerCase().includes(q) ||
-        p.nombre?.toLowerCase().includes(q) ||
-        p.ubicacion?.toLowerCase().includes(q) ||
-        p.ciudad?.toLowerCase().includes(q) ||
-        p.tipoContrato?.toLowerCase().includes(q)
-      )
-    : proveedores;
+  const estadoDe = (p) => p.estadoContrato ?? (new Date(p.fin) >= new Date() ? "VIGENTE" : "VENCIDO");
+  const badgeClassOf = (e) => ({
+    VIGENTE:    styles.badgeVigente,
+    VENCIDO:    styles.badgeVencido,
+    CANCELADO:  styles.badgeCancelado,
+    SUSPENDIDO: styles.badgeSuspendido,
+  }[e] ?? styles.badgeVencido);
 
-  const totalPaginas  = Math.ceil(provFiltrados.length / porPagina);
-  const provsPagina   = provFiltrados.slice((pagina - 1) * porPagina, pagina * porPagina);
+  const q = busqueda.trim().toLowerCase();
+  const provFiltrados = proveedores.filter((p) => {
+    const matchTexto = !q ||
+      p.codigo?.toLowerCase().includes(q) ||
+      p.nombre?.toLowerCase().includes(q) ||
+      p.ubicacion?.toLowerCase().includes(q) ||
+      p.ciudad?.toLowerCase().includes(q) ||
+      p.tipoContrato?.toLowerCase().includes(q);
+    const matchVigencia = vigenciaFiltro === "TODOS" || estadoDe(p) === vigenciaFiltro;
+    return matchTexto && matchVigencia;
+  });
+
+  const columnas = [
+    { key: "codigo", label: "Código", width: "100px",
+      render: (p) => <span className={styles.tdCodigo}>{p.codigo}</span> },
+    { key: "nombre", label: "Proveedor",
+      render: (p) => (
+        <div className={styles.tdProveedor}>
+          <span className={styles.provNombre}>{p.nombre}</span>
+          {p.razonSocial && <span className={styles.provRazon}>{p.razonSocial}</span>}
+        </div>
+      ) },
+    { key: "propiedad", label: "Propiedad",
+      render: (p) => (
+        <div className={styles.tdPropiedad}>
+          {p.ciudad && <span className={styles.propCiudad}>{p.ciudad}</span>}
+          <span className={styles.propUbicacion}>{p.ubicacion}</span>
+        </div>
+      ) },
+    { key: "tipoContrato", label: "Tipo de Contrato", width: "140px",
+      render: (p) => <span className={styles.tdContrato}>{p.tipoContrato}</span> },
+    { key: "inicio", label: "Inicio", width: "100px",
+      render: (p) => <span className={styles.tdFecha}>{fmtDate(p.inicio)}</span> },
+    { key: "fin", label: "Fin", width: "100px",
+      render: (p) => <span className={styles.tdFecha}>{fmtDate(p.fin)}</span> },
+    { key: "vigencia", label: "Vigencia", width: "120px",
+      render: (p) => { const e = estadoDe(p); return <span className={`${styles.badge} ${badgeClassOf(e)}`}>{e}</span>; } },
+    { key: "pagado", label: "Pagado", width: "120px",
+      render: (p) => {
+        const total = (p.cuotas ?? []).filter((c) => c.estado === "CANCELADO").reduce((s, c) => s + c.monto + c.igv, 0);
+        return total > 0
+          ? <span className={styles.tdPagado}>{fmtMoney(total)}</span>
+          : <span style={{ color: "var(--color-text3)", fontSize: "var(--text-sm)" }}>—</span>;
+      } },
+    { key: "ficha", label: "Ficha", width: "110px",
+      render: (p) => (
+        <button className={styles.btnFicha} onClick={() => setFichaPanel(p)} title="Ver ficha">
+          <FileText size={14} /> Ver ficha
+        </button>
+      ) },
+    ...(isAdmin ? [{ key: "acciones", label: "Acciones", width: "84px",
+      render: (p) => (
+        <div className={dt.actions}>
+          <button className={dt.actBtn} onClick={() => setEditProv(p)} title="Editar"><Edit2 size={14} /></button>
+          <button className={dt.actBtn} onClick={() => handleEliminar(p)} title="Eliminar"><Trash2 size={14} /></button>
+        </div>
+      ) }] : []),
+  ];
 
   const handleCrear  = async (form) => { await createProveedor(form); setShowForm(false); cargar(); };
   const handleEditar = async (form) => { await updateProveedor(editProv.id, form); setEditProv(null); cargar(); };
@@ -424,20 +477,6 @@ export default function Proveedores() {
           </p>
         </div>
         <div className={styles.headerActions}>
-          <div className={styles.searchWrap}>
-            <Search size={14} className={styles.searchIcon} />
-            <input
-              className={styles.searchInput}
-              placeholder="Buscar proveedor, ubicación…"
-              value={busqueda}
-              onChange={(e) => { setBusqueda(e.target.value); setPagina(1); }}
-            />
-            {busqueda && (
-              <button className={styles.searchClear} onClick={() => { setBusqueda(""); setPagina(1); }}>
-                <X size={13} />
-              </button>
-            )}
-          </div>
           <button className={styles.btnOutline} onClick={cargar} title="Actualizar"><RefreshCw size={16} /></button>
           {isAdmin && (
             <button className={styles.btnPrimary} onClick={() => setShowForm(true)}>
@@ -448,140 +487,29 @@ export default function Proveedores() {
       </div>
 
       {/* Tabla */}
-      <div className={styles.tableContainer}>
-        {loading ? (
-          <p className={styles.empty}>Cargando proveedores…</p>
-        ) : proveedores.length === 0 ? (
-          <p className={styles.empty}>No hay proveedores registrados aún.</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Proveedor</th>
-                <th>Propiedad</th>
-                <th>Tipo de Contrato</th>
-                <th>Inicio</th>
-                <th>Fin</th>
-                <th>Vigencia</th>
-                <th>Pagado</th>
-                <th>Ficha</th>
-                {isAdmin && <th>Acciones</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {provsPagina.map((p) => {
-                const estadoContrato = p.estadoContrato ?? (new Date(p.fin) >= new Date() ? "VIGENTE" : "VENCIDO");
-                const totalPagado = (p.cuotas ?? [])
-                  .filter((c) => c.estado === "CANCELADO")
-                  .reduce((s, c) => s + c.monto + c.igv, 0);
-                const badgeClass = {
-                  VIGENTE:    styles.badgeVigente,
-                  VENCIDO:    styles.badgeVencido,
-                  CANCELADO:  styles.badgeCancelado,
-                  SUSPENDIDO: styles.badgeSuspendido,
-                }[estadoContrato] ?? styles.badgeVencido;
-                return (
-                  <tr key={p.id}>
-                    <td className={styles.tdCodigo}>{p.codigo}</td>
-
-                    <td>
-                      <div className={styles.tdProveedor}>
-                        <span className={styles.provNombre}>{p.nombre}</span>
-                        {p.razonSocial && <span className={styles.provRazon}>{p.razonSocial}</span>}
-                      </div>
-                    </td>
-
-                    <td>
-                      <div className={styles.tdPropiedad}>
-                        {p.ciudad && <span className={styles.propCiudad}>{p.ciudad}</span>}
-                        <span className={styles.propUbicacion}>{p.ubicacion}</span>
-                      </div>
-                    </td>
-
-                    <td className={styles.tdContrato}>{p.tipoContrato}</td>
-                    <td className={styles.tdFecha}>{fmtDate(p.inicio)}</td>
-                    <td className={styles.tdFecha}>{fmtDate(p.fin)}</td>
-
-                    <td>
-                      <span className={`${styles.badge} ${badgeClass}`}>
-                        {estadoContrato}
-                      </span>
-                    </td>
-
-                    <td>
-                      {totalPagado > 0 ? (
-                        <span className={styles.tdPagado}>{fmtMoney(totalPagado)}</span>
-                      ) : (
-                        <span style={{ color: 'var(--color-text3)', fontSize: 'var(--text-sm)' }}>—</span>
-                      )}
-                    </td>
-
-                    <td>
-                      <button className={styles.btnFicha} onClick={() => setFichaPanel(p)} title="Ver ficha">
-                        <FileText size={14} /> Ver ficha
-                      </button>
-                    </td>
-
-                    {isAdmin && (
-                      <td>
-                        <div className={styles.tdActions}>
-                          <button className={styles.btnGhost} onClick={() => setEditProv(p)} title="Editar">
-                            <Edit2 size={14} />
-                          </button>
-                          <button className={`${styles.btnGhost} ${styles.btnDanger}`} onClick={() => handleEliminar(p)} title="Eliminar">
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      {/* Paginación */}
-      {!loading && provFiltrados.length > 0 && (
-        <div className={styles.pagination}>
-          <div className={styles.paginationInfo}>
-            Mostrando {(pagina - 1) * porPagina + 1}–{Math.min(pagina * porPagina, provFiltrados.length)} de {provFiltrados.length}
-          </div>
-          <div className={styles.paginationControls}>
-            <button
-              className={styles.btnPage}
-              disabled={pagina === 1}
-              onClick={() => setPagina((p) => p - 1)}
-            >‹ Anterior</button>
-
-            {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((n) => (
-              <button
-                key={n}
-                className={`${styles.btnPage} ${n === pagina ? styles.btnPageActive : ""}`}
-                onClick={() => setPagina(n)}
-              >{n}</button>
-            ))}
-
-            <button
-              className={styles.btnPage}
-              disabled={pagina === totalPaginas}
-              onClick={() => setPagina((p) => p + 1)}
-            >Siguiente ›</button>
-          </div>
-          <div className={styles.paginationSize}>
-            <span>Por página:</span>
-            <button
-              className={`${styles.btnPage} ${porPagina === 10 ? styles.btnPageActive : ""}`}
-              onClick={() => { setPorPagina(10); setPagina(1); }}
-            >10</button>
-            <button
-              className={`${styles.btnPage} ${porPagina === 20 ? styles.btnPageActive : ""}`}
-              onClick={() => { setPorPagina(20); setPagina(1); }}
-            >20</button>
-          </div>
-        </div>
+      {loading ? (
+        <p className={styles.empty}>Cargando proveedores…</p>
+      ) : proveedores.length === 0 ? (
+        <p className={styles.empty}>No hay proveedores registrados aún.</p>
+      ) : (
+        <DataTable
+          rows={provFiltrados}
+          search={{ value: busqueda, onChange: setBusqueda, placeholder: "Buscar proveedor, ubicación…" }}
+          filters={[{
+            label: "Vigencia",
+            value: vigenciaFiltro,
+            onChange: setVigenciaFiltro,
+            options: [
+              { value: "TODOS", label: "Toda vigencia" },
+              { value: "VIGENTE", label: "Vigentes" },
+              { value: "VENCIDO", label: "Vencidos" },
+              { value: "CANCELADO", label: "Cancelados" },
+              { value: "SUSPENDIDO", label: "Suspendidos" },
+            ],
+          }]}
+          empty="Sin resultados para los filtros aplicados"
+          columns={columnas}
+        />
       )}
 
       {/* Modales */}

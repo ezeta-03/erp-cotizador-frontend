@@ -10,6 +10,8 @@ import {
   getUsuarioLog,
 } from "../api/usuarios";
 import styles from "./usuarios.module.scss";
+import DataTable, { TableToolbar } from "../components/ui/DataTable";
+import dt from "../components/ui/DataTable.module.scss";
 import UsuarioFormModal from "./UsuarioFormModal";
 import ModulosRolModal from "./ModulosRolModal";
 
@@ -56,6 +58,38 @@ export default function Usuarios() {
   const [logEntradas, setLogEntradas] = useState([]);
   const [loadingLog, setLoadingLog] = useState(false);
   const [showModulos, setShowModulos] = useState(false);
+  const [busqueda, setBusqueda] = useState("");
+  const [rolFiltro, setRolFiltro] = useState("TODOS");
+  const [estadoFiltro, setEstadoFiltro] = useState("TODOS");
+
+  const usuariosFiltrados = usuarios.filter((u) => {
+    const q = busqueda.trim().toLowerCase();
+    const matchTexto = !q || `${u.nombre ?? ""} ${u.email ?? ""}`.toLowerCase().includes(q);
+    const matchRol = rolFiltro === "TODOS" || u.role === rolFiltro;
+    const matchEstado = estadoFiltro === "TODOS" || (estadoFiltro === "ACTIVO" ? u.activo : !u.activo);
+    return matchTexto && matchRol && matchEstado;
+  });
+
+  const searchProps = { value: busqueda, onChange: setBusqueda, placeholder: "Buscar por nombre o email…" };
+  const filterProps = [
+    {
+      label: "Rol", value: rolFiltro, onChange: setRolFiltro,
+      options: [
+        { value: "TODOS", label: "Todos los roles" },
+        { value: "ADMIN", label: "Administrador" },
+        { value: "VENTAS", label: "Ventas" },
+        { value: "CONTABLE", label: "Contabilidad" },
+      ],
+    },
+    {
+      label: "Estado", value: estadoFiltro, onChange: setEstadoFiltro,
+      options: [
+        { value: "TODOS", label: "Todos los estados" },
+        { value: "ACTIVO", label: "Activos" },
+        { value: "INACTIVO", label: "Inactivos" },
+      ],
+    },
+  ];
 
   const cargarUsuarios = async () => {
     try {
@@ -157,8 +191,12 @@ export default function Usuarios() {
 
       {/* ── Vista tarjetas ── */}
       {vista === "cards" && (
+        <>
+        <div style={{ marginBottom: "0.75rem" }}>
+          <TableToolbar search={searchProps} filters={filterProps} />
+        </div>
         <div className={styles.lista}>
-          {usuarios.map((u) => (
+          {usuariosFiltrados.map((u) => (
             <div key={u.id} className={styles.card}>
               <div className={styles.cardHeader}>
                 <span className={styles.nombre}>{u.nombre}</span>
@@ -182,57 +220,51 @@ export default function Usuarios() {
             </div>
           ))}
         </div>
+        </>
       )}
 
       {/* ── Vista tabla ── */}
       {vista === "tabla" && (
-        <div className={styles.tableContainer}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Rol</th>
-                <th>Activo</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {usuarios.map((u) => (
-                <tr key={u.id}>
-                  <td>
-                    <div>{u.nombre}</div>
-                    <div className={styles.tdSub}>{u.email}</div>
-                  </td>
-                  <td><RolBadge role={u.role} /></td>
-                  <td>
-                    <Toggle
-                      checked={u.activo}
-                      onChange={(val) => handleToggleEstado(u, val)}
-                    />
-                  </td>
-                  <td>
-                    <div className={styles.tdActions}>
-                      {u.activo && (
-                        <button className={styles.btnGhost} onClick={() => handleEdit(u)}>Editar</button>
-                      )}
-                      {!u.activo && (
-                        <button className={styles.btnGhost} onClick={() => handleReinvitar(u)}>Reinvitar</button>
-                      )}
-                      <button
-                        className={styles.btnGhost}
-                        onClick={() => handleVerLog(u)}
-                        title="Ver historial de actividad"
-                        style={{ padding: "0.3rem 0.5rem" }}
-                      >
-                        <History size={14} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          rows={usuariosFiltrados}
+          search={searchProps}
+          filters={filterProps}
+          empty={busqueda || rolFiltro !== "TODOS" || estadoFiltro !== "TODOS" ? "Sin resultados para los filtros aplicados" : "Sin usuarios"}
+          columns={[
+            {
+              key: "nombre", label: "Nombre",
+              render: (u) => (
+                <>
+                  <div>{u.nombre}</div>
+                  <div className={dt.sub}>{u.email}</div>
+                </>
+              ),
+            },
+            { key: "role", label: "Rol", width: "150px", render: (u) => <RolBadge role={u.role} /> },
+            {
+              key: "activo", label: "Activo", width: "96px",
+              render: (u) => (
+                <Toggle checked={u.activo} onChange={(val) => handleToggleEstado(u, val)} />
+              ),
+            },
+            {
+              key: "acciones", label: "Acciones", width: "180px",
+              render: (u) => (
+                <div className={dt.actions}>
+                  {u.activo && (
+                    <button className={dt.actBtn} onClick={() => handleEdit(u)}>Editar</button>
+                  )}
+                  {!u.activo && (
+                    <button className={dt.actBtn} onClick={() => handleReinvitar(u)}>Reinvitar</button>
+                  )}
+                  <button className={dt.actBtn} onClick={() => handleVerLog(u)} title="Ver historial de actividad">
+                    <History size={14} />
+                  </button>
+                </div>
+              ),
+            },
+          ]}
+        />
       )}
 
       {showModal && (

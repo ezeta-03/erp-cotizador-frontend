@@ -363,7 +363,6 @@ export function ProveedoresKPI({ data, anio }) {
   if (!data?.resumen || data.resumen.length === 0) return null;
 
   const { resumen, totalPendiente, totalCancelado } = data;
-  const totalAnual = totalPendiente + totalCancelado;
 
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>

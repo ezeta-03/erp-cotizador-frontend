@@ -190,7 +190,7 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
         </div>
 
         <div className={styles.grid2}>
-          <Field as="select" label="Tipo" value={f.tipoDocumento} disabled={bloqueado} onChange={(e) => set("tipoDocumento", e.target.value)}>
+          <Field as="select" label="Tipo" ayuda="tipoDocumento" value={f.tipoDocumento} disabled={bloqueado} onChange={(e) => set("tipoDocumento", e.target.value)}>
             {(opciones?.tiposDocumento || Object.keys(TIPO_DOC_LABEL))
               .filter((t) => !sinRuc || !REQUIEREN_RUC.includes(t))
               .map((t) => <option key={t} value={t}>{TIPO_DOC_LABEL[t]}</option>)}
@@ -225,7 +225,7 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
               Nota de venta: sin IGV ni crédito fiscal; el gasto queda como <strong>no deducible</strong>.
             </p>
           ) : (
-            <Field label="IGV" type="number" step="any" min="0" value={f.igvManual ? f.igv : String(igvAuto)} disabled={bloqueado}
+            <Field label="IGV" ayuda="igvCompra" type="number" step="any" min="0" value={f.igvManual ? f.igv : String(igvAuto)} disabled={bloqueado}
               hint={f.igvManual ? "Editado" : "Calculado (18% incluido)"} onChange={(e) => setF((p) => ({ ...p, igv: e.target.value, igvManual: true }))} />
           )}
         </div>
@@ -279,7 +279,7 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
         <div className={styles.grid2}>
           <CategoriaGastoSelect categorias={opciones?.categorias} value={f.categoriaGastoId} onChange={(v) => set("categoriaGastoId", v)}
             actual={documento?.categoriaGasto} label="Categoría" />
-          <Field as="select" label="Proyecto (opcional)" value={f.proyectoId} onChange={(e) => set("proyectoId", e.target.value)}>
+          <Field as="select" label="Proyecto (opcional)" ayuda="vinculos" value={f.proyectoId} onChange={(e) => set("proyectoId", e.target.value)}>
             <option value="">Sin proyecto</option>
             {(opciones?.proyectos || []).map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.cliente ? ` — ${p.cliente}` : ""}</option>)}
           </Field>

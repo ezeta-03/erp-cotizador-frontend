@@ -4,6 +4,7 @@ import { Landmark, RefreshCw } from "lucide-react";
 import { getAlertasCobro, getAlertasPago } from "../api/cuentas";
 import { soles } from "../utils/formato";
 import s from "./SolicitudesMargenPanel.module.scss";
+import DataTable from "../components/ui/DataTable";
 
 const fechaCorta = (iso) => (iso ? iso.split("-").reverse().join("/") : "—");
 const plazo = (d) =>
@@ -35,30 +36,24 @@ export default function AlertasDetraccion({ rol }) {
       <p style={{ margin: "0.75rem 1.25rem 0", fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--color-text3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
         {titulo}
       </p>
-      <div className={s.tableWrap}>
-        <table className={s.table}>
-          <thead>
-            <tr>
-              <th className={s.th}>Documento</th>
-              <th className={s.th}>{etiqueta}</th>
-              <th className={s.th} style={{ textAlign: "right" }}>Detracción</th>
-              <th className={s.th}>Plazo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filas.map((d) => (
-              <tr key={d.id} style={{ borderBottom: "1px solid var(--badge-gray-bg)", cursor: "pointer" }} onClick={() => navigate(ruta)}>
-                <td className={s.tdNombre} style={{ whiteSpace: "nowrap" }}><span className={s.tdNombreMain}>{d.numero}</span></td>
-                <td className={s.tdNombre}>{d.nombre}</td>
-                <td className={s.tdNombre} style={{ textAlign: "right", whiteSpace: "nowrap" }}>{soles(d.saldo)}</td>
-                <td className={s.tdFecha} style={{ color: d.dias < 0 ? "var(--color-danger)" : d.dias <= 2 ? "var(--color-warning)" : undefined }}>
-                  {plazo(d)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        rows={filas}
+        onRowClick={() => navigate(ruta)}
+        columns={[
+          { key: "numero", label: "Documento", width: "160px", render: (d) => <span className={s.tdNombreMain}>{d.numero}</span> },
+          { key: "nombre", label: etiqueta, render: (d) => d.nombre },
+          { key: "saldo", label: "Detracción", align: "right", width: "140px", render: (d) => soles(d.saldo) },
+          {
+            key: "plazo", label: "Plazo", width: "180px",
+            render: (d) => (
+              <span style={{ color: d.dias < 0 ? "var(--color-danger)" : d.dias <= 2 ? "var(--color-warning)" : undefined }}>
+                {plazo(d)}
+              </span>
+            ),
+          },
+        ]}
+      />
+
     </>
   );
 

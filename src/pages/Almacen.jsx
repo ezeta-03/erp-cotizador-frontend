@@ -15,6 +15,8 @@ import { getProyectos, getProyectosExternos } from "../api/proyectos";
 import styles from "./almacen.module.scss";
 import { useToast } from "../coomponents/Toast";
 import ProveedoresItemDrawer from "../coomponents/ProveedoresItemDrawer";
+import DataTable from "../components/ui/DataTable";
+import dt from "../components/ui/DataTable.module.scss";
 import OrdenCompraDrawer from "../coomponents/OrdenCompraDrawer";
 import { ESTADO_OC } from "../constants/compras";
 
@@ -948,326 +950,242 @@ export default function Almacen() {
       )}
 
       {vista === "stock" ? (
-        <>
-          <div className={styles.filtersBar}>
-            <div className={styles.searchWrap}>
-              <Search size={14} className={styles.searchIcon} />
-              <input
-                className={styles.searchInput}
-                placeholder="Buscar por código, nombre, categoría…"
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-              />
-              {busqueda && (
-                <button className={styles.searchClear} onClick={() => setBusqueda("")}>
-                  <X size={13} />
+        <DataTable
+          rows={itemsFiltrados}
+          search={{ value: busqueda, onChange: setBusqueda, placeholder: "Buscar por código, nombre, categoría…" }}
+          filters={[
+            {
+              label: "Empresa", value: filtroEmpresa, onChange: setFiltroEmpresa,
+              options: [
+                { value: "", label: "Todas las empresas" },
+                { value: "BTL_OUTDOOR", label: "BTL / Outdoor" },
+                { value: "NETWISE", label: "Netwise" },
+              ],
+            },
+            {
+              label: "Tipo", value: filtroTipoStock, onChange: setFiltroTipoStock,
+              options: [
+                { value: "", label: "Todos los tipos" },
+                { value: "INSUMO", label: "Insumos" },
+                { value: "PRODUCTO_TERMINADO", label: "Productos terminados" },
+                { value: "HERRAMIENTA", label: "Herramientas" },
+                { value: "MAQUINARIA_EQUIPO", label: "Maquinaria y equipo" },
+                { value: "MUEBLE_ENSER", label: "Muebles y enseres" },
+              ],
+            },
+            {
+              label: "Categoría", value: filtroCategoriaStock, onChange: setFiltroCategoriaStock,
+              options: [
+                { value: "", label: `Todas las categorías (${itemsPreCategoria.length})` },
+                ...(filtroCategoriaStock && !categoriasStock.includes(filtroCategoriaStock)
+                  ? [{ value: filtroCategoriaStock, label: `${filtroCategoriaStock} (0)` }] : []),
+                ...categoriasStock.map((c) => ({ value: c, label: `${c} (${contPorCategoriaStock[c]})` })),
+              ],
+            },
+          ]}
+          empty={loading ? "Cargando stock…" : "No hay ítems que coincidan."}
+          footer={`Valor de los ${itemsFiltrados.length} ítem${itemsFiltrados.length !== 1 ? "s" : ""} mostrados: ${fmtMoney(valorInventario(itemsFiltrados))}`}
+          columns={[
+            { key: "codigo", label: "Código", width: "110px" },
+            { key: "nombre", label: "Ítem", render: (i) => i.nombre },
+            { key: "empresa", label: "Empresa", width: "120px", render: (i) => EMPRESA_LABEL[i.empresa] || i.empresa },
+            {
+              key: "tipo", label: "Tipo", width: "150px",
+              render: (i) => (
+                <span className={`${styles.badge} ${i.tipo === "INSUMO" ? styles.badgeEntrada : styles.badgeSalida}`}>
+                  {TIPO_LABEL[i.tipo]}
+                </span>
+              ),
+            },
+            { key: "categoria", label: "Categoría", width: "130px", render: (i) => i.categoria },
+            { key: "ubicacion", label: "Ubicación", width: "120px", render: (i) => i.ubicacion || "—" },
+            { key: "unidad", label: "Unidad", width: "80px", render: (i) => i.unidad || "—" },
+            {
+              key: "stockActual", label: "Stock actual", align: "right", width: "104px",
+              render: (i) => (
+                <span
+                  className={`${styles.stockBadge} ${i.stockActual <= 0 ? styles.stockBadgeVacio : stockBajo(i) ? styles.stockBadgeBajo : ""}`}
+                  title={stockBajo(i) && i.stockActual > 0 ? "Por debajo del stock mínimo" : undefined}
+                >
+                  {i.stockActual}
+                </span>
+              ),
+            },
+            {
+              key: "minmax", label: "Mín / Máx", align: "right", width: "100px",
+              render: (i) => <span className={styles.tenue}>{i.stockMinimo || i.stockMaximo ? `${i.stockMinimo} / ${i.stockMaximo}` : "—"}</span>,
+            },
+            { key: "costo", label: "Costo unit.", align: "right", width: "110px", render: (i) => i.costoUnitario ? fmtMoney(i.costoUnitario) : "—" },
+            { key: "valor", label: "Valor", align: "right", width: "110px", render: (i) => i.costoUnitario ? fmtMoney(i.stockActual * i.costoUnitario) : "—" },
+            {
+              key: "proveedores", label: "Proveedores propuestos", width: "200px",
+              render: (i) => (
+                <button type="button" className={dt.actBtn} disabled={!puedeOperar}
+                  title={(i.proveedores || []).map((p) => `${p.proveedor.razonSocial}: ${fmtMonto(p.precio, p.moneda)}`).join("\n") || i.proveedorNombre || "Sin proveedores propuestos"}
+                  onClick={() => setItemProveedores(i)}
+                  style={{ whiteSpace: "nowrap" }}>
+                  <Users size={14} />
+                  <span style={{ color: (i.proveedores?.length || 0) < PROPUESTOS ? "var(--color-warning)" : undefined }}>
+                    {i.proveedores?.length || 0}/{PROPUESTOS}
+                  </span>
+                  {i.proveedores?.length ? <span className={styles.tenue}>desde {fmtMonto(i.proveedores[0].precio, i.proveedores[0].moneda)}</span> : null}
                 </button>
-              )}
-            </div>
-            <select className={styles.filterSelect} value={filtroEmpresa} onChange={(e) => setFiltroEmpresa(e.target.value)}>
-              <option value="">Todas las empresas</option>
-              <option value="BTL_OUTDOOR">BTL / Outdoor</option>
-              <option value="NETWISE">Netwise</option>
-            </select>
-            <select className={styles.filterSelect} value={filtroTipoStock} onChange={(e) => setFiltroTipoStock(e.target.value)}>
-              <option value="">Todos los tipos</option>
-              <option value="INSUMO">Insumos</option>
-              <option value="PRODUCTO_TERMINADO">Productos terminados</option>
-              <option value="HERRAMIENTA">Herramientas</option>
-              <option value="MAQUINARIA_EQUIPO">Maquinaria y equipo</option>
-              <option value="MUEBLE_ENSER">Muebles y enseres</option>
-            </select>
-            {/* Categorías en un desplegable (antes eran chips y con ~90
-                categorías ocupaban media pantalla). Si la categoría elegida
-                queda sin ítems por otro filtro, se sigue mostrando con 0. */}
-            <select className={styles.filterSelect} value={filtroCategoriaStock} onChange={(e) => setFiltroCategoriaStock(e.target.value)}>
-              <option value="">Todas las categorías ({itemsPreCategoria.length})</option>
-              {filtroCategoriaStock && !categoriasStock.includes(filtroCategoriaStock) && (
-                <option value={filtroCategoriaStock}>{filtroCategoriaStock} (0)</option>
-              )}
-              {categoriasStock.map((c) => (
-                <option key={c} value={c}>{c} ({contPorCategoriaStock[c]})</option>
-              ))}
-            </select>
-          </div>
-
-          <div className={styles.tableContainer}>
-            {loading ? (
-              <p className={styles.empty}>Cargando stock…</p>
-            ) : itemsFiltrados.length === 0 ? (
-              <p className={styles.empty}>No hay ítems que coincidan.</p>
-            ) : (
-              <table className={`${styles.table} ${styles.tablaStock}`}>
-                <thead>
-                  <tr>
-                    <th>Código</th>
-                    <th>Ítem</th>
-                    <th>Empresa</th>
-                    <th>Tipo</th>
-                    <th>Categoría</th>
-                    <th>Ubicación</th>
-                    <th>Unidad</th>
-                    <th className={styles.num}>Stock actual</th>
-                    <th className={styles.num} title="Stock mínimo / máximo">Mín / Máx</th>
-                    <th className={styles.num}>Costo unit.</th>
-                    <th className={styles.num}>Valor</th>
-                    <th title="La regla es proponer 3 proveedores con su precio">Proveedores propuestos</th>
-                    <th>Observaciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {itemsFiltrados.map((i) => (
-                    <tr key={i.id}>
-                      <td>{i.codigo}</td>
-                      <td>{i.nombre}</td>
-                      <td>{EMPRESA_LABEL[i.empresa] || i.empresa}</td>
-                      <td>
-                        <span className={`${styles.badge} ${i.tipo === "INSUMO" ? styles.badgeEntrada : styles.badgeSalida}`}>
-                          {TIPO_LABEL[i.tipo]}
-                        </span>
-                      </td>
-                      <td>{i.categoria}</td>
-                      <td>{i.ubicacion || "—"}</td>
-                      <td>{i.unidad || "—"}</td>
-                      <td className={styles.num}>
-                        <span
-                          className={`${styles.stockBadge} ${i.stockActual <= 0 ? styles.stockBadgeVacio : stockBajo(i) ? styles.stockBadgeBajo : ""}`}
-                          title={stockBajo(i) && i.stockActual > 0 ? "Por debajo del stock mínimo" : undefined}
-                        >
-                          {i.stockActual}
-                        </span>
-                      </td>
-                      <td className={`${styles.num} ${styles.tenue}`}>
-                        {i.stockMinimo || i.stockMaximo ? `${i.stockMinimo} / ${i.stockMaximo}` : "—"}
-                      </td>
-                      <td className={styles.num}>{i.costoUnitario ? fmtMoney(i.costoUnitario) : "—"}</td>
-                      <td className={styles.num}>{i.costoUnitario ? fmtMoney(i.stockActual * i.costoUnitario) : "—"}</td>
-                      <td>
-                        <button type="button" className={styles.btnGhost} disabled={!puedeOperar}
-                          title={(i.proveedores || []).map((p) => `${p.proveedor.razonSocial}: ${fmtMonto(p.precio, p.moneda)}`).join("\n") || i.proveedorNombre || "Sin proveedores propuestos"}
-                          onClick={() => setItemProveedores(i)}
-                          style={{ display: "inline-flex", gap: "0.35rem", alignItems: "center", whiteSpace: "nowrap" }}>
-                          <Users size={14} />
-                          <span style={{ color: (i.proveedores?.length || 0) < PROPUESTOS ? "var(--color-warning)" : undefined }}>
-                            {i.proveedores?.length || 0}/{PROPUESTOS}
-                          </span>
-                          {i.proveedores?.length ? <span className={styles.tenue}>desde {fmtMonto(i.proveedores[0].precio, i.proveedores[0].moneda)}</span> : null}
-                        </button>
-                      </td>
-                      <td className={styles.observaciones} title={i.observaciones || undefined}>{i.observaciones || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td colSpan={10}>
-                      Valor de los {itemsFiltrados.length} ítem{itemsFiltrados.length !== 1 ? "s" : ""} mostrados
-                    </td>
-                    <td className={styles.num}>{fmtMoney(valorInventario(itemsFiltrados))}</td>
-                    <td colSpan={2} />
-                  </tr>
-                </tfoot>
-              </table>
-            )}
-          </div>
-        </>
+              ),
+            },
+            { key: "observaciones", label: "Observaciones", width: "200px", render: (i) => i.observaciones || "—" },
+          ]}
+        />
       ) : vista === "movimientos" ? (
-        <>
-          <div className={styles.filtersBar}>
-            <select className={styles.filterSelect} value={filtroTipo} onChange={(e) => cambiarFiltroTipo(e.target.value)}>
-              <option value="">Todos los movimientos</option>
-              <option value="ENTRADA">Solo entradas</option>
-              <option value="SALIDA">Solo salidas</option>
-            </select>
-          </div>
-
-          <div className={styles.tableContainer}>
-            {loading ? (
-              <p className={styles.empty}>Cargando movimientos…</p>
-            ) : movimientos.length === 0 ? (
-              <p className={styles.empty}>No hay movimientos registrados aún.</p>
-            ) : (
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Fecha</th>
-                    <th>Tipo</th>
-                    <th>Ítem</th>
-                    <th>Cantidad</th>
-                    <th>P. Unitario</th>
-                    <th>Total</th>
-                    <th>Contraparte</th>
-                    <th>Registrado por</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {movimientos.map((m) => (
-                    <tr key={m.id}>
-                      <td>{fmtFecha(m.fecha)}</td>
-                      <td>
-                        <span className={`${styles.badge} ${m.tipo === "ENTRADA" ? styles.badgeEntrada : styles.badgeSalida}`}>
-                          {m.tipo}
-                        </span>
-                      </td>
-                      <td>{m.item?.codigo} — {m.item?.nombre}</td>
-                      <td>{m.cantidad}</td>
-                      <td>{fmtMoney(m.precioUnitario)}</td>
-                      <td>{fmtMoney(m.precioTotal)}</td>
-                      <td>{contraparte(m)}</td>
-                      <td>{m.usuario?.nombre || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </>
+        <DataTable
+          rows={movimientos}
+          filters={[{
+            label: "Tipo", value: filtroTipo, onChange: cambiarFiltroTipo,
+            options: [
+              { value: "", label: "Todos los movimientos" },
+              { value: "ENTRADA", label: "Solo entradas" },
+              { value: "SALIDA", label: "Solo salidas" },
+            ],
+          }]}
+          empty={loading ? "Cargando movimientos…" : "No hay movimientos registrados aún."}
+          columns={[
+            { key: "fecha", label: "Fecha", width: "110px", render: (m) => fmtFecha(m.fecha) },
+            {
+              key: "tipo", label: "Tipo", width: "100px",
+              render: (m) => (
+                <span className={`${styles.badge} ${m.tipo === "ENTRADA" ? styles.badgeEntrada : styles.badgeSalida}`}>{m.tipo}</span>
+              ),
+            },
+            { key: "item", label: "Ítem", render: (m) => `${m.item?.codigo} — ${m.item?.nombre}` },
+            { key: "cantidad", label: "Cantidad", align: "right", width: "90px", render: (m) => m.cantidad },
+            { key: "pu", label: "P. Unitario", align: "right", width: "110px", render: (m) => fmtMoney(m.precioUnitario) },
+            { key: "total", label: "Total", align: "right", width: "110px", render: (m) => fmtMoney(m.precioTotal) },
+            { key: "contraparte", label: "Contraparte", width: "180px", render: (m) => contraparte(m) },
+            { key: "usuario", label: "Registrado por", width: "150px", render: (m) => m.usuario?.nombre || "—" },
+          ]}
+        />
       ) : vista === "ordenes" ? (
-        <div className={styles.tableContainer}>
-          {loading ? (
-            <p className={styles.empty}>Cargando órdenes…</p>
-          ) : ordenes.length === 0 ? (
-            <p className={styles.empty}>No hay órdenes registradas aún.</p>
-          ) : (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Tipo</th>
-                  <th>Orden de servicio</th>
-                  <th>Contraparte</th>
-                  <th>Ítems</th>
-                  <th>Registrado por</th>
-                  <th>PDF</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ordenes.map((o) => (
-                  <tr key={o.id}>
-                    <td>{fmtFecha(o.fecha)}</td>
-                    <td>
-                      <span className={`${styles.badge} ${o.tipo === "ENTRADA" ? styles.badgeEntrada : styles.badgeSalida}`}>
-                        {o.tipo}
-                      </span>
-                    </td>
-                    <td>{o.ordenServicio || "—"}</td>
-                    <td>{contraparteOrden(o)}</td>
-                    <td>{o.items.length}</td>
-                    <td>{o.usuario?.nombre || "—"}</td>
-                    <td>
-                      <button className={styles.btnGhost} onClick={() => descargarOrdenPdf(o.id, token)} title="Descargar PDF">
-                        <FileDown size={15} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+        <DataTable
+          rows={ordenes}
+          empty={loading ? "Cargando órdenes…" : "No hay órdenes registradas aún."}
+          columns={[
+            { key: "fecha", label: "Fecha", width: "110px", render: (o) => fmtFecha(o.fecha) },
+            {
+              key: "tipo", label: "Tipo", width: "100px",
+              render: (o) => (
+                <span className={`${styles.badge} ${o.tipo === "ENTRADA" ? styles.badgeEntrada : styles.badgeSalida}`}>{o.tipo}</span>
+              ),
+            },
+            { key: "ordenServicio", label: "Orden de servicio", render: (o) => o.ordenServicio || "—" },
+            { key: "contraparte", label: "Contraparte", width: "180px", render: (o) => contraparteOrden(o) },
+            { key: "items", label: "Ítems", align: "right", width: "80px", render: (o) => o.items.length },
+            { key: "usuario", label: "Registrado por", width: "150px", render: (o) => o.usuario?.nombre || "—" },
+            {
+              key: "pdf", label: "PDF", width: "70px",
+              render: (o) => (
+                <button className={dt.actBtn} onClick={() => descargarOrdenPdf(o.id, token)} title="Descargar PDF">
+                  <FileDown size={15} />
+                </button>
+              ),
+            },
+          ]}
+        />
       ) : (
-        <div className={styles.tableContainer}>
-          {loading ? (
-            <p className={styles.empty}>Cargando solicitudes…</p>
-          ) : solicitudes.length === 0 ? (
-            <p className={styles.empty}>No hay solicitudes desde seguimiento-actividades todavía.</p>
-          ) : (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Proyecto</th>
-                  <th>Ítem</th>
-                  <th>Cantidad</th>
-                  <th className={styles.num}>Precio</th>
-                  <th>Proveedores propuestos</th>
-                  <th>Solicitante</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {solicitudes.map((s) => (
-                  <tr key={s.id}>
-                    <td>{fmtFecha(s.createdAt)}</td>
-                    <td>{s.proyecto?.nombre || s.proyectoExternoId}</td>
-                    <td>{s.item?.codigo} — {s.item?.nombre}</td>
-                    <td>
-                      {s.cantidad} {s.item?.unidad}
-                      {s.estado === "PENDIENTE" && s.item && s.item.stockActual < s.cantidad && (
-                        <div className={styles.finCalculado} style={{ color: "var(--color-danger)" }}>Stock: {s.item.stockActual}</div>
-                      )}
-                    </td>
-                    <td className={styles.num}>
-                      {s.item?.costoUnitario ? (
-                        <>
-                          {fmtMoney(s.cantidad * s.item.costoUnitario)}
-                          <div className={styles.finCalculado}>{fmtMoney(s.item.costoUnitario)} c/u</div>
-                        </>
-                      ) : "—"}
-                    </td>
-                    <td>
-                      {(s.item?.proveedores || []).map((p) => (
-                        <div key={p.proveedorId} style={{ fontSize: "var(--text-xs)", whiteSpace: "nowrap" }}>
-                          {p.proveedor.razonSocial} · <strong>{fmtMonto(p.precio, p.moneda)}</strong>
-                        </div>
-                      ))}
-                      {(s.item?.proveedores?.length || 0) < PROPUESTOS && (
-                        <button type="button" className={styles.btnGhost} onClick={() => setItemProveedores(items.find((i) => i.id === s.item.id) || s.item)}
-                          style={{ fontSize: "var(--text-xs)", color: "var(--color-warning)", padding: "0.1rem 0.3rem" }}>
-                          {s.item?.proveedores?.length || 0}/{PROPUESTOS} propuestos · completar
-                        </button>
-                      )}
-                      {ocEnCurso(s).map((o) => (
-                        <button key={o.id} type="button" className={styles.btnGhost} onClick={() => setOrdenCompra({ ordenId: o.id })}
-                          style={{ fontSize: "var(--text-xs)", padding: "0.1rem 0.3rem", display: "block" }}>
-                          {o.numero} · {ESTADO_OC[o.estado]?.[0] || o.estado}
-                        </button>
-                      ))}
-                    </td>
-                    <td>{s.solicitanteEmail || "—"}</td>
-                    <td>
-                      <span className={`${styles.badge} ${
-                        s.estado === "PENDIENTE" ? styles.badgeEntrada
-                        : s.estado === "APROBADA" ? styles.stockBadge
-                        : styles.stockBadgeVacio
-                      }`}>
-                        {s.estado}
-                      </span>
-                      {s.estado === "RECHAZADA" && s.motivoRechazo && (
-                        <div className={styles.finCalculado}>{s.motivoRechazo}</div>
-                      )}
-                    </td>
-                    <td>
-                      {s.estado === "PENDIENTE" ? (
-                        <div className={styles.tdActions}>
-                          <button className={styles.btnGhost} onClick={() => handleAprobarSolicitud(s.id)} title="Aprobar">
-                            <Check size={15} />
-                          </button>
-                          <button className={styles.btnDelete} onClick={() => setRechazandoId(s.id)} title="Rechazar">
-                            <X size={15} />
-                          </button>
-                          {ocEnCurso(s).length === 0 && (
-                            <button className={styles.btnGhost} title="Generar orden de compra"
-                              onClick={() => setOrdenCompra({ inicial: {
-                                proveedorId: s.item?.proveedores?.[0]?.proveedorId || null,
-                                proyectoId: s.proyecto?.id || null,
-                                items: [{ itemAlmacenId: s.item.id, cantidad: Math.max(s.cantidad - Math.max(s.item.stockActual, 0), 0) || s.cantidad, solicitudAlmacenId: s.id }],
-                              } })}>
-                              <ShoppingCart size={15} />
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        <span className={styles.finCalculado}>{s.resueltoPor?.nombre || "—"}</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+        <DataTable
+          rows={solicitudes}
+          empty={loading ? "Cargando solicitudes…" : "No hay solicitudes desde seguimiento-actividades todavía."}
+          columns={[
+            { key: "fecha", label: "Fecha", width: "110px", render: (s) => fmtFecha(s.createdAt) },
+            { key: "proyecto", label: "Proyecto", width: "160px", render: (s) => s.proyecto?.nombre || s.proyectoExternoId },
+            { key: "item", label: "Ítem", render: (s) => `${s.item?.codigo} — ${s.item?.nombre}` },
+            {
+              key: "cantidad", label: "Cantidad", width: "120px",
+              render: (s) => (
+                <>
+                  {s.cantidad} {s.item?.unidad}
+                  {s.estado === "PENDIENTE" && s.item && s.item.stockActual < s.cantidad && (
+                    <div className={styles.finCalculado} style={{ color: "var(--color-danger)" }}>Stock: {s.item.stockActual}</div>
+                  )}
+                </>
+              ),
+            },
+            {
+              key: "precio", label: "Precio", align: "right", width: "130px",
+              render: (s) => s.item?.costoUnitario ? (
+                <>
+                  {fmtMoney(s.cantidad * s.item.costoUnitario)}
+                  <div className={styles.finCalculado}>{fmtMoney(s.item.costoUnitario)} c/u</div>
+                </>
+              ) : "—",
+            },
+            {
+              key: "proveedores", label: "Proveedores propuestos", width: "240px",
+              render: (s) => (
+                <>
+                  {(s.item?.proveedores || []).map((p) => (
+                    <div key={p.proveedorId} style={{ fontSize: "var(--text-xs)", whiteSpace: "nowrap" }}>
+                      {p.proveedor.razonSocial} · <strong>{fmtMonto(p.precio, p.moneda)}</strong>
+                    </div>
+                  ))}
+                  {(s.item?.proveedores?.length || 0) < PROPUESTOS && (
+                    <button type="button" className={dt.actBtn} onClick={() => setItemProveedores(items.find((i) => i.id === s.item.id) || s.item)}
+                      style={{ fontSize: "var(--text-xs)", color: "var(--color-warning)", padding: "0.1rem 0.3rem", height: "auto" }}>
+                      {s.item?.proveedores?.length || 0}/{PROPUESTOS} propuestos · completar
+                    </button>
+                  )}
+                  {ocEnCurso(s).map((o) => (
+                    <button key={o.id} type="button" className={dt.actBtn} onClick={() => setOrdenCompra({ ordenId: o.id })}
+                      style={{ fontSize: "var(--text-xs)", padding: "0.1rem 0.3rem", height: "auto", display: "block" }}>
+                      {o.numero} · {ESTADO_OC[o.estado]?.[0] || o.estado}
+                    </button>
+                  ))}
+                </>
+              ),
+            },
+            { key: "solicitante", label: "Solicitante", width: "170px", render: (s) => s.solicitanteEmail || "—" },
+            {
+              key: "estado", label: "Estado", width: "120px",
+              render: (s) => (
+                <>
+                  <span className={`${styles.badge} ${
+                    s.estado === "PENDIENTE" ? styles.badgeEntrada
+                    : s.estado === "APROBADA" ? styles.stockBadge
+                    : styles.stockBadgeVacio
+                  }`}>
+                    {s.estado}
+                  </span>
+                  {s.estado === "RECHAZADA" && s.motivoRechazo && (
+                    <div className={styles.finCalculado}>{s.motivoRechazo}</div>
+                  )}
+                </>
+              ),
+            },
+            {
+              key: "acciones", label: "Acciones", width: "130px",
+              render: (s) => s.estado === "PENDIENTE" ? (
+                <div className={dt.actions}>
+                  <button className={dt.actBtn} onClick={() => handleAprobarSolicitud(s.id)} title="Aprobar">
+                    <Check size={15} />
+                  </button>
+                  <button className={dt.actBtn} onClick={() => setRechazandoId(s.id)} title="Rechazar">
+                    <X size={15} />
+                  </button>
+                  {ocEnCurso(s).length === 0 && (
+                    <button className={dt.actBtn} title="Generar orden de compra"
+                      onClick={() => setOrdenCompra({ inicial: {
+                        proveedorId: s.item?.proveedores?.[0]?.proveedorId || null,
+                        proyectoId: s.proyecto?.id || null,
+                        items: [{ itemAlmacenId: s.item.id, cantidad: Math.max(s.cantidad - Math.max(s.item.stockActual, 0), 0) || s.cantidad, solicitudAlmacenId: s.id }],
+                      } })}>
+                      <ShoppingCart size={15} />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <span className={styles.finCalculado}>{s.resueltoPor?.nombre || "—"}</span>
+              ),
+            },
+          ]}
+        />
       )}
 
       {showEntrada && (

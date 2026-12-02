@@ -1,60 +1,43 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import api from "../api/axios";
 import useAuth from "../auth/useAuth";
 import styles from "./Login.module.scss";
 
-const FRASES = [
-  { desde: 0,  texto: "Verificando credenciales…" },
-  { desde: 18, texto: "Iniciando módulos del sistema…" },
-  { desde: 36, texto: "Cargando catálogo de productos…" },
-  { desde: 54, texto: "Preparando configuración comercial…" },
-  { desde: 72, texto: "Sincronizando datos de ventas…" },
-  { desde: 90, texto: "¡Todo listo!" },
-];
+// Si el servidor responde en menos de este tiempo, no se muestra la pantalla de carga.
+// Solo aparece cuando el backend estaba dormido (Render) y tarda en despertar.
+const UMBRAL_SPLASH_MS = 1200;
 
 export default function Login() {
   const { login } = useAuth();
+  // Despierta el backend mientras el usuario escribe sus credenciales.
+  useEffect(() => { api.get("/health").catch(() => {}); }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [progreso, setProgreso] = useState(0);
-  const loginDataRef = useRef(null);
-  const intervalRef = useRef(null);
-
-  useEffect(() => {
-    if (!loading) return;
-    intervalRef.current = setInterval(() => {
-      setProgreso(prev => {
-        if (prev >= 100) {
-          clearInterval(intervalRef.current);
-          setTimeout(() => {
-            const { token, user } = loginDataRef.current;
-            login(token, user);
-          }, 350);
-          return 100;
-        }
-        return prev + 1;
-      });
-    }, 28);
-    return () => clearInterval(intervalRef.current);
-  }, [loading, login]);
+  const [loading, setLoading] = useState(false); // pantalla de carga (solo si el servidor tarda)
+  const [despertando, setDespertando] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Solo si la respuesta tarda, mostramos la pantalla de carga.
+    const timer = setTimeout(() => {
+      setDespertando(true);
+      setLoading(true);
+    }, UMBRAL_SPLASH_MS);
     try {
       const res = await api.post("/auth/login", { email, password });
-      loginDataRef.current = { token: res.data.token, user: res.data.user };
-      setProgreso(0);
-      setLoading(true);
+      clearTimeout(timer);
+      setDespertando(false);
+      setLoading(false);
+      login(res.data.token, res.data.user);
     } catch (err) {
+      clearTimeout(timer);
+      setDespertando(false);
+      setLoading(false);
       alert(err.response?.data?.message || "Error al iniciar sesión");
     }
   };
-
-  const fraseActual =
-    FRASES.slice().reverse().find(f => progreso >= f.desde)?.texto ?? FRASES[0].texto;
 
   if (loading) {
     return (
@@ -62,11 +45,10 @@ export default function Login() {
         <div className={styles.loaderContent}>
           <img src="/zaazmago_holding.png" alt="Zaazmago" className={styles.loaderLogo} />
           <div className={styles.loaderModulo}>Zaazmago ERP</div>
-          <div className={styles.loaderPct}>{progreso}%</div>
           <div className={styles.progressBar}>
-            <div className={styles.progressFill} style={{ width: `${progreso}%` }} />
+            <div className={styles.progressIndeterminate} />
           </div>
-          <span key={fraseActual} className={styles.loaderFrase}>{fraseActual}</span>
+          <span className={styles.loaderFrase}>{despertando ? "Despertando el servidor, un momento…" : "Verificando credenciales…"}</span>
         </div>
       </div>
     );

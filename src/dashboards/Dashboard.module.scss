@@ -1,0 +1,79 @@
+/* Layout común de los dashboards. Tarjetas, KPIs y badges: clases sh-* de styles/_components.scss */
+
+.grid-main {               /* gráfica grande + gráfica chica */
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.grid-half {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.grid-third {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text1);
+}
+
+.cardSub {
+  margin: 0.15rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-text3);
+}
+
+.kpiIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface2);
+  color: var(--color-text2);
+  flex-shrink: 0;
+}
+
+.kpiHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kpiBar {
+  margin-top: 0.4rem;
+}
+
+.bloque {               /* cuadro dentro de una tarjeta (p. ej. ALERTAS) */
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .grid-main,
+  .grid-half,
+  .grid-third { grid-template-columns: minmax(0, 1fr); }
+}

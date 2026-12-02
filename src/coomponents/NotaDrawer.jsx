@@ -106,7 +106,7 @@ export default function NotaDrawer({ nota, onClose, onEmitida, showToast }) {
             Comprobante por {monto(ref.total, ref.moneda)}
             {esCredito && yaAcreditado > 0 && <> · ya acreditado {monto(yaAcreditado, ref.moneda)} · disponible {monto(r2(ref.total - yaAcreditado), ref.moneda)}</>}
           </div>
-          <Field as="select" label="Motivo" value={motivo} onChange={(e) => cambiarMotivo(e.target.value)}>
+          <Field as="select" label="Motivo" ayuda="motivoNota" value={motivo} onChange={(e) => cambiarMotivo(e.target.value)}>
             {Object.entries(motivos).map(([cod, desc]) => (
               <option key={cod} value={cod} disabled={esCredito && yaAcreditado > 0 && opciones.motivosNotaCreditoTotal.includes(cod)}>
                 {cod} — {desc}{opciones.motivosNotaCreditoTotal.includes(cod) && esCredito ? " (anula todo)" : ""}

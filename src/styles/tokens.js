@@ -1,7 +1,7 @@
 // Lee los tokens de _theme.scss desde JS, para lo que no acepta var(--x):
 // canvas de Chart.js, marcadores de Leaflet, PDFs. Fuente única: _theme.scss.
 const FALLBACK = {
-  "--color-accent": "#ff6600",
+  "--color-accent": "#f6671e",
   "--color-text1": "#161a1f",
   "--color-text2": "#4b5360",
   "--color-text3": "#6b7380",

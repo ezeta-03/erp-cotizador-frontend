@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, Pencil, Plus } from "lucide-react";
 import { Badge, Button } from "../components/ui";
+import DataTable from "../components/ui/DataTable";
 import { getLineasNegocio, guardarLineaNegocio } from "../api/cuentas";
 import Spinner from "./Spinner";
 import styles from "../pages/cuentas.module.scss";
 
-const celda = { padding: "0.55rem 0.75rem", borderBottom: "1px solid var(--color-border)", fontSize: "var(--text-sm)", verticalAlign: "middle" };
 
 // Catálogo editable de líneas de negocio (pestaña de Cuentas por pagar). Cada
 // proveedor reparte sus gastos entre ellas con porcentajes (en su ficha). No se
@@ -57,34 +57,34 @@ export default function LineasNegocio({ showToast }) {
           onKeyDown={(e) => e.key === "Enter" && nombre.trim() && !ocupado && crear()} />
         <Button icon={Plus} disabled={!nombre.trim() || ocupado} onClick={crear}>Agregar</Button>
       </div>
-      <div style={{ border: "1px solid var(--color-border)", borderRadius: 10, overflowX: "auto", background: "var(--color-surface)" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 480 }}>
-          <thead>
-            <tr>
-              {["Línea de negocio", "Proveedores", ""].map((h, i) => (
-                <th key={i} style={{ ...celda, textAlign: i === 1 ? "right" : "left", fontSize: "var(--text-xs)", color: "var(--color-text3)", fontWeight: 600 }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {lineas.length === 0 && <tr><td colSpan={3} style={{ ...celda, color: "var(--color-text3)" }}>Aún no hay líneas de negocio</td></tr>}
-            {lineas.map((l) => (
-              <tr key={l.id} style={{ opacity: l.activo ? 1 : 0.55 }}>
-                <td style={celda}><strong style={{ fontWeight: 600 }}>{l.nombre}</strong>{!l.activo && <> <Badge tone="gray">Inactiva</Badge></>}</td>
-                <td style={{ ...celda, textAlign: "right" }}>{l._count?.proveedores || <span className={styles.sub}>—</span>}</td>
-                <td style={celda}>
-                  <div className={styles.filaAcciones}>
-                    <Button size="sm" variant="ghost" icon={Pencil} aria-label={`Renombrar ${l.nombre}`} disabled={ocupado} onClick={() => renombrar(l)} />
-                    <Button size="sm" variant="ghost" icon={l.activo ? EyeOff : Eye} disabled={ocupado} onClick={() => alternar(l)}>
-                      {l.activo ? "Desactivar" : "Activar"}
-                    </Button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        rows={lineas}
+        empty="Aún no hay líneas de negocio"
+        columns={[
+          {
+            key: "nombre", label: "Línea de negocio",
+            render: (l) => (
+              <>
+                <strong style={{ fontWeight: 600 }}>{l.nombre}</strong>
+                {!l.activo && <> <Badge tone="gray">Inactiva</Badge></>}
+              </>
+            ),
+          },
+          { key: "proveedores", label: "Proveedores", align: "right", width: "130px", render: (l) => l._count?.proveedores || <span className={styles.sub}>—</span> },
+          {
+            key: "acciones", label: "", width: "230px",
+            render: (l) => (
+              <div className={styles.filaAcciones}>
+                <Button size="sm" variant="ghost" icon={Pencil} aria-label={`Renombrar ${l.nombre}`} disabled={ocupado} onClick={() => renombrar(l)} />
+                <Button size="sm" variant="ghost" icon={l.activo ? EyeOff : Eye} disabled={ocupado} onClick={() => alternar(l)}>
+                  {l.activo ? "Desactivar" : "Activar"}
+                </Button>
+              </div>
+            ),
+          },
+        ]}
+      />
+
     </div>
   );
 }

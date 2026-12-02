@@ -9,6 +9,8 @@ import {
 } from "../api/paneles";
 import styles from "./paneles.module.scss";
 import { EstadoBadge } from "../components/ui";
+import DataTable from "../components/ui/DataTable";
+import dt from "../components/ui/DataTable.module.scss";
 import PapeleraPanelesModal from "../coomponents/PapeleraPanelesModal";
 import { soles } from "../utils/formato";
 
@@ -373,6 +375,8 @@ export default function InventarioOutdoor({ tipo }) {
   const [importing, setImporting] = useState(false);
   const [importMsg, setImportMsg] = useState(null);
   const [showEliminados, setShowEliminados] = useState(false);
+  const [busqueda, setBusqueda] = useState("");
+  const [propFiltro, setPropFiltro] = useState("");
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -423,6 +427,11 @@ export default function InventarioOutdoor({ tipo }) {
   } : null;
 
   const n = items.length;
+  const q = busqueda.trim().toLowerCase();
+  const itemsFiltrados = items.filter((p) => {
+    const texto = `${p.codigo ?? ""} ${p.nombre ?? ""} ${p.ubicacion ?? ""} ${DISTRITO_LABEL[p.distrito] ?? ""}`.toLowerCase();
+    return (!q || texto.includes(q)) && (!propFiltro || p.propiedad === propFiltro);
+  });
   const conteo = tipo === "panel"
     ? `${n} panel${n !== 1 ? "es" : ""} registrado${n !== 1 ? "s" : ""}`
     : `${n} mupi${n !== 1 ? "s" : ""} registrado${n !== 1 ? "s" : ""}`;
@@ -469,92 +478,65 @@ export default function InventarioOutdoor({ tipo }) {
       )}
 
       {/* Tabla */}
-      <div className={styles.tableContainer}>
-        {loading ? (
-          <p className={styles.empty}>Cargando {cfg.plural}…</p>
-        ) : n === 0 ? (
-          <p className={styles.empty}>No hay {cfg.plural} registrados. Usa "Importar CSV" o "Nuevo {cfg.singular}".</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>{cfg.columna}</th>
-                <th>Distrito</th>
-                {!cfg.tipoFijo && <th>Tipo</th>}
-                <th>Medidas</th>
-                <th>Precio / mes</th>
-                <th>Estado</th>
-                <th>Propiedad</th>
-                <th>Mapa</th>
-                {isAdmin && <th>Acciones</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((p) => (
-                <tr key={p.id}>
-                  <td className={styles.tdCodigo}>{p.codigo}</td>
-
-                  <td>
-                    <div className={styles.tdUbicacion}>
-                      <span className={styles.panelNombre}>{p.nombre || <em style={{ color: "var(--color-text3)", fontStyle: "normal" }}>Sin nombre</em>}</span>
-                      {p.ubicacion && <span className={styles.panelDir}>{p.ubicacion}</span>}
-                    </div>
-                  </td>
-
-                  <td style={{ fontSize: "var(--text-sm)", color: "var(--color-text2)", whiteSpace: "nowrap" }}>
-                    {DISTRITO_LABEL[p.distrito] ?? "—"}
-                  </td>
-
-                  {!cfg.tipoFijo && (
-                    <td style={{ fontSize: "var(--text-sm)", whiteSpace: "nowrap" }}>
-                      {p.tipo === "LED" ? <span className={styles.badgeLed}>LED</span> : "Estático"}
-                    </td>
-                  )}
-
-                  <td>
-                    {p.ancho && p.alto ? (
-                      <div className={styles.tdMedidas}>
-                        <span className={styles.medidas}>{p.ancho} × {p.alto} m</span>
-                        <span className={styles.area}>{(p.ancho * p.alto).toFixed(1)} m²</span>
-                      </div>
-                    ) : <span style={{ color: "var(--color-text3)", fontSize: "var(--text-sm)" }}>—</span>}
-                  </td>
-
-                  <td className={styles.tdPrecio}>{fmt(p.precioMes)}</td>
-
-                  <td>
-                    <EstadoBadge estado={p.estado} />
-                  </td>
-
-                  <td style={{ fontSize: "var(--text-sm)", color: "var(--color-text2)", whiteSpace: "nowrap" }}>
-                    {p.propiedad === "EXTERNO" ? "Externo" : "Propio"}
-                  </td>
-
-                  <td>
-                    <button className={styles.btnMap} onClick={() => setMapPanel(p)} title="Ver en mapa">
-                      <MapPin size={13} /> Ver mapa
-                    </button>
-                  </td>
-
-                  {isAdmin && (
-                    <td>
-                      <div className={styles.tdActions}>
-                        <button className={styles.btnGhost} onClick={() => setEditPanel(p)} title="Editar">
-                          <Edit2 size={14} />
-                        </button>
-                        <button className={`${styles.btnGhost} ${styles.btnDanger}`} onClick={() => handleEliminar(p)} title="Eliminar">
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <DataTable
+        rows={itemsFiltrados}
+        search={{ value: busqueda, onChange: setBusqueda, placeholder: `Buscar ${cfg.singular}, código, dirección…` }}
+        filters={[{
+          label: "Propiedad", value: propFiltro, onChange: setPropFiltro,
+          options: [
+            { value: "", label: "Propios y externos" },
+            { value: "PROPIO", label: "Propios" },
+            { value: "EXTERNO", label: "Externos" },
+          ],
+        }]}
+        empty={loading ? `Cargando ${cfg.plural}…` : n === 0 ? `No hay ${cfg.plural} registrados. Usa "Importar CSV" o "Nuevo ${cfg.singular}".` : "Sin resultados para los filtros aplicados"}
+        columns={[
+          { key: "codigo", label: "Código", width: "110px", render: (p) => <span className={styles.tdCodigo}>{p.codigo}</span> },
+          {
+            key: "nombre", label: cfg.columna,
+            render: (p) => (
+              <div className={styles.tdUbicacion}>
+                <span className={styles.panelNombre}>{p.nombre || <em style={{ color: "var(--color-text3)", fontStyle: "normal" }}>Sin nombre</em>}</span>
+                {p.ubicacion && <span className={styles.panelDir}>{p.ubicacion}</span>}
+              </div>
+            ),
+          },
+          { key: "distrito", label: "Distrito", width: "110px", render: (p) => DISTRITO_LABEL[p.distrito] ?? "—" },
+          ...(!cfg.tipoFijo ? [{
+            key: "tipo", label: "Tipo", width: "100px",
+            render: (p) => (p.tipo === "LED" ? <span className={styles.badgeLed}>LED</span> : "Estático"),
+          }] : []),
+          {
+            key: "medidas", label: "Medidas", width: "130px",
+            render: (p) => p.ancho && p.alto ? (
+              <div className={styles.tdMedidas}>
+                <span className={styles.medidas}>{p.ancho} × {p.alto} m</span>
+                <span className={styles.area}>{(p.ancho * p.alto).toFixed(1)} m²</span>
+              </div>
+            ) : <span style={{ color: "var(--color-text3)", fontSize: "var(--text-sm)" }}>—</span>,
+          },
+          { key: "precio", label: "Precio / mes", align: "right", width: "120px", render: (p) => <span className={styles.tdPrecio}>{fmt(p.precioMes)}</span> },
+          { key: "estado", label: "Estado", width: "120px", render: (p) => <EstadoBadge estado={p.estado} /> },
+          { key: "propiedad", label: "Propiedad", width: "110px", render: (p) => (p.propiedad === "EXTERNO" ? "Externo" : "Propio") },
+          {
+            key: "mapa", label: "Mapa", width: "110px",
+            render: (p) => (
+              <button className={styles.btnMap} onClick={() => setMapPanel(p)} title="Ver en mapa">
+                <MapPin size={13} /> Ver mapa
+              </button>
+            ),
+          },
+          ...(isAdmin ? [{
+            key: "acciones", label: "", width: "84px",
+            render: (p) => (
+              <div className={dt.actions}>
+                <button className={dt.actBtn} onClick={() => setEditPanel(p)} title="Editar"><Edit2 size={14} /></button>
+                <button className={dt.actBtn} onClick={() => handleEliminar(p)} title="Eliminar"><Trash2 size={14} /></button>
+              </div>
+            ),
+          }] : []),
+        ]}
+      />
 
       {/* Modales */}
       {mapPanel  && <MapModal panel={mapPanel} onClose={() => setMapPanel(null)} />}

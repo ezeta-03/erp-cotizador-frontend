@@ -198,7 +198,7 @@
   background: var(--color-accent);
   border-radius: var(--radius-pill);
   transition: width 35ms linear;
-  box-shadow: 0 0 10px rgba(255, 102, 0, 0.55);
+  box-shadow: 0 0 10px rgba(246, 103, 30, 0.55);
 }
 
 .loaderFrase {
@@ -223,4 +223,18 @@
     padding: 3rem 1.75rem;
     box-shadow: none;
   }
+}
+
+/* Barra de espera sin progreso conocido (el servidor está despertando) */
+.progressIndeterminate {
+  width: 35%;
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+  animation: indeterminado 1.2s ease-in-out infinite;
+}
+
+@keyframes indeterminado {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
 }

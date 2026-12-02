@@ -6,6 +6,7 @@ import {
   eliminarComprobanteExterno,
 } from "../api/comprobantes";
 import { monto, soles } from "../utils/formato";
+import Ayuda from "../components/ayuda/Ayuda";
 import NotaDrawer from "./NotaDrawer";
 import NuevaFacturaDrawer from "./NuevaFacturaDrawer";
 import PagosDrawer from "./PagosDrawer";
@@ -124,7 +125,7 @@ export default function Comprobantes({ comprobantes, onActualizado, showToast })
         )}
       </>
     ) },
-    { key: "estado", label: "SUNAT", render: (c) => (
+    { key: "estado", label: <>SUNAT<Ayuda concepto="columnaSunat" /></>, render: (c) => (
       <>
         <Badge tone={TONO_ESTADO[c.estado]} dot>{c.estado}</Badge>
         {c.sunatMensaje && (
@@ -142,7 +143,7 @@ export default function Comprobantes({ comprobantes, onActualizado, showToast })
         )}
       </>
     ) },
-    { key: "cobro", label: "Cobro", render: (c) => (
+    { key: "cobro", label: <>Cobro<Ayuda concepto="columnaCobro" /></>, render: (c) => (
       <>
         {c.cobro && <Badge tone={TONO_COBRO[c.cobro.estado]}>{c.cobro.estado}</Badge>}
         <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>

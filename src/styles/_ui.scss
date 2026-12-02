@@ -1,5 +1,6 @@
 /* ===== Premium UI System ===== */
 @use "./variables" as *;
+@use "./tabla-look" as *;
 
 $bg-slate-50: var(--color-bg);
 $bg-slate-100: var(--color-surface2);
@@ -295,49 +296,19 @@ button {
 
 /* ── Tablas Elegantes ── */
 .tableContainer {
-  background: var(--color-surface);
-  border-radius: $radius-lg;
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-soft);
-  overflow-x: auto;
-  width: 100%;
+  @include sh-tabla-card;
+  /* 70% del ancho disponible, pegado a la izquierda */
+  width: 70%;
+  margin-right: auto;
+}
+
+@media (max-width: 900px) {
+  .tableContainer { width: 100%; }
 }
 
 .table {
-  width: 100%;
+  @include sh-tabla-base;
   min-width: 560px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--text-base);
-  text-align: left;
-
-  thead tr {
-    background: var(--color-surface2);
-  }
-
-  th {
-    padding: 1rem 1.25rem;
-    font-size: var(--text-xs);
-    font-weight: 700;
-    color: var(--color-text2);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border-bottom: 1px solid var(--color-border);
-    white-space: nowrap;
-  }
-
-  td {
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--color-border2);
-    color: var(--color-text1);
-    vertical-align: middle;
-  }
-
-  tbody tr {
-    transition: $transition-fast;
-    &:hover { background: var(--color-surface2); }
-    &:last-child td { border-bottom: none; }
-  }
 
   .tdSub {
     font-size: var(--text-sm);

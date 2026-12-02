@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Pencil, Plus } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Pencil, Plus, Wallet } from "lucide-react";
+import { KpiFinanzas, TarjetaGrafica } from "../components/finanzas/KpiFinanzas";
+import { DonaSaldos } from "../components/finanzas/GraficasFinanzas";
+import finStyles from "../components/finanzas/finanzas.module.scss";
 import { Badge, Button, Drawer, Field, Table } from "../components/ui";
 import { getCuentasFinancieras, getMovimientosCuenta, guardarCuentaFinanciera } from "../api/cajaBancos";
 import { monto } from "../utils/formato";
 import { useToast } from "../coomponents/Toast";
+import Ayuda from "../components/ayuda/Ayuda";
 import Spinner from "../coomponents/Spinner";
 import { TIPO_CUENTA_LABEL } from "../constants/cajaBancos";
 import styles from "./cuentas.module.scss";
@@ -11,7 +15,7 @@ import styles from "./cuentas.module.scss";
 const fechaCorta = (iso) => (iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : "—");
 const hoy = () => new Date().toLocaleDateString("en-CA");
 const TONO_TIPO = { BANCO: "blue", CAJA: "green", DETRACCIONES: "orange", BILLETERA: "purple" };
-const ORIGEN_LABEL = { COBRO: "Cobro", PAGO: "Pago", CUOTA_PANEL: "Alquiler de panel" };
+const ORIGEN_LABEL = { COBRO: "Cobro", PAGO: "Pago", CUOTA_PANEL: "Alquiler de panel", PLANILLA: "Planilla", DETRACCION_BN: "Traslado de detracción" };
 const vacia = () => ({
   nombre: "", tipo: "BANCO", banco: "", numero: "", cci: "", moneda: "PEN", saldoInicial: "0", fechaSaldoInicial: hoy(), activo: true,
 });
@@ -118,7 +122,7 @@ export default function CajaBancos() {
     { key: "concepto", label: "Concepto", render: (m) => (
       <>
         <strong>{m.concepto}</strong>
-        <div className={styles.sub}>{ORIGEN_LABEL[m.origen]}{m.numeroOperacion ? ` · op. ${m.numeroOperacion}` : ""}</div>
+        <div className={styles.sub}>{ORIGEN_LABEL[m.origen] ?? m.origen}{m.numeroOperacion ? ` · op. ${m.numeroOperacion}` : ""}</div>
       </>
     ) },
     { key: "tercero", label: "Cliente / proveedor", render: (m) => m.tercero || "—" },
@@ -136,9 +140,9 @@ export default function CajaBancos() {
       <div className={styles.container}>
         <div className={styles.header}>
           <div>
-            <h2 className={styles.heading}>Caja y Bancos</h2>
+            <h2 className={styles.heading}>Caja y Bancos<Ayuda pantalla="caja-bancos" /></h2>
             <p className={styles.subtitle}>
-              Saldos con los cobros y pagos registrados en Cuentas por cobrar y por pagar
+              Saldos con los cobros, pagos, planillas y depósitos de detracción registrados
             </p>
           </div>
           <div className={styles.acciones}>
@@ -155,14 +159,16 @@ export default function CajaBancos() {
           </div>
         ) : (
           <>
-            <div className={styles.kpis}>
+            <div className={finStyles.kpis}>
               {Object.entries(datos.totales).sort(([a], [b]) => (a === "PEN" ? -1 : b === "PEN" ? 1 : 0)).map(([moneda, total]) => (
-                <div key={moneda} className={styles.kpi} style={{ background: "var(--color-input-bg)" }}>
-                  <p className={styles.kpiLabel}>Total en {moneda === "USD" ? "dólares" : "soles"}</p>
-                  <p className={styles.kpiValor}>{monto(total, moneda)}</p>
-                  <p className={styles.kpiNota}>{activas.filter((c) => c.moneda === moneda).length} cuenta(s) activa(s)</p>
-                </div>
+                <KpiFinanzas key={moneda} destacada={moneda === "PEN"} label={`Total en ${moneda === "USD" ? "dólares" : "soles"}`}
+                  valor={monto(total, moneda)} nota={`${activas.filter((c) => c.moneda === moneda).length} cuenta(s) activa(s)`} icono={<Wallet size={16} />} />
               ))}
+            </div>
+            <div style={{ maxWidth: 520, marginBottom: "1.25rem" }}>
+              <TarjetaGrafica titulo="Saldo por cuenta" sub="Cuentas activas en soles">
+                <DonaSaldos items={activas.filter((c) => c.moneda === "PEN" && (c.saldo || 0) > 0).map((c) => ({ name: c.nombre, value: c.saldo }))} />
+              </TarjetaGrafica>
             </div>
             <div className={styles.kpis}>{activas.map(tarjeta)}</div>
             {inactivas.length > 0 && (
@@ -234,7 +240,7 @@ export default function CajaBancos() {
             </div>
           )}
           <div className={styles.grid2}>
-            <Field label="Saldo inicial" type="number" step="any" value={form.saldoInicial} onChange={(e) => set("saldoInicial", e.target.value)} />
+            <Field label="Saldo inicial" ayuda="saldoInicial" type="number" step="any" value={form.saldoInicial} onChange={(e) => set("saldoInicial", e.target.value)} />
             <Field label="Fecha del saldo inicial" type="date" max={hoy()} value={form.fechaSaldoInicial}
               hint="Solo cuentan los cobros y pagos desde esta fecha" onChange={(e) => set("fechaSaldoInicial", e.target.value)} />
           </div>
