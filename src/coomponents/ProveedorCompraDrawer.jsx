@@ -133,7 +133,7 @@ export default function ProveedorCompraDrawer({ proveedor, categorias, onClose, 
           <span>
             Afecta la comercialización
             <span className={styles.sub} style={{ display: "block" }}>
-              Marcado: su gasto es costo de venta (imprenta, materiales). Sin marcar: gasto operativo (luz, contador, alquiler).
+              Marcado: su gasto es costo de venta (imprenta, materiales). Sin marcar: gasto operativo (luz, contador, alquiler). Solo se usa cuando el documento no tiene categoría.
             </span>
           </span>
         </label>

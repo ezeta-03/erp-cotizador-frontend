@@ -126,7 +126,8 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
     const superaMinimo = tipo === "FACTURA" && totalSoles > (opciones?.detraccion.montoMinimo ?? 700);
     const aplica = superaMinimo && (aplicarDetraccion ?? true);
     const pct = aplica && datosCodigo ? datosCodigo.porcentaje : 0;
-    const detraccionSoles = r2(totalSoles * pct / 100);
+    // La detracción en soles se redondea al sol hacia arriba (igual que el backend).
+    const detraccionSoles = pct ? Math.ceil(r2(totalSoles * pct / 100) - 0.000001) : 0;
     const detraccion = moneda === "USD" ? r2(total * pct / 100) : detraccionSoles;
     const retencion = tipo === "FACTURA" && agenteRetencion && !aplica && totalSoles > 700
       ? r2(total * (opciones?.retencionPorcentaje ?? 3) / 100) : 0;

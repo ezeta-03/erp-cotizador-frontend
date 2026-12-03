@@ -52,7 +52,9 @@ export default function ComprobanteExternoDrawer({ open, onClose, onRegistrado, 
   const set = (campo, valor) => setF((p) => ({ ...p, [campo]: valor }));
   const total = Number(f.total) || 0;
   const pct = Number(f.detraccionPorcentaje) || 0;
-  const neto = r2(total - r2(total * pct / 100));
+  // En soles la detracción va redondeada al sol hacia arriba (igual que el backend).
+  const detraccionMoneda = !pct ? 0 : f.moneda === "PEN" ? Math.ceil(r2(total * pct / 100) - 0.000001) : r2(total * pct / 100);
+  const neto = r2(total - detraccionMoneda);
   const M = (v) => monto(v, f.moneda);
   const sumaCuotas = r2(cuotas.reduce((a, q) => a + (Number(q.monto) || 0), 0));
 

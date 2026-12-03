@@ -34,7 +34,10 @@ const hoy = () => new Date().toLocaleDateString("en-CA");
 const cuotaVacia = () => ({ fecha: hoy(), medio: "TRANSFERENCIA", numeroOperacion: "", cuentaFinancieraId: "", tipoCambioCuenta: "" });
 
 // Filas de la cartera (planas) y documentos del historial (con proveedor anidado).
-const afecta = (f) => f.afectaComercializacion ?? f.proveedor?.afectaComercializacion;
+// Costo de venta o gasto: por la categoría del documento; sin ella, por la casilla del proveedor.
+const afecta = (f) => (f.categoriaGasto?.grupo
+  ? f.categoriaGasto.grupo === "COSTO_VENTA"
+  : f.afectaComercializacion ?? f.proveedor?.afectaComercializacion);
 const FILTROS = [
   ["TODOS", "Todos", () => true],
   ["COSTO_VENTA", "Costo de venta", (f) => afecta(f) === true],

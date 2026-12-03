@@ -238,7 +238,7 @@ export const PANTALLAS = {
         { formula: "Resultado = ventas − costo de venta − gasto operativo" },
       ] },
       { id: "fecha", titulo: "¿Por qué no coincide con el Flujo?", bloques: [
-        "El Mayor usa la fecha del documento y montos sin IGV. El Flujo usa la fecha en que se movió el dinero y montos con IGV.",
+        "El Mayor usa la fecha del documento y montos sin IGV (las boletas de proveedor, con IGV: no dan crédito fiscal). El Flujo usa la fecha en que se movió el dinero y montos con IGV.",
         { ir: "flujo-efectivo", etiqueta: "Ir a Flujo de Efectivo" },
       ] },
       { id: "columnas", titulo: "Cómo leer las columnas", bloques: [
@@ -347,7 +347,7 @@ export const CONCEPTOS = {
       { aviso: "Plazo: 5.º día hábil siguiente a recibir el total. El ERP no descuenta feriados." },
     ],
   },
-  costoGasto: { titulo: "Costo de venta y gasto operativo", bloques: ["Costo de venta: compras para lo que vendes. Gasto operativo: lo demás (luz, oficina…). Depende de la casilla «Afecta comercialización» del proveedor; en el Libro Mayor, de la categoría."] },
+  costoGasto: { titulo: "Costo de venta y gasto operativo", bloques: ["Costo de venta: compras para lo que vendes. Gasto operativo: lo demás (luz, oficina…). Lo decide la categoría del documento, en Cuentas por pagar y en el Libro Mayor. Si el documento no tiene categoría, se usa la casilla «Afecta la comercialización» del proveedor."] },
   detraccionFactura: {
     titulo: "Detracción (SPOT)",
     bloques: [
@@ -366,7 +366,7 @@ export const CONCEPTOS = {
     titulo: "Tipo de pago",
     bloques: [{ lista: [
       "Cobro: dinero que entra a tu cuenta.",
-      "Detracción: depósito del cliente en tu cuenta del BN, en soles. Se admite redondeado al sol.",
+      "Detracción: depósito del cliente en tu cuenta del BN, en soles. El monto va redondeado al sol hacia arriba (S/ 141.60 → S/ 142).",
       "Retención: 3 % que el cliente paga a SUNAT. No entra a tu caja.",
     ] }],
   },
