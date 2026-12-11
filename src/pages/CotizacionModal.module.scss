@@ -96,10 +96,9 @@
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out);
 
   &:hover { background: var(--color-accent-hover); }
-  &:active { scale: 0.97; }
 }
 
 .buscadorClear {
@@ -213,10 +212,9 @@
   cursor: pointer;
   font-family: inherit;
   white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out);
 
   &:hover:not(:disabled) { background: var(--color-accent-hover); }
-  &:active:not(:disabled) { scale: 0.97; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -237,7 +235,6 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  animation: fadeIn var(--dur-base) var(--ease-out);
 }
 
 .productosModal {
@@ -249,7 +246,6 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: popIn var(--dur-base) var(--ease-out);
 }
 
 .productosModalHeader {
@@ -468,7 +464,6 @@
   transition: $transition-fast;
 
   &:hover:not(:disabled) { background: var(--badge-green-bg); }
-  &:active:not(:disabled) { scale: 0.97; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -486,7 +481,6 @@
   transition: $transition-fast;
 
   &:hover { background: var(--color-accent-hover); }
-  &:active { scale: 0.97; }
 }
 
 .formSolicitud {
@@ -533,7 +527,6 @@
   font-family: inherit;
   transition: $transition-fast;
 
-  &:active { scale: 0.97; }
 }
 
 .btnEnviarSolicitud {
@@ -550,7 +543,6 @@
 
   &:disabled { opacity: 0.5; cursor: not-allowed; }
   &:hover:not(:disabled) { background: var(--color-accent-hover); }
-  &:active:not(:disabled) { scale: 0.97; }
 }
 
 /* Banner margen aprobado */

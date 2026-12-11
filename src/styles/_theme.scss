@@ -113,22 +113,22 @@
   --color-hover-border: rgba(246, 103, 30, 0.28);
   --color-focus-ring:   rgba(246, 103, 30, 0.18);
 
-  /* ── Barra lateral (Zaazmago: clara, sigue al contenido) ── */
-  --sidebar-bg:          #272e33;
-  --sidebar-border:      rgba(255, 255, 255, 0.08);
-  --sidebar-text:        #c3cad0;
-  --sidebar-text-muted:  #8c969e;
-  --sidebar-text-strong: #ffffff;
-  --sidebar-hover:       rgba(255, 255, 255, 0.06);
-  --sidebar-active-bg:   #f6671e;  /* naranja de la paleta de Finanzas */
-  --sidebar-active-text: #ffffff;
+  /* ── Barra lateral (clara y neutra; el acento solo en el punto del ítem activo) ── */
+  --sidebar-bg:          var(--color-surface);
+  --sidebar-border:      var(--color-border);
+  --sidebar-text:        var(--color-text2);
+  --sidebar-text-muted:  var(--color-text3);
+  --sidebar-text-strong: var(--color-text1);
+  --sidebar-hover:       rgba(28, 35, 48, 0.04);
+  --sidebar-active-bg:   rgba(28, 35, 48, 0.06);
+  --sidebar-active-text: var(--color-text1);
 
   /* ── Movimiento: una sola curva y tres duraciones. Nunca `transition: all`. ── */
   --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);   /* entradas y respuestas a la mano */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);  /* movimiento de elementos ya en pantalla */
-  --dur-fast: 120ms;  /* hover, press, color */
-  --dur-base: 180ms;  /* entrada de modal, drawer, popover */
-  --dur-slow: 240ms;  /* paneles grandes (sidebar móvil) */
+  --dur-fast: 80ms;  /* color y foco */
+  --dur-base: 80ms;  /* sin movimiento: mismo valor que --dur-fast */
+  --dur-slow: 80ms;  /* sin movimiento: mismo valor que --dur-fast */
 
   --theme-transition: background-color var(--dur-base) var(--ease-out),
                       color var(--dur-base) var(--ease-out),
@@ -175,12 +175,12 @@
   --color-hover-border: rgba(124, 58, 237, 0.3);
   --color-focus-ring:   rgba(124, 58, 237, 0.18);
 
-  --sidebar-bg:          #1b1830;
-  --sidebar-border:      rgba(255, 255, 255, 0.08);
-  --sidebar-text:        #d6d3e6;
-  --sidebar-text-muted:  #9a96b3;
-  --sidebar-text-strong: #ffffff;
-  --sidebar-hover:       rgba(255, 255, 255, 0.06);
-  --sidebar-active-bg:   #7c3aed;
-  --sidebar-active-text: #ffffff;
+  --sidebar-bg:          var(--color-surface);
+  --sidebar-border:      var(--color-border);
+  --sidebar-text:        var(--color-text2);
+  --sidebar-text-muted:  var(--color-text3);
+  --sidebar-text-strong: var(--color-text1);
+  --sidebar-hover:       rgba(22, 19, 43, 0.04);
+  --sidebar-active-bg:   rgba(22, 19, 43, 0.06);
+  --sidebar-active-text: var(--color-text1);
 }

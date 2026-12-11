@@ -14,8 +14,23 @@ function chartColors() {
     pendiente:    token('--color-border'),
     tooltipBg:    token('--color-surface'),
     tooltipBorder:token('--color-border'),
+    acento:       token('--chart-1'),
+    gris:         token('--chart-5'),
+    grisOscuro:   token('--chart-3'),
   };
 }
+
+// Sin animación en ningún gráfico (ni al entrar ni al pasar el cursor).
+const SIN_ANIMACION = { animation: false, transitions: { active: { animation: { duration: 0 } } } };
+// Ejes sin línea ni marcas; solo la cuadrícula horizontal muy tenue.
+const EJE_X = (c) => ({ grid: { display: false }, border: { display: false }, ticks: { color: c.text2, font: { size: 11 } } });
+const EJE_Y = (c, extra = {}) => ({
+  beginAtZero: true,
+  grid: { color: c.gridLine, drawTicks: false },
+  border: { display: false },
+  ticks: { color: c.text2, font: { size: 11 }, padding: 8, callback: (v) => solesCompacto(v) },
+  ...extra,
+});
 
 // ── DonutChart ─────────────────────────────────────────────────────────────
 export function DonutChart({ meta, avance, titulo = 'Meta Mensual' }) {
@@ -32,9 +47,7 @@ export function DonutChart({ meta, avance, titulo = 'Meta Mensual' }) {
     const porcentaje = meta > 0 ? (avance / meta) * 100 : 0;
     const c = chartColors();
 
-    let colorAprobado = token('--color-danger');
-    if (porcentaje >= 100) colorAprobado = token('--color-success');
-    else if (porcentaje >= 70) colorAprobado = token('--color-warning');
+    const colorAprobado = c.acento;
 
     chartInstance.current = new Chart(ctx, {
       type: 'doughnut',
@@ -42,13 +55,14 @@ export function DonutChart({ meta, avance, titulo = 'Meta Mensual' }) {
         labels: ['Aprobado', 'Pendiente'],
         datasets: [{
           data: [avance, restante],
-          backgroundColor: [colorAprobado, c.pendiente],
+          backgroundColor: [colorAprobado, c.gris],
           borderWidth: 0,
           cutout: '75%',
-          borderRadius: 4,
+          borderRadius: 2,
         }],
       },
       options: {
+        ...SIN_ANIMACION,
         responsive: true,
         maintainAspectRatio: true,
         plugins: {
@@ -117,16 +131,6 @@ export function DonutChart({ meta, avance, titulo = 'Meta Mensual' }) {
   );
 }
 
-// ── Paleta compartida ──────────────────────────────────────────────────────
-// Serie categórica fija (canvas no lee var(--x)); arranca con los tokens de marca y semánticos.
-// El primer color es el acento de la marca activa (Zaazmago / Netwise).
-// Entradas: nombre de token (--x) o hex fijo cuando el tema no tiene token equivalente.
-const PALETTE = [
-  '--color-accent','--color-info','--color-success','--color-violet','--color-danger',
-  '--color-teal','--color-warning','#db2777','#65a30d','#7c3aed',
-];
-const colorPaleta = (c) => (c.startsWith('--') ? token(c) : c);
-
 const fmt = (v) => soles(v);
 
 // ── ProveedoresChart: área apilada por proveedor ───────────────────────────
@@ -147,21 +151,27 @@ export function ProveedoresChart({ data, anio }) {
     const c      = chartColors();
     const labels = data.meses.map(m => m.label);
 
+    // La serie con mayor total va en el acento; las demás, en grises.
+    const totales = rawDatasets.map(ds => ds.data.reduce((a, v) => a + v, 0));
+    const clave   = totales.indexOf(Math.max(...totales));
+    const grises  = [c.grisOscuro, c.gris];
+    let g = 0;
     const datasets = rawDatasets.map((ds, i) => {
-      const color = colorPaleta(PALETTE[i % PALETTE.length]);
+      const color = i === clave ? c.acento : grises[g++ % grises.length];
+      const ultimo = ds.data.length - 1;
       return {
         label:            ds.codigo,
         data:             ds.data,
         borderColor:      color,
-        backgroundColor:  color + ('25'),
-        borderWidth:      2,
-        fill:             true,
+        backgroundColor:  color,
+        borderWidth:      i === clave ? 2 : 1.5,
+        fill:             false,
         tension:          0.35,
-        pointRadius:      ds.data.map(v => v > 0 ? 3 : 0),
-        pointHoverRadius: 6,
+        pointRadius:      ds.data.map((_, k) => (k === ultimo ? 3 : 0)),
+        pointHoverRadius: 4,
         pointBackgroundColor: color,
-        pointBorderColor:     token('--color-surface'),
-        pointBorderWidth:     1.5,
+        pointBorderWidth:     0,
+        order:            i === clave ? 0 : 1,
         _ubicacion: ds.ubicacion,
         _ciudad:    ds.ciudad,
       };
@@ -171,6 +181,7 @@ export function ProveedoresChart({ data, anio }) {
       type: 'line',
       data: { labels, datasets },
       options: {
+        ...SIN_ANIMACION,
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
@@ -180,9 +191,9 @@ export function ProveedoresChart({ data, anio }) {
             position: 'bottom',
             labels: {
               usePointStyle: true,
-              pointStyle: 'circle',
+              pointStyle: 'rect',
               padding: 10,
-              font: { size: 10.5 },
+              font: { size: 11 },
               color: c.text2,
               boxWidth: 8,
             },
@@ -208,19 +219,8 @@ export function ProveedoresChart({ data, anio }) {
           },
         },
         scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: c.text2, font: { size: 11 } },
-          },
-          y: {
-            stacked:     true,
-            beginAtZero: true,
-            grid: { color: c.gridLine },
-            ticks: {
-              color: c.text2,
-              callback: (v) => solesCompacto(v),
-            },
-          },
+          x: EJE_X(c),
+          y: EJE_Y(c),
         },
       },
     });
@@ -277,7 +277,7 @@ export function TotalMensualChart({ data, anio }) {
     );
 
     const maxIdx = totales.indexOf(Math.max(...totales));
-    const color  = token('--color-violet');
+    const color  = c.acento;
 
     chartInstance.current = new Chart(ctx, {
       type: 'line',
@@ -287,18 +287,18 @@ export function TotalMensualChart({ data, anio }) {
           label:                'Total mensual',
           data:                 totales,
           borderColor:          color,
-          backgroundColor:      `${color}14`,
-          borderWidth:          2.5,
-          fill:                 true,
-          tension:              0.4,
-          pointRadius:          totales.map((v, i) => i === maxIdx ? 6 : v > 0 ? 3.5 : 0),
-          pointHoverRadius:     7,
+          backgroundColor:      color,
+          borderWidth:          2,
+          fill:                 false,
+          tension:              0.3,
+          pointRadius:          totales.map((_, i) => i === maxIdx ? 4 : 0),
+          pointHoverRadius:     4,
           pointBackgroundColor: totales.map((_, i) => i === maxIdx ? token('--color-danger') : color),
-          pointBorderColor:     token('--color-surface'),
-          pointBorderWidth:     2,
+          pointBorderWidth:     0,
         }],
       },
       options: {
+        ...SIN_ANIMACION,
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
@@ -316,18 +316,8 @@ export function TotalMensualChart({ data, anio }) {
           },
         },
         scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: c.text2, font: { size: 11 } },
-          },
-          y: {
-            beginAtZero: true,
-            grid: { color: c.gridLine },
-            ticks: {
-              color: c.text2,
-              callback: (v) => solesCompacto(v),
-            },
-          },
+          x: EJE_X(c),
+          y: EJE_Y(c),
         },
       },
     });
@@ -464,30 +454,31 @@ export function LineChart({ data }) {
           {
             label: 'Cotizaciones Enviadas',
             data: enviadas,
-            borderColor: token('--color-violet'),
-            backgroundColor: `${token('--color-violet')}1a`,
-            borderWidth: 3,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            pointHoverRadius: 6,
-            pointBackgroundColor: token('--color-violet'),
+            borderColor: c.grisOscuro,
+            backgroundColor: c.grisOscuro,
+            borderWidth: 1.5,
+            fill: false,
+            tension: 0.3,
+            pointRadius: enviadas.map((_, k) => (k === enviadas.length - 1 ? 3 : 0)),
+            pointHoverRadius: 4,
+            pointBorderWidth: 0,
           },
           {
             label: 'Cotizaciones Aprobadas',
             data: aprobadas,
-            borderColor: token('--color-teal'),
-            backgroundColor: `${token('--color-teal')}1a`,
-            borderWidth: 3,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            pointHoverRadius: 6,
-            pointBackgroundColor: token('--color-teal'),
+            borderColor: c.acento,
+            backgroundColor: c.acento,
+            borderWidth: 2,
+            fill: false,
+            tension: 0.3,
+            pointRadius: aprobadas.map((_, k) => (k === aprobadas.length - 1 ? 3 : 0)),
+            pointHoverRadius: 4,
+            pointBorderWidth: 0,
           },
         ],
       },
       options: {
+        ...SIN_ANIMACION,
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
@@ -495,9 +486,12 @@ export function LineChart({ data }) {
           legend: {
             display: true,
             position: 'top',
+            align: 'end',
             labels: {
               usePointStyle: true,
-              padding: 15,
+              pointStyle: 'rect',
+              padding: 12,
+              font: { size: 11 },
               color: c.text2,
             },
           },
@@ -517,22 +511,10 @@ export function LineChart({ data }) {
           },
         },
         scales: {
-          y: {
-            beginAtZero: true,
-            grid: { color: c.gridLine },
-            ticks: {
-              color: c.text2,
-              callback: (value) =>
-                solesCompacto(value),
-            },
-          },
+          y: EJE_Y(c),
           x: {
-            grid: { color: c.gridLine },
-            ticks: {
-              color: c.text2,
-              maxRotation: 45,
-              minRotation: 45,
-            },
+            ...EJE_X(c),
+            ticks: { color: c.text2, font: { size: 11 }, maxRotation: 45, minRotation: 45 },
           },
         },
       },

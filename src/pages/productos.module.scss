@@ -94,7 +94,6 @@
     border-color: var(--color-hover-border);
     color: var(--color-accent);
   }
-  &:active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
@@ -288,7 +287,6 @@
   border-radius: var(--radius-sm);
   transition: $transition-fast;
   &:hover { background: var(--color-surface2); color: var(--color-text2); }
-  &:active { scale: 0.95; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
@@ -377,7 +375,6 @@
   border-radius: $radius-md;
   background: var(--color-danger-bg);
   color: var(--badge-red-text);
-  animation: slideUp var(--dur-base) var(--ease-out);
 
   p { margin: 0.15rem 0 0; font-size: var(--text-sm); }
 }
@@ -412,7 +409,6 @@
     border-color: var(--color-hover-border);
     color: var(--color-accent);
   }
-  &:active:not(:disabled) { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }

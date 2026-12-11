@@ -51,13 +51,6 @@ input, select, textarea {
   outline-offset: 2px;
 }
 
-/* ── Press: respuesta táctil de 120 ms. Se usa la propiedad `scale` (no `transform`)
-      para no pisar los translate/rotate que ya traen algunos botones. ── */
-button:not(:disabled):active,
-[role="button"]:not([aria-disabled="true"]):active {
-  scale: 0.97;
-}
-
 /* ── Deshabilitado uniforme para controles sin estilo propio ── */
 button:disabled,
 [aria-disabled="true"] {
@@ -74,10 +67,7 @@ table, .tabular, td, th,
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Keyframes globales (sin hash de CSS Modules) para estilos en línea
-      como Toast y Spinner. En módulos .scss usar los de styles/_ui.scss. ── */
-@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* ── Keyframes globales (sin hash de CSS Modules) para estilos en línea, como el Spinner. ── */
 @keyframes spin    { to { transform: rotate(360deg); } }
 
 /* ── Movimiento reducido: sin desplazamientos ni animaciones decorativas.
@@ -92,8 +82,4 @@ table, .tabular, td, th,
     scroll-behavior: auto !important;
   }
 
-  button:not(:disabled):active,
-  [role="button"]:not([aria-disabled="true"]):active {
-    scale: 1;
-  }
 }

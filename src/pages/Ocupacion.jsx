@@ -482,6 +482,7 @@ function Timeline({ paneles, reservas, anio, isAdmin, onClickBar, onClickCelda, 
 /* ── Dashboard ──────────────────────────────────────────────────────────────── */
 function Dashboard({ stats, anio }) {
   const { byMonth, ingresoAnual, ingresoMes, pct, topClientes, mesMostrado } = stats;
+  const mesClave = MESES_L.indexOf(mesMostrado);
 
   return (
     <div className={styles.dash}>
@@ -504,15 +505,17 @@ function Dashboard({ stats, anio }) {
         <h3 className={styles.chartTitle}>Ingresos mensuales {anio}</h3>
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={byMonth} margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border2)" />
-            <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "var(--color-text2)" }} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={v => `S/${(v/1000).toFixed(0)}k`} tick={{ fontSize: 11, fill: "var(--color-text2)" }} axisLine={false} tickLine={false} width={52} />
+            <CartesianGrid vertical={false} stroke="var(--color-border2)" />
+            <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "var(--color-text3)" }} axisLine={false} tickLine={false} />
+            <YAxis tickFormatter={v => `S/${(v/1000).toFixed(0)}k`} tick={{ fontSize: 11, fill: "var(--color-text3)" }} axisLine={false} tickLine={false} width={52} />
             <Tooltip
               formatter={(v) => [fmt(v), "Ingresos"]}
               contentStyle={{ borderRadius: 8, border: "1px solid var(--color-border)", fontSize: 12 }}
+              cursor={{ fill: "var(--color-hover)" }}
+              isAnimationActive={false}
             />
-            <Bar dataKey="ingreso" radius={[4, 4, 0, 0]}>
-              {byMonth.map((_, i) => <Cell key={i} fill={i % 2 === 0 ? "var(--chart-2)" : "var(--chart-3)"} />)}
+            <Bar dataKey="ingreso" radius={[2, 2, 0, 0]} maxBarSize={24} isAnimationActive={false}>
+              {byMonth.map((_, i) => <Cell key={i} fill={i === mesClave ? "var(--chart-1)" : "var(--chart-5)"} />)}
             </Bar>
           </BarChart>
         </ResponsiveContainer>

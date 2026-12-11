@@ -58,7 +58,6 @@
   transition: $transition-fast;
 
   &:hover { color: var(--color-text1); }
-  &:active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-xs); }
 }
 
@@ -84,7 +83,6 @@
   transition: $transition-fast;
 
   &:hover { background: var(--color-surface3); color: var(--color-text1); }
-  &:active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
@@ -190,7 +188,6 @@
   white-space: nowrap;
 
   &:hover:not(:disabled) { background: color-mix(in srgb, var(--color-success) 88%, black); }
-  &:active:not(:disabled) { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
@@ -264,7 +261,6 @@
 
   &:disabled { background: var(--color-surface3); color: var(--color-text3); cursor: not-allowed; }
   &:not(:disabled):hover { background: color-mix(in srgb, var(--color-danger) 88%, black); }
-  &:not(:disabled):active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
@@ -281,7 +277,6 @@
   transition: $transition-fast;
 
   &:hover { background: var(--color-surface3); }
-  &:active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 

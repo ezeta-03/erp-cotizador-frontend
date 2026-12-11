@@ -56,11 +56,9 @@
   letter-spacing: 0;
   white-space: normal;
   cursor: default;
-  animation: aparecer var(--dur-fast) var(--ease-out);
 
   &:focus { outline: none; }
 }
-@keyframes aparecer { from { opacity: 0; transform: scale(0.97); } }
 @media (prefers-reduced-motion: reduce) {
   .panel { animation: none; }
 }
@@ -93,7 +91,6 @@
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   &:hover { background: var(--color-hover); color: var(--color-text1); }
-  &:active { scale: 0.95; }
   &:focus-visible { outline: 2px solid var(--color-accent); }
 }
 

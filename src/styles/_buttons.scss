@@ -7,7 +7,6 @@
   font-weight: 600;
   transition: $transition;
 
-  &:active:not(:disabled) { scale: 0.97; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 

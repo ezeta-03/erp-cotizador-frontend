@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { FileSpreadsheet } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "../components/ui";
 import { exportarReporte, getReporte } from "../api/reportes";
 import { soles } from "../utils/formato";
@@ -19,6 +19,7 @@ const REPORTES = [
   { id: "productos-mas-vendidos", nombre: "Productos o servicios más vendidos" },
 ];
 
+const GRISES_SERIE = ["var(--chart-5)", "var(--chart-3)"];
 const hoy = () => new Date().toLocaleDateString("en-CA");
 const fechaCorta = (iso) => (iso ? iso.split("-").reverse().join("/") : "—");
 const finDeMes = (mes) => {
@@ -107,6 +108,9 @@ export default function Reportes() {
 
   const series = reporte?.grafico?.series || (reporte?.grafico?.valor ? [{ clave: reporte.grafico.valor, nombre: reporte.grafico.titulo }] : []);
   const datosGrafico = reporte ? filas.slice(0, reporte.grafico?.limite || filas.length) : [];
+  const barraClave = series.length === 1
+    ? datosGrafico.reduce((m, f, i) => (Number(f[series[0].clave]) > Number(datosGrafico[m][series[0].clave]) ? i : m), 0)
+    : -1;
   const t = reporte?.totales;
 
   return (
@@ -187,13 +191,18 @@ export default function Reportes() {
               <p className={`${styles.sub} ${styles.tituloGrafico}`}>{reporte.grafico.titulo}</p>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={datosGrafico} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border2)" />
-                  <XAxis dataKey={reporte.grafico.etiqueta === "mes" ? "mes" : reporte.grafico.etiqueta} tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => num(v)} />
-                  <Tooltip formatter={(v) => soles(v)} />
-                  {series.length > 1 && <Legend />}
-                  {series.map((s) => (
-                    <Bar key={s.clave} dataKey={s.clave} name={s.nombre} fill={s.color || "var(--chart-1)"} />
+                  <CartesianGrid vertical={false} stroke="var(--color-border2)" />
+                  <XAxis dataKey={reporte.grafico.etiqueta === "mes" ? "mes" : reporte.grafico.etiqueta} tick={{ fontSize: 11, fill: "var(--color-text3)" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: "var(--color-text3)" }} axisLine={false} tickLine={false} tickFormatter={(v) => num(v)} />
+                  <Tooltip formatter={(v) => soles(v)} cursor={{ fill: "var(--color-hover)" }} isAnimationActive={false} />
+                  {series.length > 1 && <Legend verticalAlign="top" align="right" iconType="square" iconSize={8} wrapperStyle={{ fontSize: 11, color: "var(--color-text3)" }} />}
+                  {series.map((s, si) => (
+                    <Bar key={s.clave} dataKey={s.clave} name={s.nombre} radius={[2, 2, 0, 0]} maxBarSize={24} isAnimationActive={false}
+                      fill={series.length > 1 ? (si === 0 ? "var(--chart-1)" : GRISES_SERIE[(si - 1) % GRISES_SERIE.length]) : "var(--chart-5)"}>
+                      {series.length === 1 && datosGrafico.map((_, i) => (
+                        <Cell key={i} fill={i === barraClave ? "var(--chart-1)" : "var(--chart-5)"} />
+                      ))}
+                    </Bar>
                   ))}
                 </BarChart>
               </ResponsiveContainer>

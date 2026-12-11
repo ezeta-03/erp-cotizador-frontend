@@ -4,6 +4,7 @@ import {
   LogOut, ChevronDown, Menu, X, Mail, Briefcase, Landmark,
   BarChart3, UserCircle, Users, MapPin, Megaphone, KeyRound,
   Layers, Monitor, Truck, CalendarDays, TrendingUp, FileText, Package, Boxes, ShoppingCart, Globe, Sparkles, IdCard,
+  PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import useAuth from "../auth/useAuth";
 import { moduloDeSegmento } from "../constants/modulos";
@@ -141,6 +142,12 @@ export default function ERPLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Riel de iconos (solo escritorio); se recuerda entre sesiones.
+  const [plegado, setPlegado] = useState(() => localStorage.getItem("erp.sidebarPlegado") === "1");
+  const togglePlegado = () => setPlegado((p) => {
+    localStorage.setItem("erp.sidebarPlegado", p ? "0" : "1");
+    return !p;
+  });
   const role = user?.role?.toLowerCase() ?? "";
   const esNetwise = user?.marca === "NETWISE";
 
@@ -210,7 +217,7 @@ export default function ERPLayout() {
         {menuOpen && <div className={styles.overlay} onClick={closeMobileMenu} />}
 
         {/* Sidebar de navegación */}
-        <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
+        <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""} ${plegado ? styles.sidebarPlegado : ""}`}>
           <div className={styles.sidebarHeader}>
             {esNetwise
               ? <img src="/netwise_logo.png" alt="Netwise" className={`${styles.logoNetwise} ${styles.logoNetwiseLight}`} />
@@ -228,8 +235,8 @@ export default function ERPLayout() {
                 return (
                   <div key={m.label} className={styles.navGroup}>
                     <div className={`${styles.navItem} ${isActiveGroup ? styles.navItemActive : ""}`}>
-                      <NavLink to={base} onClick={closeMobileMenu} className={styles.navLinkPart}>
-                        <Icon size={18} className={styles.navIcon} />
+                      <NavLink to={base} onClick={closeMobileMenu} className={styles.navLinkPart} title={m.label} aria-label={m.label}>
+                        <Icon size={18} strokeWidth={1.75} className={styles.navIcon} />
                         <span className={styles.navText}>{m.label}</span>
                       </NavLink>
                       <button
@@ -237,7 +244,7 @@ export default function ERPLayout() {
                         onClick={() => toggleGroup(m.label)}
                         aria-label={isOpen ? `Contraer ${m.label}` : `Expandir ${m.label}`}
                       >
-                        <ChevronDown size={14} className={isOpen ? styles.navChevronOpen : ""} />
+                        <ChevronDown size={14} strokeWidth={1.75} className={isOpen ? styles.navChevronOpen : ""} />
                       </button>
                     </div>
                     {isOpen && (
@@ -265,8 +272,10 @@ export default function ERPLayout() {
                     to={`/erp/${role}/${m.seg}`}
                     onClick={closeMobileMenu}
                     className={styles.navLinkPart}
+                    title={m.label}
+                    aria-label={m.label}
                   >
-                    <Icon size={18} className={styles.navIcon} />
+                    <Icon size={18} strokeWidth={1.75} className={styles.navIcon} />
                     <span className={styles.navText}>{m.label}</span>
                   </NavLink>
                 </div>
@@ -274,7 +283,19 @@ export default function ERPLayout() {
             })}
           </nav>
 
-          <div className={styles.sidebarUser}>
+          <button
+            type="button"
+            className={styles.btnPlegar}
+            onClick={togglePlegado}
+            aria-label={plegado ? "Expandir menú" : "Plegar menú"}
+            aria-expanded={!plegado}
+            title={plegado ? "Expandir menú" : "Plegar menú"}
+          >
+            {plegado ? <PanelLeftOpen size={18} strokeWidth={1.75} /> : <PanelLeftClose size={18} strokeWidth={1.75} />}
+            <span className={styles.navText}>Plegar menú</span>
+          </button>
+
+          <div className={styles.sidebarUser} title={user?.nombre}>
             <div className={styles.sidebarAvatar} aria-hidden="true">{initials}</div>
             <div className={styles.sidebarUserInfo}>
               <p className={styles.sidebarUserName}>{user?.nombre}</p>

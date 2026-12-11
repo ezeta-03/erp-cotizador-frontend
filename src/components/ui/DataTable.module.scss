@@ -84,9 +84,8 @@
   color: var(--color-text3);
   border-radius: var(--radius-xs);
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   &:hover { color: var(--color-text1); background: var(--color-surface3); }
-  &:active { scale: 0.92; }
 }
 
 select.control {
@@ -125,10 +124,9 @@ select.control {
   border-radius: var(--radius-md);
   color: var(--color-text2);
   cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 
   &:hover:not(:disabled) { color: var(--color-accent); border-color: var(--color-hover-border); }
-  &:active:not(:disabled) { scale: 0.95; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -193,10 +191,9 @@ select.control {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 
   &:hover:not(:disabled) { background: var(--color-surface3); color: var(--color-accent-text); }
-  &:active:not(:disabled) { scale: 0.97; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 

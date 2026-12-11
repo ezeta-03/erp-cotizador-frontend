@@ -54,7 +54,6 @@
   transition: $transition-fast;
   white-space: nowrap;
 
-  &:active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
   &:hover {
@@ -233,10 +232,9 @@
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out);
 
   &:hover:not(:disabled) { background: var(--color-accent-hover); }
-  &:active:not(:disabled) { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   &:disabled {
     opacity: 0.5;

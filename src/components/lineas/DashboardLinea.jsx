@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { FileText, CheckCircle, DollarSign, Percent, Receipt } from "lucide-react";
 import { getDashboardLinea } from "../../api/lineas";
 import { soles, solesCompacto } from "../../utils/formato";
 import Spinner from "../../coomponents/Spinner";
 import DataTable from "../ui/DataTable";
 import { KpiFinanzas, TarjetaGrafica } from "../finanzas/KpiFinanzas";
-import { DONA, FIN } from "../finanzas/paleta";
-import { token } from "../../styles/tokens";
+import { EJE, FIN, LEYENDA, TOOLTIP_STYLE, coloresDona, indiceMax } from "../finanzas/paleta";
 import styles from "./DashboardLinea.module.scss";
 
 const ETIQUETA_ESTADO = {
@@ -17,7 +16,7 @@ const ETIQUETA_ESTADO = {
   RECHAZADA: "Rechazada",
   RENEGOCIACION: "Renegociación",
 };
-const tooltipStyle = { background: token("--color-surface"), border: `1px solid ${token("--color-border")}`, borderRadius: 8, fontSize: 12 };
+const tooltipProps = { contentStyle: TOOLTIP_STYLE, isAnimationActive: false };
 
 // Dashboard de una línea de negocio, con la misma estructura que el de Facturación:
 // KPIs, gráficas por mes y por estado, productos principales y últimas cotizaciones.
@@ -37,6 +36,8 @@ export default function DashboardLinea({ linea, titulo }) {
   if (!datos) return <div className={styles.cargando}><Spinner size={18} /> Cargando {titulo}…</div>;
 
   const k = datos.kpis;
+  const coloresEstados = coloresDona(datos.estados.map((e) => e.cantidad));
+  const claveProducto = indiceMax(datos.productos, "monto");
   return (
     <div className={styles.wrap}>
       <div className={styles.kpis}>
@@ -51,13 +52,14 @@ export default function DashboardLinea({ linea, titulo }) {
         <TarjetaGrafica titulo="Cotizado y aprobado por mes" sub="En soles">
           {datos.mensual.length === 0 ? <p className={styles.vacio}>Sin cotizaciones en el periodo</p> : (
             <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={datos.mensual} margin={{ top: 10, right: 8, left: -8, bottom: 0 }} barGap={4}>
-                <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="mes" tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={(v) => solesCompacto(v)} width={70} tick={{ fill: FIN.tenue, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle} cursor={{ fill: token("--color-surface2") }} />
-                <Bar dataKey="cotizado" name="Cotizado" fill="var(--color-accent-light)" stroke={FIN.acento} strokeWidth={1} radius={[6, 6, 0, 0]} maxBarSize={30} />
-                <Bar dataKey="aprobado" name="Aprobado" fill={FIN.acento} radius={[6, 6, 0, 0]} maxBarSize={30} />
+              <BarChart data={datos.mensual} margin={{ top: 10, right: 8, left: -8, bottom: 0 }} barGap={2}>
+                <CartesianGrid stroke={FIN.grid} vertical={false} />
+                <XAxis dataKey="mes" {...EJE} />
+                <YAxis tickFormatter={(v) => solesCompacto(v)} width={70} {...EJE} />
+                <Tooltip formatter={(v) => soles(v)} {...tooltipProps} cursor={{ fill: FIN.cursor }} />
+                <Legend {...LEYENDA} />
+                <Bar dataKey="cotizado" name="Cotizado" fill={FIN.gris} radius={[2, 2, 0, 0]} maxBarSize={24} isAnimationActive={false} />
+                <Bar dataKey="aprobado" name="Aprobado" fill={FIN.acento} radius={[2, 2, 0, 0]} maxBarSize={24} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -69,15 +71,15 @@ export default function DashboardLinea({ linea, titulo }) {
               <ResponsiveContainer width="100%" height={190}>
                 <PieChart>
                   <Pie data={datos.estados} dataKey="cantidad" nameKey="estado" innerRadius="62%" outerRadius="90%" paddingAngle={2} stroke="none" isAnimationActive={false}>
-                    {datos.estados.map((e, i) => <Cell key={e.estado} fill={DONA[i % DONA.length]} />)}
+                    {datos.estados.map((e, i) => <Cell key={e.estado} fill={coloresEstados[i]} />)}
                   </Pie>
-                  <Tooltip contentStyle={tooltipStyle} />
+                  <Tooltip {...tooltipProps} />
                 </PieChart>
               </ResponsiveContainer>
               <ul className={styles.leyenda}>
                 {datos.estados.map((e, i) => (
                   <li key={e.estado}>
-                    <span className={styles.swatch} style={{ background: DONA[i % DONA.length] }} />
+                    <span className={styles.swatch} style={{ background: coloresEstados[i] }} />
                     <span>{ETIQUETA_ESTADO[e.estado] || e.estado}</span>
                     <strong>{e.cantidad}</strong>
                   </li>
@@ -91,12 +93,14 @@ export default function DashboardLinea({ linea, titulo }) {
       <div className={styles.graficas}>
         <TarjetaGrafica titulo="Productos o servicios principales" sub="Por monto cotizado">
           <ResponsiveContainer width="100%" height={Math.max(160, datos.productos.length * 36)}>
-            <BarChart data={datos.productos} layout="vertical" margin={{ top: 4, right: 16, left: 4, bottom: 0 }}>
-              <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" horizontal={false} />
-              <XAxis type="number" tickFormatter={(v) => solesCompacto(v)} tick={{ fill: FIN.tenue, fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis type="category" dataKey="nombre" width={150} tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle} cursor={{ fill: token("--color-surface2") }} />
-              <Bar dataKey="monto" fill={FIN.acento} radius={[0, 6, 6, 0]} maxBarSize={22} />
+            <BarChart data={datos.productos} layout="vertical" margin={{ top: 4, right: 90, left: 4, bottom: 0 }}>
+              <XAxis type="number" hide />
+              <YAxis type="category" dataKey="nombre" width={150} {...EJE} />
+              <Tooltip formatter={(v) => soles(v)} {...tooltipProps} cursor={{ fill: FIN.cursor }} />
+              <Bar dataKey="monto" radius={[0, 2, 2, 0]} maxBarSize={20} isAnimationActive={false}>
+                {datos.productos.map((p, i) => <Cell key={p.nombre} fill={i === claveProducto ? FIN.acento : FIN.gris} />)}
+                <LabelList dataKey="monto" position="right" formatter={(v) => soles(v)} style={{ fill: FIN.tinta, fontSize: 11 }} />
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </TarjetaGrafica>

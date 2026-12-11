@@ -25,7 +25,6 @@ export function Toast({ message, type = "error", onDismiss }) {
       fontSize: "var(--text-base)", fontWeight: 500,
       boxShadow: "var(--shadow-hover)",
       maxWidth: "360px", lineHeight: 1.4,
-      animation: "slideUp var(--dur-base) var(--ease-out)",
     }}>
       {message}
     </div>

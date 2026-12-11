@@ -37,7 +37,6 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  animation: fadeIn var(--dur-base) var(--ease-out);
 }
 
 .logModal {
@@ -47,7 +46,6 @@
   max-width: 500px;
   box-shadow: var(--shadow-modal);
   overflow: hidden;
-  animation: slideUp var(--dur-base) var(--ease-out);
 }
 
 .logHead {
@@ -71,10 +69,9 @@
   border-radius: var(--radius-sm);
   cursor: pointer;
   color: var(--color-text3);
-  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 
   &:hover { color: var(--color-text1); background: var(--color-surface2); }
-  &:active { scale: 0.95; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 

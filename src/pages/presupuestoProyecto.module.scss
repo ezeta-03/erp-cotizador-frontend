@@ -22,7 +22,6 @@ $texto:        var(--color-text1);
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  animation: fadeIn var(--dur-base) var(--ease-out);
 }
 
 .card {
@@ -35,7 +34,6 @@ $texto:        var(--color-text1);
   flex-direction: column;
   overflow: hidden;
   box-shadow: var(--shadow-modal);
-  animation: slideUp var(--dur-base) var(--ease-out);
 }
 
 .barra {

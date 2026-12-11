@@ -75,7 +75,6 @@
   transition: $transition-fast;
 
   &:hover { color: var(--color-text1); }
-  &:active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
@@ -129,7 +128,6 @@
   font-family: inherit;
   transition: $transition-fast;
   &:hover { border-color: var(--color-hover-border); color: var(--color-accent-text); }
-  &:active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
@@ -211,7 +209,6 @@
   margin-top: 1.05rem;
   transition: $transition-fast;
   &:hover { color: var(--color-text1); border-color: var(--color-text2); }
-  &:active { scale: 0.97; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
@@ -423,7 +420,7 @@
   padding: 0 0.5rem;
   overflow: hidden;
   cursor: grab;
-  transition: filter var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
   min-width: 4px;
   user-select: none;
 
@@ -606,7 +603,6 @@
 .topBarFill {
   height: 100%;
   border-radius: var(--radius-pill);
-  transition: width var(--dur-slow) var(--ease-out);
 }
 
 /* ── Modal ── */
@@ -620,7 +616,6 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  animation: fadeIn var(--dur-base) var(--ease-out);
 }
 
 
@@ -634,7 +629,6 @@
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-modal);
-  animation: slideUp var(--dur-base) var(--ease-out);
 }
 
 

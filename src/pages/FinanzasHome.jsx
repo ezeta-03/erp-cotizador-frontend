@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowLeftRight, ArrowRight, BookOpen, DollarSign, HandCoins, Receipt, TrendingDown, TrendingUp, Wallet,
 } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import useAuth from "../auth/useAuth";
 import useModulosHabilitados from "../hooks/useModulosHabilitados";
 import { getCuentasFinancieras } from "../api/cajaBancos";
@@ -11,7 +11,7 @@ import { getCuentasPorCobrar, getCuentasPorPagar } from "../api/cuentas";
 import { getFlujoEfectivo } from "../api/flujoEfectivo";
 import { monto, soles, solesCompacto } from "../utils/formato";
 import Ayuda from "../components/ayuda/Ayuda";
-import { DONA, FIN } from "../components/finanzas/paleta";
+import { EJE, FIN, LEYENDA, TOOLTIP_STYLE, coloresDona } from "../components/finanzas/paleta";
 import Spinner from "../coomponents/Spinner";
 import styles from "./FinanzasHome.module.scss";
 
@@ -122,6 +122,8 @@ export default function FinanzasHome() {
     );
   }
 
+  const coloresSaldo = coloresDona(resumen.dona.map((d) => d.value));
+
   return (
     <div className={`sh-page ${styles.page}`}>
       <div className="sh-page-head">
@@ -169,13 +171,14 @@ export default function FinanzasHome() {
             <p className={styles.vacio}>Sin movimientos en el periodo</p>
           ) : (
             <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={resumen.serie} margin={{ top: 10, right: 8, left: -8, bottom: 0 }} barGap={4}>
-                <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="mes" tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={(v) => solesCompacto(v)} tick={{ fill: FIN.tenue, fontSize: 11 }} axisLine={false} tickLine={false} width={70} />
-                <Tooltip formatter={(v) => soles(v)} cursor={{ fill: FIN.cursor }} />
-                <Bar dataKey="entradas" name="Entradas" fill={FIN.acento} radius={[6, 6, 0, 0]} maxBarSize={30} />
-                <Bar dataKey="salidas" name="Salidas" fill={FIN.secundario} radius={[6, 6, 0, 0]} maxBarSize={30} />
+              <BarChart data={resumen.serie} margin={{ top: 10, right: 8, left: -8, bottom: 0 }} barGap={2}>
+                <CartesianGrid stroke={FIN.grid} vertical={false} />
+                <XAxis dataKey="mes" {...EJE} />
+                <YAxis tickFormatter={(v) => solesCompacto(v)} width={70} {...EJE} />
+                <Tooltip formatter={(v) => soles(v)} contentStyle={TOOLTIP_STYLE} isAnimationActive={false} cursor={{ fill: FIN.cursor }} />
+                <Legend {...LEYENDA} />
+                <Bar dataKey="entradas" name="Entradas" fill={FIN.acento} radius={[2, 2, 0, 0]} maxBarSize={24} isAnimationActive={false} />
+                <Bar dataKey="salidas" name="Salidas" fill={FIN.gris} radius={[2, 2, 0, 0]} maxBarSize={24} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -193,15 +196,15 @@ export default function FinanzasHome() {
               <ResponsiveContainer width="100%" height={190}>
                 <PieChart>
                   <Pie data={resumen.dona} dataKey="value" innerRadius="62%" outerRadius="90%" paddingAngle={2} stroke="none" isAnimationActive={false}>
-                    {resumen.dona.map((d, i) => <Cell key={d.name} fill={DONA[i % DONA.length]} />)}
+                    {resumen.dona.map((d, i) => <Cell key={d.name} fill={coloresSaldo[i]} />)}
                   </Pie>
-                  <Tooltip formatter={(v) => soles(v)} />
+                  <Tooltip formatter={(v) => soles(v)} contentStyle={TOOLTIP_STYLE} isAnimationActive={false} />
                 </PieChart>
               </ResponsiveContainer>
               <ul className={styles.leyenda}>
                 {resumen.dona.map((d, i) => (
                   <li key={d.name}>
-                    <span className={styles.swatch} style={{ background: DONA[i % DONA.length] }} />
+                    <span className={styles.swatch} style={{ background: coloresSaldo[i] }} />
                     <span>{d.name}</span>
                     <strong>{solesCompacto(d.value)}</strong>
                   </li>

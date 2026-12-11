@@ -187,15 +187,10 @@
   gap: 0.65rem;
 
   &:hover:not(:disabled) {
-    transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
     border-color: var(--color-hover-border);
   }
 
-  &:active:not(:disabled) {
-    transform: translateY(0);
-    scale: 0.98;
-  }
 
   &:focus-visible {
     outline: 2px solid var(--color-accent);
@@ -208,7 +203,6 @@
   cursor: not-allowed;
 
   &:hover {
-    transform: none !important;
     box-shadow: var(--shadow-soft) !important;
   }
 }
