@@ -43,6 +43,7 @@ export default function Login() {
     return (
       <div className={styles.loaderOverlay}>
         <div className={styles.loaderContent}>
+          <img src="/mascota/zaazmago-traje.webp" alt="" aria-hidden="true" className={styles.loaderMascota} />
           <img src="/zaazmago_holding.png" alt="Zaazmago" className={styles.loaderLogo} />
           <div className={styles.loaderModulo}>Zaazmago ERP</div>
           <div className={styles.progressBar}>

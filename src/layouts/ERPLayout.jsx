@@ -202,6 +202,7 @@ export default function ERPLayout() {
           <span className={styles.erpLabel}>ERP</span>
         </div>
         <div className={styles.headerRight}>
+          {!esNetwise && <img src="/mascota/zaazmago-busto.webp" alt="" aria-hidden="true" className={styles.mascotaHeader} />}
           <div className={styles.userInfo}>
             <span className={styles.userName}>{user?.nombre}</span>
             <span className={styles.userRole}>{user?.role}</span>
@@ -282,6 +283,8 @@ export default function ERPLayout() {
               );
             })}
           </nav>
+
+          {!esNetwise && <img src="/mascota/zaazmago-polo.webp" alt="" aria-hidden="true" className={styles.mascotaSidebar} />}
 
           <button
             type="button"

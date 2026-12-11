@@ -160,6 +160,13 @@
   width: min(380px, 85vw);
 }
 
+.loaderMascota {
+  height: min(13rem, 32vh);
+  width: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
 .loaderLogo {
   height: 2rem;
   filter: brightness(0) invert(1);
