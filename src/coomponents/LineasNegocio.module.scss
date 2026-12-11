@@ -1,0 +1,7 @@
+/* Utilitarios de layout de Líneas de negocio (antes estilos en línea) */
+.cargando { display: flex; gap: 0.5rem; align-items: center; }
+.wrap { display: grid; gap: 1rem; }
+.nota { margin: 0; }
+.alta { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.campoNuevo { margin-left: 0; flex: 1 1 220px; }
+.nombre { font-weight: 600; }

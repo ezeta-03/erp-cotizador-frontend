@@ -107,10 +107,10 @@ export default function PlanillaRRHH({ mes: periodo, esAdmin, notify }) {
           </div>
 
           <TarjetaGrafica titulo={`Detalle ${actual.periodo}`} sub={abierta ? "Puedes editar otros descuentos y recalcular" : "Planilla cerrada: no se modifica"}>
-            <div className={styles.barra} style={{ marginBottom: "0.75rem" }}>
+            <div className={`${styles.barra} ${styles.barraSpaced}`}>
               <span className={styles.sub}>Estado: {cerrada ? (pagada ? "pagada" : "cerrada") : "abierta"}</span>
               {esAdmin && abierta && (
-                <div style={{ display: "flex", gap: "0.5rem" }}>
+                <div className={styles.accionesFila}>
                   <Button variant="secondary" icon={RefreshCw} loading={ocupado} onClick={() => accion(() => recalcularPlanilla(actual.id), "Planilla recalculada")}>Recalcular</Button>
                   <Button icon={Lock} loading={ocupado} onClick={() => accion(() => cerrarPlanilla(actual.id), "Planilla cerrada y enviada al Libro Mayor")}>Cerrar planilla</Button>
                 </div>
@@ -128,8 +128,8 @@ export default function PlanillaRRHH({ mes: periodo, esAdmin, notify }) {
                 { key: "tardanza", label: "Tardanza", align: "right", width: "150px", render: (d) => `${d.tardanzaMinutos} min (${soles(d.tardanzaDescuento)})` },
                 { key: "comision", label: "Comisión", align: "right", width: "110px", render: (d) => soles(d.comision) },
                 { key: "otros", label: "Otros desc.", align: "right", width: "170px", render: (d) => (abierta && esAdmin ? (
-                  <span style={{ display: "inline-flex", gap: "0.3rem", alignItems: "center" }}>
-                    <input className={styles.input} style={{ width: 90, height: 30 }} type="number" min="0" step="any"
+                  <span className={styles.otrosCelda}>
+                    <input className={`${styles.input} ${styles.inputOtros}`} type="number" min="0" step="any"
                       value={otros[d.empleadoId] ?? ""} onChange={(e) => setOtros((o) => ({ ...o, [d.empleadoId]: e.target.value }))} />
                     <Button size="sm" variant="ghost" onClick={() => accion(() => guardarDescuentoPlanilla(actual.id, d.empleadoId, Number(otros[d.empleadoId] || 0)), "Descuento guardado")}>OK</Button>
                   </span>

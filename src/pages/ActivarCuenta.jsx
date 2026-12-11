@@ -33,15 +33,15 @@ export default function ActivarCuenta() {
 
   if (!token) {
     return (
-      <div className={styles.loginPage}>
-        <p style={{ color: "var(--color-on-accent)" }}>Token inválido o enlace expirado.</p>
+      <div className={styles.page}>
+        <p className={styles.subtitle}>Token inválido o enlace expirado.</p>
       </div>
     );
   }
 
   return (
-    <div className={styles.loginPage}>
-      <div className={styles.loginCard}>
+    <div className={styles.page}>
+      <div className={styles.card}>
         {/* Panel izquierdo */}
         <div className={styles.leftPanel}>
           <video
@@ -65,17 +65,16 @@ export default function ActivarCuenta() {
         {/* Panel derecho */}
         <div className={styles.rightPanel}>
           <div className={styles.formWrapper}>
-            <div className={styles.formIcon}>
+            <div className={styles.logoMark}>
               <img src="/square.jpeg" alt="Logo" />
             </div>
-            <h1 className={styles.formTitle}>Activa tu cuenta</h1>
-            <p className={styles.formSubtitle}>Crea tu contraseña para empezar a usar el sistema</p>
+            <h1 className={styles.title}>Activa tu cuenta</h1>
+            <p className={styles.subtitle}>Crea tu contraseña para empezar a usar el sistema</p>
 
-            <form className={styles.loginForm} onSubmit={handleSubmit}>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Nueva contraseña</label>
+            <form className={styles.form} onSubmit={handleSubmit}>
+              <div className={styles.field}>
+                <label>Nueva contraseña</label>
                 <input
-                  className={styles.formInput}
                   type="password"
                   placeholder="••••••••••••"
                   value={password}
@@ -84,10 +83,9 @@ export default function ActivarCuenta() {
                   minLength={6}
                 />
               </div>
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Confirmar contraseña</label>
+              <div className={styles.field}>
+                <label>Confirmar contraseña</label>
                 <input
-                  className={styles.formInput}
                   type="password"
                   placeholder="••••••••••••"
                   value={confirm}
@@ -96,7 +94,7 @@ export default function ActivarCuenta() {
                   minLength={6}
                 />
               </div>
-              <button type="submit" className={styles.btnPrimary} disabled={loading}>
+              <button type="submit" className={styles.btnSubmit} disabled={loading}>
                 {loading ? "Activando..." : "Activar cuenta"}
               </button>
             </form>

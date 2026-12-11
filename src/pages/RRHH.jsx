@@ -207,7 +207,7 @@ function Empleados({ esAdmin, notify }) {
           </>
         }
       >
-        <div style={{ display: "grid", gap: "0.8rem" }}>
+        <div className={styles.formGrid}>
           <Field label="Nombres y apellidos" value={form.nombres} onChange={(e) => set("nombres", e.target.value)} required disabled={!esAdmin} />
           <div className={styles.grid2}>
             <Field label="DNI" value={form.dni} maxLength={8} onChange={(e) => set("dni", e.target.value)} required disabled={!esAdmin} />
@@ -222,7 +222,7 @@ function Empleados({ esAdmin, notify }) {
             <Field label="Comisión sobre lo cobrado (%)" type="number" step="any" value={form.comisionPorcentaje} onChange={(e) => set("comisionPorcentaje", e.target.value)} disabled={!esAdmin} />
           </div>
           {editar?.id && (
-            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            <label className={styles.checkFila}>
               <input type="checkbox" checked={form.activo} disabled={!esAdmin} onChange={(e) => set("activo", e.target.checked)} /> Activo
             </label>
           )}
@@ -265,7 +265,7 @@ function Configuracion({ esAdmin, notify }) {
 
   return (
     <TarjetaGrafica titulo="Reglas de asistencia" sub={esAdmin ? "Los cambios aplican a los cálculos desde ahora" : "Solo el administrador puede editarlas"}>
-      <div style={{ display: "grid", gap: "0.9rem", maxWidth: 520 }}>
+      <div className={styles.formGridConfig}>
         <div className={styles.grid2}>
           <Field label="Hora de entrada" type="time" value={config.horaEntrada} onChange={(e) => set("horaEntrada", e.target.value)} disabled={!esAdmin} />
           <Field label="Hora de salida" type="time" value={config.horaSalida} onChange={(e) => set("horaSalida", e.target.value)} disabled={!esAdmin} />

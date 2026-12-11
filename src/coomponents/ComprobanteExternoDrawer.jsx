@@ -3,6 +3,7 @@ import { Plus, Search, Trash2 } from "lucide-react";
 import { Button, Drawer, Field } from "../components/ui";
 import { consultarDocumento, registrarComprobanteExterno } from "../api/comprobantes";
 import { monto } from "../utils/formato";
+import fd from "./finanzasDrawer.module.scss";
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const hoy = () => new Date().toLocaleDateString("en-CA");
@@ -11,12 +12,6 @@ function sumarDias(fecha, dias) {
   d.setDate(d.getDate() + dias);
   return d.toLocaleDateString("en-CA");
 }
-const inputCelda = {
-  width: "100%", padding: "0.4rem", border: "1px solid var(--color-input-border)",
-  borderRadius: 6, background: "var(--color-input-bg)", font: "inherit",
-};
-const fila2 = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "0.75rem" };
-
 const vacio = () => ({
   tipo: "FACTURA", serie: "E001", correlativo: "", fechaEmision: hoy(),
   numDoc: "", nombre: "", moneda: "PEN", total: "", detraccionPorcentaje: "",
@@ -120,11 +115,11 @@ export default function ComprobanteExternoDrawer({ open, onClose, onRegistrado, 
         </>
       }
     >
-      <div style={{ display: "grid", gap: "1rem" }}>
-        <p style={{ margin: 0, color: "var(--color-text3)", fontSize: "var(--text-sm)" }}>
+      <div className={fd.pila}>
+        <p className={fd.textoTenue}>
           Solo se registra para controlar su cobro: no se envía a SUNAT. Para corregirlo o anularlo emite la nota en el portal SOL.
         </p>
-        <div style={fila2}>
+        <div className={fd.rejilla150}>
           <Field as="select" label="Tipo" value={f.tipo} onChange={(e) => set("tipo", e.target.value)}>
             <option value="FACTURA">Factura</option>
             <option value="BOLETA">Boleta</option>
@@ -134,15 +129,15 @@ export default function ComprobanteExternoDrawer({ open, onClose, onRegistrado, 
           <Field label="Fecha de emisión" type="date" max={hoy()} value={f.fechaEmision} onChange={(e) => set("fechaEmision", e.target.value)} />
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-end" }}>
-          <div style={{ flex: 1 }}>
+        <div className={fd.filaFin}>
+          <div className={fd.crece}>
             <Field label="RUC / DNI del cliente" value={f.numDoc} onChange={(e) => set("numDoc", e.target.value)} />
           </div>
           <Button variant="secondary" icon={Search} loading={buscando} onClick={buscar}>Buscar</Button>
         </div>
         <Field label="Razón social / nombre" value={f.nombre} onChange={(e) => set("nombre", e.target.value)} required />
 
-        <div style={fila2}>
+        <div className={fd.rejilla150}>
           <Field as="select" label="Moneda" value={f.moneda} onChange={(e) => set("moneda", e.target.value)}>
             <option value="PEN">Soles</option>
             <option value="USD">Dólares</option>
@@ -155,14 +150,14 @@ export default function ComprobanteExternoDrawer({ open, onClose, onRegistrado, 
           <Field label="Ya cobrado" type="number" step="any" min="0" value={f.cobrado} hint="Opcional" onChange={(e) => set("cobrado", e.target.value)} />
         </div>
         {f.tipo === "FACTURA" && (
-          <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          <label className={fd.filaCheck}>
             <input type="checkbox" checked={f.agenteRetencion} onChange={(e) => set("agenteRetencion", e.target.checked)} />
             El cliente es agente de retención (retiene 3%)
           </label>
         )}
 
         {f.tipo === "FACTURA" && (
-          <div style={{ display: "grid", gap: "0.5rem" }}>
+          <div className={fd.pilaChica}>
             <Field as="select" label="Forma de pago" value={f.formaPago} onChange={(e) => { set("formaPago", e.target.value); setCuotas([]); }}
               hint={cotizacion?.condicionPago === "CREDITO" ? `Condición de la cotización: crédito a ${cotizacion.diasCredito} días` : undefined}>
               <option value="CONTADO">Contado</option>
@@ -171,22 +166,22 @@ export default function ComprobanteExternoDrawer({ open, onClose, onRegistrado, 
             {f.formaPago === "CREDITO" && (
               <>
                 {cuotas.map((q, i) => (
-                  <div key={i} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                    <span style={{ width: 70 }}>Cuota {i + 1}</span>
-                    <input style={inputCelda} type="number" step="any" value={q.monto}
+                  <div key={i} className={fd.fila}>
+                    <span className={fd.cuotaEtiqueta}>Cuota {i + 1}</span>
+                    <input className={fd.inputCelda} type="number" step="any" value={q.monto}
                       onChange={(e) => setCuotas((p) => p.map((x, j) => (j === i ? { ...x, monto: e.target.value } : x)))} />
-                    <input style={inputCelda} type="date" value={q.fechaVencimiento}
+                    <input className={fd.inputCelda} type="date" value={q.fechaVencimiento}
                       onChange={(e) => setCuotas((p) => p.map((x, j) => (j === i ? { ...x, fechaVencimiento: e.target.value } : x)))} />
                     <Button size="sm" variant="ghost" icon={Trash2} aria-label="Quitar cuota" disabled={cuotas.length === 1}
                       onClick={() => setCuotas((p) => p.filter((_, j) => j !== i))} />
                   </div>
                 ))}
-                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                <div className={fd.filaWrap}>
                   <Button size="sm" variant="ghost" icon={Plus}
                     onClick={() => setCuotas((p) => [...p, { monto: "0", fechaVencimiento: sumarDias(f.fechaEmision, 30 * (p.length + 1)) }])}>
                     Agregar cuota
                   </Button>
-                  <span style={{ fontSize: "var(--text-xs)", color: Math.abs(sumaCuotas - neto) > 0.009 ? "var(--badge-red-text)" : "var(--color-text3)" }}>
+                  <span className={`${fd.cuotaSuma} ${Math.abs(sumaCuotas - neto) > 0.009 ? fd.cuotaDescuadre : ""}`}>
                     Cuotas: {M(sumaCuotas)} de {M(neto)} (neto de detracción)
                   </span>
                 </div>
@@ -197,7 +192,7 @@ export default function ComprobanteExternoDrawer({ open, onClose, onRegistrado, 
 
         <Field as="textarea" label="Observación" rows={2} value={f.observacion} onChange={(e) => set("observacion", e.target.value)} />
         {error && (
-          <div style={{ padding: "0.5rem 0.75rem", borderRadius: 6, color: "var(--badge-red-text)", background: "var(--color-danger-bg)" }}>{error}</div>
+          <div className={`${fd.aviso} ${fd.avisoError}`}>{error}</div>
         )}
       </div>
     </Drawer>

@@ -10,21 +10,21 @@ import styles from "./DashboardCharts.module.scss";
 import { toneColor } from "./tono";
 
 const col = {
-  acento:  () => token("--chart-1") || "#f6671e",
-  petroleo: () => token("--chart-2") || "#1e4a5c",
-  pizarra: () => token("--chart-3") || "#64748b",
-  ambar:   () => token("--chart-4") || "#d97706",
-  gris:    () => token("--chart-5") || "#cbd5e1",
-  grid:    () => token("--color-border") || "#e6e9f0",
-  texto:   () => token("--color-text3") || "#6b7480",
+  acento:  () => token("--chart-1"),
+  petroleo: () => token("--chart-2"),
+  pizarra: () => token("--chart-3"),
+  ambar:   () => token("--chart-4"),
+  gris:    () => token("--chart-5"),
+  grid:    () => token("--color-border"),
+  texto:   () => token("--color-text3"),
 };
 
 const tooltipStyle = () => ({
-  background: token("--color-surface") || "#fff",
+  background: token("--color-surface"),
   border: `1px solid ${col.grid()}`,
   borderRadius: 8,
   fontSize: 12,
-  boxShadow: "0 4px 16px -6px rgba(22,26,31,0.15)",
+  boxShadow: "var(--shadow-soft)",
 });
 
 /** Área de cotizaciones por día: aprobadas (acento) y enviadas (petróleo). */
@@ -65,7 +65,7 @@ export function MetaDonut({ meta = 0, avance = 0, titulo }) {
         <PieChart>
           <Pie data={data} dataKey="value" innerRadius="72%" outerRadius="96%" startAngle={90} endAngle={-270} stroke="none" isAnimationActive={false}>
             <Cell fill={color} />
-            <Cell fill={token("--color-surface3") || "#e6e9f0"} />
+            <Cell fill={token("--color-surface3")} />
           </Pie>
           <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle()} />
         </PieChart>
@@ -92,7 +92,7 @@ export function VendedoresChart({ data = [] }) {
         <CartesianGrid stroke={col.grid()} strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="nombre" tick={{ fill: col.texto(), fontSize: 12 }} axisLine={false} tickLine={false} />
         <YAxis tickFormatter={(v) => solesCompacto(v)} tick={{ fill: col.texto(), fontSize: 11 }} axisLine={false} tickLine={false} width={70} />
-        <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle()} cursor={{ fill: "rgba(0,0,0,0.03)" }} />
+        <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle()} cursor={{ fill: token("--color-surface2") }} />
         <Legend verticalAlign="top" align="right" iconType="circle" wrapperStyle={{ fontSize: 12 }} />
         <Bar dataKey="Meta" fill={col.gris()} radius={[6, 6, 0, 0]} maxBarSize={36} />
         <Bar dataKey="Aprobado" fill={col.petroleo()} radius={[6, 6, 0, 0]} maxBarSize={36} />
@@ -140,7 +140,7 @@ export function MontosBarras({ items = [] }) {
         <CartesianGrid stroke={col.grid()} strokeDasharray="3 3" horizontal={false} />
         <XAxis type="number" tickFormatter={(v) => solesCompacto(v)} tick={{ fill: col.texto(), fontSize: 11 }} axisLine={false} tickLine={false} />
         <YAxis type="category" dataKey="name" width={110} tick={{ fill: col.texto(), fontSize: 12 }} axisLine={false} tickLine={false} />
-        <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle()} cursor={{ fill: "rgba(0,0,0,0.03)" }} />
+        <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle()} cursor={{ fill: token("--color-surface2") }} />
         <Bar dataKey="monto" radius={[0, 6, 6, 0]} maxBarSize={28}>
           {items.map((i) => <Cell key={i.name} fill={i.color} />)}
         </Bar>

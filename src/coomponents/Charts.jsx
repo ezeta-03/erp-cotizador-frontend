@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Chart, registerables } from 'chart.js';
 import { token } from '../styles/tokens';
+import styles from './Charts.module.scss';
 import { soles, solesCompacto } from "../utils/formato";
 
 Chart.register(...registerables);
@@ -9,7 +10,7 @@ function chartColors() {
   return {
     text1:        token('--color-text1'),
     text2:        token('--color-text3'),
-    gridLine:     'rgba(22,26,31,0.07)',
+    gridLine:     token('--color-border2'),
     pendiente:    token('--color-border'),
     tooltipBg:    token('--color-surface'),
     tooltipBorder:token('--color-border'),
@@ -99,16 +100,16 @@ export function DonutChart({ meta, avance, titulo = 'Meta Mensual' }) {
   }, [meta, avance]);
 
   return (
-    <div style={{ width: '100%', maxWidth: '300px', margin: '0 auto', minWidth: 0 }}>
-      <h3 style={{ textAlign: 'center', marginBottom: '1rem', fontSize: 'var(--text-md)', fontWeight: '600', color: 'var(--color-text1)' }}>
+    <div className={styles.donutWrap}>
+      <h3 className={styles.tituloCentrado}>
         {titulo}
       </h3>
       <canvas ref={chartRef} />
-      <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-        <p style={{ fontSize: 'var(--text-base)', color: 'var(--color-text2)', margin: '0.25rem 0' }}>
+      <div className={styles.donutDatos}>
+        <p className={styles.donutDato}>
           Meta: {soles(meta)}
         </p>
-        <p style={{ fontSize: 'var(--text-base)', color: 'var(--color-text2)', margin: '0.25rem 0' }}>
+        <p className={styles.donutDato}>
           Aprobado: {soles(avance)}
         </p>
       </div>
@@ -119,10 +120,12 @@ export function DonutChart({ meta, avance, titulo = 'Meta Mensual' }) {
 // ── Paleta compartida ──────────────────────────────────────────────────────
 // Serie categórica fija (canvas no lee var(--x)); arranca con los tokens de marca y semánticos.
 // El primer color es el acento de la marca activa (Zaazmago / Netwise).
+// Entradas: nombre de token (--x) o hex fijo cuando el tema no tiene token equivalente.
 const PALETTE = [
-  'accent','#2563eb','#059669','#6366f1','#dc2626',
-  '#0d9488','#d97706','#db2777','#65a30d','#7c3aed',
+  '--color-accent','--color-info','--color-success','--color-violet','--color-danger',
+  '--color-teal','--color-warning','#db2777','#65a30d','#7c3aed',
 ];
+const colorPaleta = (c) => (c.startsWith('--') ? token(c) : c);
 
 const fmt = (v) => soles(v);
 
@@ -145,7 +148,7 @@ export function ProveedoresChart({ data, anio }) {
     const labels = data.meses.map(m => m.label);
 
     const datasets = rawDatasets.map((ds, i) => {
-      const color = i % PALETTE.length === 0 ? token('--color-accent') : PALETTE[i % PALETTE.length];
+      const color = colorPaleta(PALETTE[i % PALETTE.length]);
       return {
         label:            ds.codigo,
         data:             ds.data,
@@ -230,19 +233,19 @@ export function ProveedoresChart({ data, anio }) {
   const sinDatos = !Array.isArray(data?.datasets) || data.datasets.length === 0;
 
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <div style={{ marginBottom: '0.75rem' }}>
-        <h3 style={{ margin: 0, fontSize: 'var(--text-md)', fontWeight: '600', color: 'var(--color-text1)' }}>
+    <div className={styles.columna}>
+      <div className={styles.cabecera}>
+        <h3 className={styles.titulo}>
           Costo por proveedor — {anio}
         </h3>
-        <p style={{ margin: '0.2rem 0 0', fontSize: 'var(--text-xs)', color: 'var(--color-text3)' }}>
+        <p className={styles.subtitulo}>
           cuotas pendientes · clic en leyenda para aislar
         </p>
       </div>
-      <div style={{ position: 'relative', flex: 1, minHeight: '260px', width: '100%' }}>
+      <div className={styles.lienzo}>
         <canvas ref={chartRef} style={{ display: sinDatos ? 'none' : 'block' }} />
         {sinDatos && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text3)', fontSize: 'var(--text-base)' }}>
+          <div className={styles.vacio}>
             Sin cuotas pendientes para {anio}
           </div>
         )}
@@ -284,7 +287,7 @@ export function TotalMensualChart({ data, anio }) {
           label:                'Total mensual',
           data:                 totales,
           borderColor:          color,
-          backgroundColor:      'rgba(99,102,241,0.08)',
+          backgroundColor:      `${color}14`,
           borderWidth:          2.5,
           fill:                 true,
           tension:              0.4,
@@ -337,19 +340,19 @@ export function TotalMensualChart({ data, anio }) {
   const sinDatos = !Array.isArray(data?.datasets) || data.datasets.length === 0;
 
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <div style={{ marginBottom: '0.75rem' }}>
-        <h3 style={{ margin: 0, fontSize: 'var(--text-md)', fontWeight: '600', color: 'var(--color-text1)' }}>
+    <div className={styles.columna}>
+      <div className={styles.cabecera}>
+        <h3 className={styles.titulo}>
           Total mensual — {anio}
         </h3>
-        <p style={{ margin: '0.2rem 0 0', fontSize: 'var(--text-xs)', color: 'var(--color-text3)' }}>
+        <p className={styles.subtitulo}>
           pico marcado en rojo
         </p>
       </div>
-      <div style={{ position: 'relative', flex: 1, minHeight: '200px', width: '100%' }}>
+      <div className={`${styles.lienzo} ${styles.lienzoTotal}`}>
         <canvas ref={chartRef} style={{ display: sinDatos ? 'none' : 'block' }} />
         {sinDatos && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text3)', fontSize: 'var(--text-base)' }}>
+          <div className={styles.vacio}>
             Sin datos para {anio}
           </div>
         )}
@@ -365,66 +368,66 @@ export function ProveedoresKPI({ data, anio }) {
   const { resumen, totalPendiente, totalCancelado } = data;
 
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+    <div className={`${styles.columna} ${styles.columnaOculta}`}>
       {/* Encabezado */}
-      <div style={{ marginBottom: '0.875rem' }}>
-        <h3 style={{ margin: 0, fontSize: 'var(--text-md)', fontWeight: '600', color: 'var(--color-text1)' }}>
+      <div className={styles.cabeceraAmplia}>
+        <h3 className={styles.titulo}>
           Resumen anual — {anio}
         </h3>
-        <p style={{ margin: '0.2rem 0 0', fontSize: 'var(--text-xs)', color: 'var(--color-text3)' }}>
+        <p className={styles.subtitulo}>
           cuotas del año por proveedor
         </p>
       </div>
 
       {/* KPIs globales */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', marginBottom: '1rem' }}>
-        <div style={{ background: 'var(--badge-red-bg)', borderRadius: '8px', padding: '0.6rem 0.75rem' }}>
-          <p style={{ margin: 0, fontSize: 'var(--text-2xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--badge-red-text)', opacity: 0.8 }}>Pendiente</p>
-          <p style={{ margin: '0.15rem 0 0', fontSize: 'var(--text-md)', fontWeight: 700, color: 'var(--badge-red-text)', fontVariantNumeric: 'tabular-nums' }}>
+      <div className={styles.kpisGlobales}>
+        <div className={`${styles.kpiTotal} ${styles.kpiPendiente}`}>
+          <p className={styles.kpiEtiqueta}>Pendiente</p>
+          <p className={styles.kpiValor}>
             {solesCompacto(totalPendiente)}
           </p>
         </div>
-        <div style={{ background: 'var(--badge-green-bg)', borderRadius: '8px', padding: '0.6rem 0.75rem' }}>
-          <p style={{ margin: 0, fontSize: 'var(--text-2xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--badge-green-text)', opacity: 0.8 }}>Pagado</p>
-          <p style={{ margin: '0.15rem 0 0', fontSize: 'var(--text-md)', fontWeight: 700, color: 'var(--badge-green-text)', fontVariantNumeric: 'tabular-nums' }}>
+        <div className={`${styles.kpiTotal} ${styles.kpiPagado}`}>
+          <p className={styles.kpiEtiqueta}>Pagado</p>
+          <p className={styles.kpiValor}>
             {solesCompacto(totalCancelado)}
           </p>
         </div>
       </div>
 
       {/* Lista por proveedor */}
-      <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+      <div className={styles.listaProveedores}>
         {resumen.map(r => {
           const total    = r.pendiente + r.cancelado;
           const pctPagado = total > 0 ? (r.cancelado / total) * 100 : 0;
           const cuotasTotal = r.cuotasPendiente + r.cuotasCancelado;
           return (
-            <div key={r.id} style={{ padding: '0.6rem 0.75rem', background: 'var(--color-surface2)', borderRadius: '8px', border: '1px solid var(--color-border2)' }}>
+            <div key={r.id} className={styles.proveedor}>
               {/* Fila superior */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.4rem' }}>
+              <div className={styles.filaSuperior}>
                 <div>
-                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-text3)', fontVariantNumeric: 'tabular-nums' }}>{r.codigo}</span>
-                  <p style={{ margin: '0.1rem 0 0', fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--color-text1)', lineHeight: 1.2 }}>
+                  <span className={styles.codigo}>{r.codigo}</span>
+                  <p className={styles.ciudad}>
                     {r.ciudad ? `${r.ciudad}` : r.ubicacion.split(' - ')[0]}
                   </p>
                 </div>
-                <div style={{ textAlign: 'right' }}>
-                  <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--color-danger)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                <div className={styles.colDerecha}>
+                  <p className={styles.montoPendiente}>
                     {soles(r.pendiente)}
                   </p>
                   {r.cancelado > 0 && (
-                    <p style={{ margin: '0.1rem 0 0', fontSize: 'var(--text-2xs)', color: 'var(--color-success)', fontVariantNumeric: 'tabular-nums' }}>
+                    <p className={styles.montoPagado}>
                       +{soles(r.cancelado)} pagado
                     </p>
                   )}
                 </div>
               </div>
               {/* Barra progreso */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <div style={{ flex: 1, height: '4px', background: 'var(--color-border)', borderRadius: '99px', overflow: 'hidden' }}>
-                  <div style={{ width: `${pctPagado}%`, height: '100%', background: token('--color-success'), borderRadius: '99px', transition: 'width 0.3s' }} />
+              <div className={styles.progresoFila}>
+                <div className={styles.progresoTrack}>
+                  <div className={styles.progresoBarra} style={{ width: `${pctPagado}%` }} />
                 </div>
-                <span style={{ fontSize: 'var(--text-2xs)', color: 'var(--color-text3)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                <span className={styles.cuotas}>
                   {r.cuotasCancelado}/{cuotasTotal} cuotas
                 </span>
               </div>
@@ -462,7 +465,7 @@ export function LineChart({ data }) {
             label: 'Cotizaciones Enviadas',
             data: enviadas,
             borderColor: token('--color-violet'),
-            backgroundColor: 'rgba(99,102,241,0.1)',
+            backgroundColor: `${token('--color-violet')}1a`,
             borderWidth: 3,
             fill: true,
             tension: 0.4,
@@ -474,7 +477,7 @@ export function LineChart({ data }) {
             label: 'Cotizaciones Aprobadas',
             data: aprobadas,
             borderColor: token('--color-teal'),
-            backgroundColor: 'rgba(20,184,166,0.1)',
+            backgroundColor: `${token('--color-teal')}1a`,
             borderWidth: 3,
             fill: true,
             tension: 0.4,
@@ -539,11 +542,11 @@ export function LineChart({ data }) {
   }, [data]);
 
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <h3 style={{ marginBottom: '1rem', fontSize: 'var(--text-md)', fontWeight: '600', color: 'var(--color-text1)' }}>
+    <div className={styles.columna}>
+      <h3 className={styles.tituloLinea}>
         Cotizaciones del Mes
       </h3>
-      <div style={{ position: 'relative', flex: 1, minHeight: '250px', width: '100%' }}>
+      <div className={`${styles.lienzo} ${styles.lienzoLinea}`}>
         <canvas ref={chartRef} />
       </div>
     </div>

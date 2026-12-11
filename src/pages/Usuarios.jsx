@@ -192,7 +192,7 @@ export default function Usuarios() {
       {/* ── Vista tarjetas ── */}
       {vista === "cards" && (
         <>
-        <div style={{ marginBottom: "0.75rem" }}>
+        <div className={styles.toolbarWrap}>
           <TableToolbar search={searchProps} filters={filterProps} />
         </div>
         <div className={styles.lista}>
@@ -279,61 +279,43 @@ export default function Usuarios() {
 
       {/* ── Modal historial de usuario ── */}
       {logUsuario && (
-        <div style={{
-          position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)",
-          backdropFilter: "blur(3px)", zIndex: 1200,
-          display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem",
-        }}>
-          <div style={{
-            background: "var(--color-surface)", borderRadius: "12px", width: "100%", maxWidth: "500px",
-            boxShadow: "0 20px 60px rgba(0,0,0,0.2)", overflow: "hidden",
-          }}>
-            <div style={{
-              display: "flex", justifyContent: "space-between", alignItems: "center",
-              padding: "1rem 1.25rem", borderBottom: "1px solid var(--color-border)",
-            }}>
+        <div className={styles.logOverlay}>
+          <div className={styles.logModal}>
+            <div className={styles.logHead}>
               <div>
-                <p style={{ margin: 0, fontWeight: 700, fontSize: "var(--text-md)" }}>
+                <p className={styles.logTitulo}>
                   Historial — {logUsuario.nombre}
                 </p>
-                <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>{logUsuario.email}</p>
+                <p className={styles.logEmail}>{logUsuario.email}</p>
               </div>
               <button
                 onClick={() => setLogUsuario(null)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-text3)" }}
+                className={styles.logClose}
               >
                 <X size={18} />
               </button>
             </div>
-            <div style={{ padding: "1rem 1.25rem", maxHeight: "400px", overflowY: "auto" }}>
+            <div className={styles.logBody}>
               {loadingLog ? (
-                <p style={{ color: "var(--color-text3)", fontSize: "var(--text-base)" }}>Cargando...</p>
+                <p className={styles.logVacio}>Cargando...</p>
               ) : logEntradas.length === 0 ? (
-                <p style={{ color: "var(--color-text3)", fontSize: "var(--text-base)" }}>Sin actividad registrada aún.</p>
+                <p className={styles.logVacio}>Sin actividad registrada aún.</p>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                <div className={styles.logLista}>
                   {logEntradas.map((e) => {
                     const ev = EVENTO_LABEL[e.evento] || { label: e.evento, bg: "var(--badge-gray-bg)", color: "var(--color-text2)" };
                     return (
-                      <div key={e.id} style={{
-                        display: "flex", gap: "0.75rem", alignItems: "flex-start",
-                        padding: "0.6rem 0.75rem", background: "var(--color-bg)",
-                        borderRadius: "8px", border: "1px solid var(--color-border)",
-                      }}>
-                        <span style={{
-                          fontSize: "var(--text-2xs)", fontWeight: 700, padding: "0.15rem 0.5rem",
-                          borderRadius: "99px", background: ev.bg, color: ev.color,
-                          whiteSpace: "nowrap", marginTop: "0.1rem",
-                        }}>
+                      <div key={e.id} className={styles.logItem}>
+                        <span className={styles.logEvento} style={{ background: ev.bg, color: ev.color }}>
                           {ev.label}
                         </span>
-                        <div style={{ flex: 1, minWidth: 0 }}>
+                        <div className={styles.logTexto}>
                           {e.realizadoPor && (
-                            <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--color-text2)", fontWeight: 500 }}>
+                            <p className={styles.logPor}>
                               por {e.realizadoPor.nombre}
                             </p>
                           )}
-                          <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+                          <p className={styles.logFecha}>
                             {new Date(e.createdAt).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" })}
                             {" · "}
                             {new Date(e.createdAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}

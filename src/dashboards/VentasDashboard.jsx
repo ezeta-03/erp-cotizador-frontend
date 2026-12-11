@@ -11,6 +11,7 @@ import ResumenErp from '../components/dashboard/ResumenErp';
 import { CotizacionesPorDiaChart, MetaDonut, DistribucionDonut } from './DashboardCharts';
 import { toneColor } from './tono';
 import d from './Dashboard.module.scss';
+import styles from './VentasDashboard.module.scss';
 
 const ESTADO_BADGE = {
   PENDIENTE: { cls: 'sh-badge-warn', text: 'Pendiente' },
@@ -20,18 +21,18 @@ const ESTADO_BADGE = {
 };
 
 const ESTADO_COLOR = {
-  APROBADA: () => token('--color-success') || '#059669',
-  FACTURADA: () => token('--chart-2') || '#1e4a5c',
-  PENDIENTE: () => token('--color-warning') || '#d97706',
-  RENEGOCIACION: () => token('--color-danger') || '#dc2626',
+  APROBADA: () => token('--color-success'),
+  FACTURADA: () => token('--chart-2'),
+  PENDIENTE: () => token('--color-warning'),
+  RENEGOCIACION: () => token('--color-danger'),
 };
 
 function Kpi({ label, value, sub, icono, tono, progreso }) {
   return (
     <div className="sh-kpi">
-      <div className={d.kpiHead}>
+      <div className="sh-kpi-head">
         <span className="sh-kpi-label">{label}</span>
-        <span className={d.kpiIcon}>{icono}</span>
+        <span className="sh-kpi-icon">{icono}</span>
       </div>
       <span className="sh-kpi-value" style={tono ? { color: tono } : undefined}>{value}</span>
       {progreso != null && (
@@ -81,7 +82,7 @@ export default function VentasDashboard() {
 
   if (loading) {
     return (
-      <div className="sh-page" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", minHeight: "40vh", color: "var(--color-text2)" }}>
+      <div className={`sh-page ${styles.cargando}`}>
         <Spinner size={24} /> Cargando estadísticas...
       </div>
     );
@@ -153,31 +154,28 @@ export default function VentasDashboard() {
           {cotizacionesRecientes.length === 0 ? (
             <p className={d.cardSub}>No hay cotizaciones aún. Crea tu primera cotización para comenzar.</p>
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
+            <ul className={styles.recientesLista}>
               {cotizacionesRecientes.map((cot) => {
                 const b = ESTADO_BADGE[cot.estado] || ESTADO_BADGE.PENDIENTE;
                 return (
                   <li
                     key={cot.id}
                     onClick={() => navigate('/erp/ventas/historial')}
-                    style={{
-                      display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: '0.5rem',
-                      padding: '0.7rem 0.25rem', borderTop: '1px solid var(--color-border2)', cursor: 'pointer',
-                    }}
+                    className={styles.recienteItem}
                   >
-                    <div style={{ minWidth: 0 }}>
-                      <strong style={{ fontSize: 'var(--text-base)', color: 'var(--color-text1)' }}>{cot.numero}</strong>
-                      <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div className={styles.recienteMain}>
+                      <strong className={styles.recienteNumero}>{cot.numero}</strong>
+                      <div className={styles.recienteCliente}>
                         {cot.cliente?.nombreComercial || cot.cliente?.nombre || 'Sin cliente'}
                       </div>
-                      <div style={{ marginTop: '0.35rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                      <div className={styles.recienteMeta}>
                         <span className={`sh-badge ${b.cls}`}>{b.text}</span>
-                        <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text3)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <span className={styles.recienteFecha}>
                           <Calendar size={12} /> {formatDate(cot.createdAt)}
                         </span>
                       </div>
                     </div>
-                    <strong style={{ alignSelf: 'center', fontVariantNumeric: 'tabular-nums' }}>{soles(cot.total)}</strong>
+                    <strong className={styles.recienteMonto}>{soles(cot.total)}</strong>
                   </li>
                 );
               })}
@@ -191,7 +189,7 @@ export default function VentasDashboard() {
               <h2 className={d.cardTitle}>Cotizaciones por estado</h2>
               <p className={d.cardSub}>Distribución de tus cotizaciones</p>
             </div>
-            <CheckCircle size={18} style={{ color: 'var(--color-text3)' }} />
+            <CheckCircle size={18} className={styles.iconoGris} />
           </div>
           <DistribucionDonut items={distribucion} />
         </section>

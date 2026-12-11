@@ -9,6 +9,7 @@ import CuentaFinancieraField from "./CuentaFinancieraField";
 import { abrirConstancia } from "../utils/abrirConstancia";
 import { monto, soles } from "../utils/formato";
 import { TONO_COBRO } from "../constants/estados";
+import fd from "./finanzasDrawer.module.scss";
 
 const MEDIOS = [
   ["TRANSFERENCIA", "Transferencia"], ["DEPOSITO", "Depósito"], ["EFECTIVO", "Efectivo"],
@@ -111,7 +112,7 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
   );
 
   const fila = (label, valor, fuerte) => (
-    <div style={{ display: "flex", justifyContent: "space-between", fontWeight: fuerte ? 700 : 400 }}>
+    <div className={`${fd.filaEntre} ${fuerte ? fd.totalFuerte : ""}`}>
       <span>{label}</span><span>{valor}</span>
     </div>
   );
@@ -130,8 +131,8 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
       {!datos ? <p>{error || "Cargando…"}</p> : !cobro ? (
         <p>Este comprobante no se cobra (solo facturas y boletas aceptadas por SUNAT).</p>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "1rem" }}>
-          <div style={{ display: "grid", gap: "0.25rem", padding: "0.75rem", background: "var(--color-input-bg)", borderRadius: 8 }}>
+        <div className={fd.pilaUna}>
+          <div className={fd.cajaResumen}>
             <div><Badge tone={TONO_COBRO[cobro.estado]} dot>{cobro.estado}</Badge></div>
             {fila("Importe total", M(datos.comprobante.total))}
             {conDetraccion && fila("Detracción (en soles)", soles(cobro.detraccion))}
@@ -150,25 +151,25 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
           <div>
             <strong>Pagos registrados</strong>
             {datos.pagos.length === 0 ? (
-              <p style={{ color: "var(--color-text3)" }}>Sin pagos todavía.</p>
+              <p className={fd.tenue}>Sin pagos todavía.</p>
             ) : (
-              <table style={{ width: "100%", minWidth: 0, borderCollapse: "collapse", marginTop: "0.5rem", fontSize: "var(--text-sm)" }}>
+              <table className={fd.tablaPagos}>
                 <tbody>
                   {datos.pagos.map((p) => (
-                    <tr key={p.id} style={{ borderBottom: "1px solid var(--color-border)" }}>
-                      <td style={{ padding: "0.4rem 0.25rem" }}>{new Date(p.fecha).toLocaleDateString("es-PE", { timeZone: "America/Lima" })}</td>
+                    <tr key={p.id}>
+                      <td>{new Date(p.fecha).toLocaleDateString("es-PE", { timeZone: "America/Lima" })}</td>
                       <td>
                         {ETIQUETA_TIPO[p.tipo] || p.tipo} · {etiquetaMedio[p.medio] || p.medio}
                         {(p.numeroOperacion || p.cuentaFinanciera) && (
-                          <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+                          <div className={fd.nota}>
                             {[p.numeroOperacion && `Op. ${p.numeroOperacion}`, p.cuentaFinanciera?.nombre].filter(Boolean).join(" · ")}
                           </div>
                         )}
-                        {p.nota && <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>{p.nota}</div>}
+                        {p.nota && <div className={fd.nota}>{p.nota}</div>}
                         {adjuntosDe(p)}
                       </td>
-                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{montoPago(p)}</td>
-                      <td style={{ width: 32 }}>
+                      <td className={`${fd.num} ${fd.nowrap}`}>{montoPago(p)}</td>
+                      <td className={fd.col32}>
                         <Button size="sm" variant="ghost" icon={Trash2} aria-label="Eliminar pago" onClick={() => eliminar(p)} />
                       </td>
                     </tr>
@@ -179,7 +180,7 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
           </div>
 
           {puedeRegistrar && (
-            <div style={{ display: "grid", gap: "0.75rem", borderTop: "1px solid var(--color-border)", paddingTop: "1rem" }}>
+            <div className={fd.seccionPago}>
               <strong>Registrar pago</strong>
               {(conDetraccion || conRetencion) && (
                 <Field as="select" label="Tipo" ayuda="tipoCobro" value={pago.tipo} onChange={(e) => setPago(pagoVacio(e.target.value))}>
@@ -188,7 +189,7 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
                   {conRetencion && <option value="RETENCION">Retención del cliente (3%)</option>}
                 </Field>
               )}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.75rem" }}>
+              <div className={fd.rejilla2}>
                 <Field label="Fecha" type="date" max={hoy()} value={pago.fecha} onChange={(e) => setPago((p) => ({ ...p, fecha: e.target.value }))} />
                 <Field
                   label="Monto" type="number" step="any" min="0" value={pago.monto}
@@ -211,7 +212,7 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
               )}
               <ConstanciaInput archivos={archivos} onArchivos={setArchivos} onLeido={precargar} />
               <Field label="Nota" value={pago.nota} onChange={(e) => setPago((p) => ({ ...p, nota: e.target.value }))} />
-              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              <div className={fd.etiquetasGrandes}>
                 <Button variant="ghost" size="sm" disabled={!(pendiente > 0)} onClick={() => setPago((p) => ({ ...p, monto: String(pendiente) }))}>Pagar todo lo pendiente</Button>
                 {pago.tipo === "COBRO" && cobro.faltaTotal > 0 && (
                   <Button variant="ghost" size="sm" title="El cliente pagó también la detracción: la depositas tú"
@@ -225,7 +226,7 @@ export default function PagosDrawer({ comprobanteId, onClose, onCambio, showToas
           )}
 
           {error && (
-            <div style={{ color: "var(--badge-red-text)", background: "var(--color-danger-bg)", padding: "0.5rem 0.75rem", borderRadius: 6 }}>
+            <div className={`${fd.aviso} ${fd.avisoError}`}>
               {error}
             </div>
           )}

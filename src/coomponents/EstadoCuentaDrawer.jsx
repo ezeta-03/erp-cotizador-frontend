@@ -3,6 +3,7 @@ import { FileSpreadsheet, FileText, Mail, RefreshCw } from "lucide-react";
 import { Button, Drawer, Field, Table } from "../components/ui";
 import { descargarEstadoCuentaExcel, enviarRecordatorioCobro, getEstadoCuenta } from "../api/cuentas";
 import { monto } from "../utils/formato";
+import fd from "./finanzasDrawer.module.scss";
 
 const fechaCorta = (iso) => (iso ? iso.split("-").reverse().join("/") : "—");
 
@@ -117,24 +118,24 @@ export default function EstadoCuentaDrawer({ cliente, onClose, onRecordatorio, s
         </>
       }
     >
-      <div style={{ display: "grid", gap: "1rem" }}>
-        <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-end", flexWrap: "wrap" }}>
+      <div className={fd.pila}>
+        <div className={fd.filaFinWrap}>
           <Field label="Desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
           <Field label="Hasta" type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
           <Button variant="secondary" icon={RefreshCw} loading={cargando} onClick={() => cargar()}>Aplicar</Button>
         </div>
-        <div style={{ fontSize: "var(--text-sm)", color: "var(--color-text3)" }}>
+        <div className={`${fd.texto} ${fd.tenue}`}>
           RUC/DNI {cliente?.numDoc}{datos?.cliente.email ? ` · ${datos.cliente.email}` : " · sin correo registrado"}
         </div>
-        {error && <div style={{ padding: "0.5rem 0.75rem", borderRadius: 6, color: "var(--badge-red-text)", background: "var(--color-danger-bg)" }}>{error}</div>}
+        {error && <div className={`${fd.aviso} ${fd.avisoError}`}>{error}</div>}
         {datos?.monedas.map((m) => (
-          <div key={m.moneda} style={{ display: "grid", gap: "0.5rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
+          <div key={m.moneda} className={fd.pilaChica}>
+            <div className={`${fd.filaEntre} ${fd.negrita}`}>
               <span>{m.moneda === "USD" ? "Dólares" : "Soles"}</span>
               <span>Saldo: {monto(m.saldoFinal, m.moneda)}</span>
             </div>
             {datos.desde && (
-              <div style={{ fontSize: "var(--text-sm)" }}>Saldo anterior al {fechaCorta(datos.desde)}: {monto(m.saldoInicial, m.moneda)}</div>
+              <div className={fd.texto}>Saldo anterior al {fechaCorta(datos.desde)}: {monto(m.saldoInicial, m.moneda)}</div>
             )}
             <Table dense columns={columnas(m.moneda)} rows={m.movimientos.map((x, i) => ({ ...x, id: i }))} empty="Sin movimientos en el periodo" />
           </div>

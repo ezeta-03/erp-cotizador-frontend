@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Download, FileCheck, Upload } from "lucide-react";
 import { Badge, Button, Drawer, Table } from "../components/ui";
 import { descargarPlantillaExternos, importarComprobantesExternos } from "../api/comprobantes";
+import fd from "./finanzasDrawer.module.scss";
 
 const TONO = { OK: "green", ERROR: "red", DUPLICADO: "gray" };
 
@@ -64,8 +65,8 @@ export default function ImportarExternosDrawer({ open, onClose, onImportado, sho
         </>
       }
     >
-      <div style={{ display: "grid", gap: "1rem" }}>
-        <p style={{ margin: 0, color: "var(--color-text3)", fontSize: "var(--text-sm)" }}>
+      <div className={fd.pila}>
+        <p className={fd.textoTenue}>
           Llena la plantilla con una fila por comprobante (el reporte de comprobantes emitidos de SOL tiene estos datos).
           Primero valida el archivo; al importar se omiten las filas con error y las ya registradas.
         </p>
@@ -80,11 +81,11 @@ export default function ImportarExternosDrawer({ open, onClose, onImportado, sho
           onChange={(e) => { setArchivo(e.target.files?.[0] || null); setResultado(null); }}
         />
         {error && (
-          <div style={{ padding: "0.5rem 0.75rem", borderRadius: 6, color: "var(--badge-red-text)", background: "var(--color-danger-bg)" }}>{error}</div>
+          <div className={`${fd.aviso} ${fd.avisoError}`}>{error}</div>
         )}
         {resultado && (
           <>
-            <div style={{ fontSize: "var(--text-sm)" }}>
+            <div className={fd.texto}>
               {resultado.simulado
                 ? <>Validación: <strong>{ok}</strong> listas para importar de {resultado.filas.length}.</>
                 : <>Importados: <strong>{resultado.importados}</strong> de {resultado.filas.length}.</>}

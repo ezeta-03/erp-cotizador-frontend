@@ -2,7 +2,6 @@
 
 /* ── Animación spinner ── */
 .spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ── Resultado de importación ── */
 .resultado {
@@ -95,6 +94,8 @@
     border-color: var(--color-hover-border);
     color: var(--color-accent);
   }
+  &:active { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
 .catChipActive {
@@ -102,7 +103,7 @@
   border-color: var(--color-accent);
   color: var(--color-on-accent);
 
-  .catCount { background: rgba(255,255,255,.18); color: var(--color-on-accent); }
+  .catCount { background: color-mix(in srgb, var(--color-on-accent) 22%, transparent); color: var(--color-on-accent); }
 
   &:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); color: var(--color-on-accent); }
 }
@@ -174,6 +175,7 @@
   font-weight: 600;
   color: var(--color-text1);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .tdNA {
@@ -192,8 +194,10 @@
   outline: none;
   width: 100%;
   max-width: 180px;
+  transition: $transition-fast;
 
-  &:focus { border-color: var(--color-accent); }
+  &:hover { border-color: var(--color-hover-border); }
+  &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-focus-ring); }
 }
 
 .inputUnidad {
@@ -206,8 +210,10 @@
   background: var(--color-input-bg);
   outline: none;
   text-align: center;
+  transition: $transition-fast;
 
-  &:focus { border-color: var(--color-accent); }
+  &:hover { border-color: var(--color-hover-border); }
+  &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-focus-ring); }
 }
 
 /* ── Badges preview CSV ── */
@@ -280,7 +286,10 @@
   color: var(--color-text3);
   padding: 0.25rem;
   border-radius: var(--radius-sm);
+  transition: $transition-fast;
   &:hover { background: var(--color-surface2); color: var(--color-text2); }
+  &:active { scale: 0.95; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
 /* ── Stats chips preview ── */
@@ -354,7 +363,28 @@
 .paginaInfo {
   font-size: var(--text-sm);
   color: var(--color-text3);
+  font-variant-numeric: tabular-nums;
 }
+
+.confirmBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-danger-bg);
+  border-radius: $radius-md;
+  background: var(--color-danger-bg);
+  color: var(--badge-red-text);
+  animation: slideUp var(--dur-base) var(--ease-out);
+
+  p { margin: 0.15rem 0 0; font-size: var(--text-sm); }
+}
+
+.confirmActions { display: flex; gap: 0.5rem; margin-left: auto; }
+.searchBarGap { margin-bottom: 0.75rem; }
+.inputOculto { display: none; }
 
 .paginaBtns {
   display: flex;
@@ -382,7 +412,9 @@
     border-color: var(--color-hover-border);
     color: var(--color-accent);
   }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:active:not(:disabled) { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .pagBtnActive {

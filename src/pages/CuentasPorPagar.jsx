@@ -46,12 +46,6 @@ const FILTROS = [
   ["SALIDA_PENDIENTE", "Salida pendiente", (f) => f.estadoAlmacen === "SALIDA_PENDIENTE"],
   ["NO_DEDUCIBLE", "No deducible", (f) => f.deducible === false],
 ];
-const chip = (activo) => ({
-  padding: "0.3rem 0.75rem", borderRadius: 999, cursor: "pointer", fontSize: "var(--text-xs)",
-  border: `1px solid ${activo ? "var(--color-accent)" : "var(--color-border)"}`,
-  background: activo ? "var(--color-accent)" : "var(--color-surface)",
-  color: activo ? "var(--color-on-accent)" : "var(--color-text2)",
-});
 const docProveedor = (p) => (p.tipoDocIdentidad === "NINGUNO" || !p.ruc ? "Sin documento" : `${p.tipoDocIdentidad || "RUC"} ${p.ruc}`);
 
 // Insignias de un documento: estado de almacén y no deducible.
@@ -59,7 +53,7 @@ function Insignias({ fila }) {
   const almacen = ESTADO_ALMACEN[fila.estadoAlmacen];
   if (!almacen && fila.deducible !== false) return null;
   return (
-    <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.2rem" }}>
+    <div className={styles.etiquetasFila}>
       {almacen && <Badge tone={almacen[1]} dot>{almacen[0]}</Badge>}
       {fila.deducible === false && <Badge tone="gray">No deducible</Badge>}
     </div>
@@ -147,7 +141,7 @@ export default function CuentasPorPagar() {
 
   if (error) return <div className={styles.container}><p className={styles.error}>{error}</p></div>;
   if (!datos) return (
-    <div className={styles.container} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+    <div className={`${styles.container} ${styles.cargando}`}>
       <Spinner size={18} /> Cargando cuentas por pagar...
     </div>
   );
@@ -313,7 +307,7 @@ export default function CuentasPorPagar() {
             <button key={v} type="button" className={`${styles.tab} ${vista === v ? styles.tabActivo : ""}`} onClick={() => setVista(v)}>{label}</button>
           ))}
           {vista === "HISTORIAL" && (
-            <select className={styles.buscar} style={{ marginLeft: 0, minWidth: 140 }} value={filtroHistorial} onChange={(e) => setFiltroHistorial(e.target.value)}>
+            <select className={`${styles.buscar} ${styles.campoSelect}`} value={filtroHistorial} onChange={(e) => setFiltroHistorial(e.target.value)}>
               <option value="">Todos</option>
               <option value="ABIERTOS">Por pagar</option>
               <option value="PAGADOS">Pagados</option>
@@ -326,10 +320,10 @@ export default function CuentasPorPagar() {
         </div>
 
         {(vista === "PENDIENTES" || vista === "HISTORIAL") && (
-          <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
+          <div className={styles.chips}>
             {FILTROS.map(([k, label, fn]) => {
               const n = k === "TODOS" ? listaFiltrable.length : cuantos(fn);
-              return <button key={k} type="button" style={chip(filtro === k)} onClick={() => setFiltro(k)}>{label}{n ? ` (${n})` : ""}</button>;
+              return <button key={k} type="button" className={`${styles.tab} ${filtro === k ? styles.tabActivo : ""}`} onClick={() => setFiltro(k)}>{label}{n ? ` (${n})` : ""}</button>;
             })}
           </div>
         )}
@@ -380,8 +374,8 @@ export default function CuentasPorPagar() {
         }
       >
         {cuotaPanel && (
-          <div style={{ display: "grid", gap: "0.8rem" }}>
-            <div style={{ fontSize: "var(--text-sm)" }}>
+          <div className={styles.pilaCorta}>
+            <div className={styles.textoSm}>
               {cuotaPanel.descripcion}<br />
               Monto: <strong>{monto(cuotaPanel.total, "PEN")}</strong> (con IGV) · vence {fechaCorta(cuotaPanel.vencimiento)}
               {cuotaPanel.cuenta && <div className={styles.sub}>Cuenta: {cuotaPanel.cuenta}</div>}
@@ -397,7 +391,7 @@ export default function CuentasPorPagar() {
               tipoCambio={pagoCuota.tipoCambioCuenta} onTipoCambio={(v) => setPagoCuota((p) => ({ ...p, tipoCambioCuenta: v }))}
               monedaPago="PEN" montoPago={cuotaPanel.total} tipoPago="PAGO" medio={pagoCuota.medio}
             />
-            <p className={styles.sub} style={{ margin: 0 }}>La cuota queda cancelada también en Outdoor → Proveedores.</p>
+            <p className={`${styles.sub} ${styles.sinMargen}`}>La cuota queda cancelada también en Outdoor → Proveedores.</p>
           </div>
         )}
       </Drawer>

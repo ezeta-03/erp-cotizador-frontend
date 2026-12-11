@@ -1,75 +1,9 @@
-/* Tarjetas KPI y gráficas con el look del dashboard de Finanzas. */
+/* Rejilla de KPIs (las tarjetas usan .sh-kpi de _components.scss) y tarjetas de gráficas. */
 .kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
   margin-bottom: 1.25rem;
-}
-
-.kpi {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
-  padding: 1rem 1.1rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-soft);
-}
-
-.kpiDestacada {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-
-  .kpiLabel,
-  .kpiNota { color: rgba(255, 255, 255, 0.85); }
-  .kpiIcon { background: rgba(255, 255, 255, 0.2); color: var(--color-on-accent); }
-  .kpiValor { color: var(--color-on-accent); }
-}
-
-.kpiAlerta .kpiValor { color: var(--color-danger); }
-
-.kpiHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.kpiLabel {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text3);
-}
-
-.kpiIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--color-accent-light);
-  color: var(--color-accent);
-}
-
-.kpiValor {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text1);
-}
-
-.kpiNota {
-  font-size: var(--text-xs);
-  color: var(--color-text3);
 }
 
 .graficas {
@@ -84,7 +18,7 @@
   padding: 1.1rem 1.25rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-soft);
 }
 
@@ -132,7 +66,7 @@
     white-space: nowrap;
   }
 
-  strong { font-variant-numeric: tabular-nums; }
+  strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
 }
 
 .swatch {
@@ -141,6 +75,24 @@
   border-radius: 50%;
 }
 
+/* Contenedor de una gráfica suelta (p. ej. dona de Caja y Bancos) */
+.graficaAncho { max-width: 520px; margin-bottom: 1.25rem; }
+
 @media (max-width: 900px) {
   .graficas { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Formulario de depósito de detracción */
+.formDeposito {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: end;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.errorLinea {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--badge-red-text);
 }

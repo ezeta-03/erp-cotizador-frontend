@@ -1,123 +1,14 @@
-/* Dashboard de Finanzas: paleta propia de la referencia (blanco, naranja y durazno).
-   Los colores quedan en variables locales para no cambiar el resto del ERP. */
-.page {
-  --fin-acento: #f6671e;
-  --fin-durazno: #ffdece;
-  --fin-blanco: #ffffff;
+/* Dashboard de Finanzas. Neutros y tokens de _theme.scss; el acento queda para acción y estado.
+   KPIs y encabezado usan los patrones .sh-* de _components.scss. */
+.page { min-height: 100%; }
 
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.5rem 1.75rem;
-  background: var(--fin-blanco);
-  color: var(--color-text1);
-}
-
-/* ── Encabezado ── */
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-}
-
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: var(--radius-pill);
-  background: var(--fin-durazno);
-  color: var(--fin-acento);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.title {
-  margin: 0.5rem 0 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-}
-
-.sub {
-  margin: 0.2rem 0 0;
-  font-size: var(--text-sm);
-  color: var(--color-text3);
-}
-
-/* ── Tarjetas de métricas ── */
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.kpi {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
-  padding: 1rem 1.1rem;
-  background: var(--fin-blanco);
-  border: 1px solid var(--fin-durazno);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-soft);
-}
-
-.kpiDestacada {
-  background: var(--fin-acento);
-  border-color: var(--fin-acento);
-  color: #fff;
-
-  .kpiLabel,
-  .kpiNota { color: rgba(255, 255, 255, 0.85); }
-  .kpiIcon { background: rgba(255, 255, 255, 0.2); color: #fff; }
-  .kpiValor { color: #fff; }
-}
-
-.kpiHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.kpiLabel {
-  display: flex;
-  align-items: center;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text3);
-}
-
-.kpiIcon {
-  display: inline-flex;
+.page.cargando {
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--fin-durazno);
-  color: var(--fin-acento);
-}
-
-.kpiValor {
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text1);
-}
-
-.kpiNota {
-  font-size: var(--text-xs);
-  color: var(--color-text3);
+  flex-direction: row;
+  gap: 0.75rem;
+  min-height: 40vh;
+  color: var(--color-text2);
 }
 
 /* ── Gráficas ── */
@@ -130,15 +21,13 @@
 .card {
   min-width: 0;
   padding: 1.1rem 1.25rem;
-  background: var(--fin-blanco);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-soft);
 }
 
-.cardHead {
-  margin-bottom: 0.5rem;
-}
+.cardHead { margin-bottom: 0.5rem; }
 
 .cardTitle {
   margin: 0;
@@ -182,7 +71,7 @@
     white-space: nowrap;
   }
 
-  strong { font-variant-numeric: tabular-nums; }
+  strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
 }
 
 .swatch {
@@ -211,31 +100,29 @@
   gap: 0.4rem;
   padding: 1rem 1.1rem;
   text-align: left;
-  background: var(--fin-blanco);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-soft);
   cursor: pointer;
   font-family: inherit;
   color: var(--color-text1);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 
   &:hover {
-    border-color: var(--fin-acento);
+    border-color: var(--color-hover-border);
     box-shadow: var(--shadow-hover);
   }
+  &:active { scale: 0.99; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
 .seccionIcon {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--fin-durazno);
-  color: var(--fin-acento);
+  color: var(--color-text3);
+  transition: color var(--dur-fast) var(--ease-out);
 }
+.seccion:hover .seccionIcon { color: var(--color-accent-text); }
 
 .seccionTitle {
   margin: 0.25rem 0 0;
@@ -255,19 +142,16 @@
   padding-top: 0.25rem;
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--fin-acento);
+  color: var(--color-accent-text);
+
+  svg { vertical-align: -2px; }
 }
 
 /* ── Responsive ── */
-@media (max-width: 1100px) {
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 900px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {
   .page { padding: 1rem; }
-  .kpis { grid-template-columns: minmax(0, 1fr); }
 }

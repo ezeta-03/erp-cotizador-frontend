@@ -5,6 +5,7 @@ import DataTable from "../components/ui/DataTable";
 import { getLineasNegocio, guardarLineaNegocio } from "../api/cuentas";
 import Spinner from "./Spinner";
 import styles from "../pages/cuentas.module.scss";
+import ln from "./LineasNegocio.module.scss";
 
 
 // Catálogo editable de líneas de negocio (pestaña de Cuentas por pagar). Cada
@@ -43,16 +44,16 @@ export default function LineasNegocio({ showToast }) {
   };
   const alternar = (l) => ejecutar(() => guardarLineaNegocio(l.id, { activo: !l.activo }), l.activo ? `${l.nombre} desactivada` : `${l.nombre} activada`);
 
-  if (!lineas) return <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={16} /> Cargando líneas de negocio...</div>;
+  if (!lineas) return <div className={ln.cargando}><Spinner size={16} /> Cargando líneas de negocio...</div>;
 
   return (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      <p className={styles.sub} style={{ margin: 0 }}>
+    <div className={ln.wrap}>
+      <p className={`${styles.sub} ${ln.nota}`}>
         Los gastos de cada proveedor se reparten entre estas líneas según los porcentajes de su ficha (pestaña Proveedores).
         Se ven en el Flujo de Efectivo y en el Libro Mayor.
       </p>
-      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-        <input className={styles.buscar} style={{ marginLeft: 0, flex: "1 1 220px" }} placeholder="Nueva línea de negocio (p. ej. Outdoor)…"
+      <div className={ln.alta}>
+        <input className={`${styles.buscar} ${ln.campoNuevo}`} placeholder="Nueva línea de negocio (p. ej. Outdoor)…"
           value={nombre} onChange={(e) => setNombre(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && nombre.trim() && !ocupado && crear()} />
         <Button icon={Plus} disabled={!nombre.trim() || ocupado} onClick={crear}>Agregar</Button>
@@ -65,7 +66,7 @@ export default function LineasNegocio({ showToast }) {
             key: "nombre", label: "Línea de negocio",
             render: (l) => (
               <>
-                <strong style={{ fontWeight: 600 }}>{l.nombre}</strong>
+                <strong className={ln.nombre}>{l.nombre}</strong>
                 {!l.activo && <> <Badge tone="gray">Inactiva</Badge></>}
               </>
             ),

@@ -182,7 +182,7 @@ export default function ActividadClienteModal({ cliente, onClose }) {
                     <th>Vendedor</th>
                     <th>Productos</th>
                     <th>Fecha</th>
-                    <th>Total</th>
+                    <th className={styles.num}>Total</th>
                     <th>Estado</th>
                     <th></th>
                   </tr>
@@ -209,7 +209,7 @@ export default function ActividadClienteModal({ cliente, onClose }) {
                               day: "2-digit", month: "short", year: "numeric",
                             })}
                           </td>
-                          <td className={styles.tdTotal}>{fmt(c.total)}</td>
+                          <td className={`${styles.tdTotal} ${styles.num}`}>{fmt(c.total)}</td>
                           <td><EstadoBadge estado={c.estado} /></td>
                           <td>
                             <button
@@ -231,18 +231,18 @@ export default function ActividadClienteModal({ cliente, onClose }) {
                                   <thead>
                                     <tr>
                                       <th>Producto</th>
-                                      <th>Cantidad</th>
-                                      <th>Precio unit.</th>
-                                      <th>Subtotal</th>
+                                      <th className={styles.num}>Cantidad</th>
+                                      <th className={styles.num}>Precio unit.</th>
+                                      <th className={styles.num}>Subtotal</th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {c.items?.map((item) => (
                                       <tr key={item.id}>
                                         <td>{item.producto?.nombre || item.producto?.material || item.descripcion || "—"}</td>
-                                        <td>{item.cantidad}</td>
-                                        <td>{fmt(item.precio)}</td>
-                                        <td className={styles.detailSubtotal}>{fmt(item.subtotal)}</td>
+                                        <td className={styles.num}>{item.cantidad}</td>
+                                        <td className={styles.num}>{fmt(item.precio)}</td>
+                                        <td className={`${styles.detailSubtotal} ${styles.num}`}>{fmt(item.subtotal)}</td>
                                       </tr>
                                     ))}
                                   </tbody>

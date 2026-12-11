@@ -209,7 +209,7 @@ export default function Clientes() {
       {/* ── Vista tarjetas ── */}
       {vista === "cards" && (
         <>
-        <div style={{ marginBottom: "0.75rem" }}>
+        <div className={styles.toolbarGap}>
           <TableToolbar search={searchProps} filters={filterProps} />
         </div>
         <div className={styles.lista}>

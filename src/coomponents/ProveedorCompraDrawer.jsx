@@ -5,6 +5,7 @@ import { consultarDocumento } from "../api/comprobantes";
 import { getLineasNegocio, guardarProveedorCompra } from "../api/cuentas";
 import CategoriaGastoSelect from "./CategoriaGastoSelect";
 import styles from "../pages/cuentas.module.scss";
+import fd from "./finanzasDrawer.module.scss";
 
 const vacio = {
   tipoDocIdentidad: "RUC", ruc: "", razonSocial: "", nombreComercial: "", direccion: "", contacto: "", telefono: "", email: "",
@@ -91,9 +92,9 @@ export default function ProveedorCompraDrawer({ proveedor, categorias, onClose, 
         </>
       }
     >
-      <div style={{ display: "grid", gap: "0.9rem" }}>
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-end", flexWrap: "wrap" }}>
-          <div style={{ width: 150 }}>
+      <div className={fd.pilaMedia}>
+        <div className={fd.filaFinWrap2}>
+          <div className={fd.col150}>
             <Field as="select" label="Documento" value={f.tipoDocIdentidad}
               onChange={(e) => setF((p) => ({ ...p, tipoDocIdentidad: e.target.value, ruc: e.target.value === "NINGUNO" ? "" : p.ruc }))}>
               <option value="RUC">RUC</option>
@@ -103,7 +104,7 @@ export default function ProveedorCompraDrawer({ proveedor, categorias, onClose, 
           </div>
           {f.tipoDocIdentidad !== "NINGUNO" && (
             <>
-              <div style={{ flex: 1, minWidth: 140 }}>
+              <div className={fd.creceMin}>
                 <Field label={`N.° de ${f.tipoDocIdentidad}`} value={f.ruc} inputMode="numeric" maxLength={LARGO_DOC[f.tipoDocIdentidad]}
                   onChange={(e) => set("ruc", e.target.value.replace(/\D/g, ""))} required />
               </div>
@@ -113,7 +114,7 @@ export default function ProveedorCompraDrawer({ proveedor, categorias, onClose, 
           )}
         </div>
         {f.tipoDocIdentidad === "NINGUNO" && (
-          <p className={styles.sub} style={{ margin: 0 }}>Vendedor informal: solo se le podrán registrar notas de venta (gasto sin comprobante, no deducible).</p>
+          <p className={`${styles.sub} ${fd.sinMargen}`}>Vendedor informal: solo se le podrán registrar notas de venta (gasto sin comprobante, no deducible).</p>
         )}
         <Field label={f.tipoDocIdentidad === "RUC" ? "Razón social" : "Nombre"} value={f.razonSocial} onChange={(e) => set("razonSocial", e.target.value)} required />
         <Field label="Nombre comercial" value={f.nombreComercial} onChange={(e) => set("nombreComercial", e.target.value)} />
@@ -128,17 +129,17 @@ export default function ProveedorCompraDrawer({ proveedor, categorias, onClose, 
             actual={proveedor?.categoriaGasto}
             label="Categoría por defecto" hint="Se precarga al registrar sus documentos" />
         </div>
-        <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", fontSize: "var(--text-sm)" }}>
-          <input type="checkbox" checked={f.afectaComercializacion} onChange={(e) => set("afectaComercializacion", e.target.checked)} style={{ marginTop: 3 }} />
+        <label className={fd.casilla}>
+          <input type="checkbox" checked={f.afectaComercializacion} onChange={(e) => set("afectaComercializacion", e.target.checked)} />
           <span>
             Afecta la comercialización
-            <span className={styles.sub} style={{ display: "block" }}>
+            <span className={`${styles.sub} ${fd.bloque}`}>
               Marcado: su gasto es costo de venta (imprenta, materiales). Sin marcar: gasto operativo (luz, contador, alquiler). Solo se usa cuando el documento no tiene categoría.
             </span>
           </span>
         </label>
-        <div style={{ display: "grid", gap: "0.4rem" }}>
-          <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>Reparto por línea de negocio</span>
+        <div className={`${fd.cajaPila}`}>
+          <span className={fd.titulo}>Reparto por línea de negocio</span>
           {lineasVisibles.length ? (
             <>
               <div className={styles.grid2}>
@@ -148,7 +149,7 @@ export default function ProveedorCompraDrawer({ proveedor, categorias, onClose, 
                     onChange={(e) => setReparto((p) => ({ ...p, [l.id]: e.target.value }))} />
                 ))}
               </div>
-              <span className={styles.sub} style={{ color: repartoValido ? undefined : "var(--color-danger)" }}>
+              <span className={`${styles.sub} ${repartoValido ? "" : fd.peligro}`}>
                 {sumaReparto === 0
                   ? "Sin reparto: sus gastos van a \"Sin línea de negocio\" en el Flujo de Efectivo y el Libro Mayor."
                   : `Suma ${sumaReparto} %${repartoValido ? "" : " — debe sumar 100 %"}`}
@@ -179,7 +180,7 @@ export default function ProveedorCompraDrawer({ proveedor, categorias, onClose, 
           )}
         </div>
         {proveedor?.id && (
-          <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          <label className={fd.filaCheck}>
             <input type="checkbox" checked={f.activo} onChange={(e) => set("activo", e.target.checked)} /> Activo
           </label>
         )}

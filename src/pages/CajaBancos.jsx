@@ -79,7 +79,7 @@ export default function CajaBancos() {
 
   if (error) return <div className={styles.container}><p className={styles.error}>{error}</p></div>;
   if (!datos) return (
-    <div className={styles.container} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+    <div className={`${styles.container} ${styles.cargando}`}>
       <Spinner size={18} /> Cargando cuentas...
     </div>
   );
@@ -93,14 +93,13 @@ export default function CajaBancos() {
     const activa = c.id === seleccion;
     return (
       <div key={c.id} role="button" tabIndex={0} onClick={() => setSeleccion(c.id)} onKeyDown={(e) => e.key === "Enter" && setSeleccion(c.id)}
-        className={styles.kpi}
-        style={{ cursor: "pointer", outline: activa ? "2px solid var(--color-accent)" : "none", opacity: c.activo ? 1 : 0.6 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
-          <div style={{ minWidth: 0 }}>
-            <p className={styles.kpiLabel} style={{ textTransform: "none", letterSpacing: 0, fontSize: "var(--text-sm)", color: "var(--color-text)" }}>
+        className={`${styles.kpi} ${styles.kpiClic} ${activa ? styles.kpiActiva : ""} ${c.activo ? "" : styles.kpiInactiva}`}>
+        <div className={styles.kpiCabeza}>
+          <div className={styles.kpiTitulo}>
+            <p className={`${styles.kpiLabel} ${styles.kpiNombre}`}>
               <strong>{c.nombre}</strong>
             </p>
-            <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.25rem" }}>
+            <div className={styles.etiquetas}>
               <Badge tone={TONO_TIPO[c.tipo]}>{TIPO_CUENTA_LABEL[c.tipo]}</Badge>
               <Badge tone="gray">{c.moneda === "USD" ? "Dólares" : "Soles"}</Badge>
               {!c.activo && <Badge tone="gray">Inactiva</Badge>}
@@ -108,7 +107,7 @@ export default function CajaBancos() {
           </div>
           <Button size="sm" variant="ghost" icon={Pencil} aria-label={`Editar ${c.nombre}`} onClick={(e) => { e.stopPropagation(); abrir(c); }} />
         </div>
-        <p className={styles.kpiValor} style={{ marginTop: "0.5rem", color: c.saldo < 0 ? "var(--color-danger)" : undefined }}>{monto(c.saldo, c.moneda)}</p>
+        <p className={`${styles.kpiValor} ${styles.kpiSaldo} ${c.saldo < 0 ? styles.kpiSaldoNeg : ""}`}>{monto(c.saldo, c.moneda)}</p>
         <p className={styles.kpiNota}>
           {[c.banco, c.numero].filter(Boolean).join(" · ") || "—"}
         </p>
@@ -126,8 +125,8 @@ export default function CajaBancos() {
       </>
     ) },
     { key: "tercero", label: "Cliente / proveedor", render: (m) => m.tercero || "—" },
-    { key: "ingreso", label: "Ingreso", align: "right", render: (m) => (m.ingreso ? <span style={{ color: "var(--color-success)" }}>{M(m.ingreso)}</span> : <span className={styles.sub}>—</span>) },
-    { key: "egreso", label: "Egreso", align: "right", render: (m) => (m.egreso ? <span style={{ color: "var(--color-danger)" }}>{M(m.egreso)}</span> : <span className={styles.sub}>—</span>) },
+    { key: "ingreso", label: "Ingreso", align: "right", render: (m) => (m.ingreso ? <span className={styles.ingreso}>{M(m.ingreso)}</span> : <span className={styles.sub}>—</span>) },
+    { key: "egreso", label: "Egreso", align: "right", render: (m) => (m.egreso ? <span className={styles.egreso}>{M(m.egreso)}</span> : <span className={styles.sub}>—</span>) },
     { key: "saldo", label: "Saldo", align: "right", render: (m) => <strong>{M(m.saldo)}</strong> },
   ];
 
@@ -151,8 +150,8 @@ export default function CajaBancos() {
         </div>
 
         {datos.cuentas.length === 0 ? (
-          <div className={styles.kpi} style={{ textAlign: "center", padding: "2rem" }}>
-            <p style={{ margin: 0 }}><strong>Aún no hay cuentas.</strong></p>
+          <div className={`${styles.kpi} ${styles.kpiVacio}`}>
+            <p className={styles.sinMargen}><strong>Aún no hay cuentas.</strong></p>
             <p className={styles.sub}>Crea tus bancos, la caja y la cuenta de detracciones del Banco de la Nación con su saldo a una fecha.
               Desde entonces cada cobro y pago se registrará en una de ellas.</p>
             <Button icon={Plus} onClick={() => abrir({})}>Crear la primera cuenta</Button>
@@ -165,36 +164,36 @@ export default function CajaBancos() {
                   valor={monto(total, moneda)} nota={`${activas.filter((c) => c.moneda === moneda).length} cuenta(s) activa(s)`} icono={<Wallet size={16} />} />
               ))}
             </div>
-            <div style={{ maxWidth: 520, marginBottom: "1.25rem" }}>
+            <div className={styles.cajaGrafica}>
               <TarjetaGrafica titulo="Saldo por cuenta" sub="Cuentas activas en soles">
                 <DonaSaldos items={activas.filter((c) => c.moneda === "PEN" && (c.saldo || 0) > 0).map((c) => ({ name: c.nombre, value: c.saldo }))} />
               </TarjetaGrafica>
             </div>
             <div className={styles.kpis}>{activas.map(tarjeta)}</div>
             {inactivas.length > 0 && (
-              <details style={{ marginBottom: "1rem" }}>
-                <summary className={styles.sub} style={{ cursor: "pointer" }}>Cuentas inactivas ({inactivas.length})</summary>
-                <div className={styles.kpis} style={{ marginTop: "0.75rem" }}>{inactivas.map(tarjeta)}</div>
+              <details className={styles.detallesBloque}>
+                <summary className={`${styles.sub} ${styles.sumario}`}>Cuentas inactivas ({inactivas.length})</summary>
+                <div className={`${styles.kpis} ${styles.kpisSueltos}`}>{inactivas.map(tarjeta)}</div>
               </details>
             )}
 
             {actual && (
               <>
-                <div className={styles.tabs} style={{ alignItems: "center" }}>
-                  <strong style={{ marginRight: "auto" }}>Movimientos de {actual.nombre}</strong>
-                  <input type="date" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} aria-label="Desde" title="Desde"
+                <div className={styles.tabs}>
+                  <strong className={styles.empuja}>Movimientos de {actual.nombre}</strong>
+                  <input type="date" className={`${styles.buscar} ${styles.campoFiltro}`} aria-label="Desde" title="Desde"
                     value={rango.desde} max={rango.hasta || undefined} onChange={(e) => setRango((r) => ({ ...r, desde: e.target.value }))} />
-                  <input type="date" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} aria-label="Hasta" title="Hasta"
+                  <input type="date" className={`${styles.buscar} ${styles.campoFiltro}`} aria-label="Hasta" title="Hasta"
                     value={rango.hasta} min={rango.desde || undefined} onChange={(e) => setRango((r) => ({ ...r, hasta: e.target.value }))} />
                 </div>
                 {!movs ? (
-                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={16} /> Cargando movimientos...</div>
+                  <div className={styles.cargando}><Spinner size={16} /> Cargando movimientos...</div>
                 ) : (
                   <>
-                    <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", fontSize: "var(--text-sm)", marginBottom: "0.75rem" }}>
+                    <div className={styles.resumenRango}>
                       <span>Saldo anterior: <strong>{M(movs.saldoAnterior ?? 0)}</strong></span>
-                      <span style={{ color: "var(--color-success)" }}><ArrowDownLeft size={14} /> Ingresos {M(ingresosRango)}</span>
-                      <span style={{ color: "var(--color-danger)" }}><ArrowUpRight size={14} /> Egresos {M(egresosRango)}</span>
+                      <span className={styles.ingreso}><ArrowDownLeft size={14} /> Ingresos {M(ingresosRango)}</span>
+                      <span className={styles.egreso}><ArrowUpRight size={14} /> Egresos {M(egresosRango)}</span>
                       <span>Saldo final: <strong>{M(movs.saldoFinal ?? actual.saldo)}</strong></span>
                     </div>
                     <Table columns={columnas} rowKey="clave"
@@ -220,7 +219,7 @@ export default function CajaBancos() {
           </>
         }
       >
-        <div style={{ display: "grid", gap: "0.9rem" }}>
+        <div className={styles.pila}>
           <Field label="Nombre" value={form.nombre} placeholder="Ej. BCP Soles, Caja chica, BN Detracciones" onChange={(e) => set("nombre", e.target.value)} required />
           <div className={styles.grid2}>
             <Field as="select" label="Tipo" value={form.tipo} onChange={(e) => set("tipo", e.target.value)}>
@@ -245,7 +244,7 @@ export default function CajaBancos() {
               hint="Solo cuentan los cobros y pagos desde esta fecha" onChange={(e) => set("fechaSaldoInicial", e.target.value)} />
           </div>
           {editar?.id && (
-            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            <label className={styles.filaCheck}>
               <input type="checkbox" checked={form.activo} onChange={(e) => set("activo", e.target.checked)} /> Activa (se puede elegir al cobrar y pagar)
             </label>
           )}

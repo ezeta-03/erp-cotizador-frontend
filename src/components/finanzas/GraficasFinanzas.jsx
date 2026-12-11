@@ -6,15 +6,15 @@ import { DONA, FIN, RAMPA } from "./paleta";
 import styles from "./finanzas.module.scss";
 
 const tooltipStyle = {
-  background: "#ffffff",
-  border: `1px solid ${FIN.durazno}`,
-  borderRadius: 8,
-  fontSize: 12,
-  boxShadow: "0 4px 16px -6px rgba(22,26,31,0.15)",
+  background: "var(--color-surface)",
+  border: "1px solid var(--color-border)",
+  borderRadius: "var(--radius-md)",
+  fontSize: "var(--text-xs)",
+  boxShadow: "var(--shadow-soft)",
 };
 const ejes = { tick: { fill: FIN.tenue, fontSize: 11 }, axisLine: false, tickLine: false };
 
-/** Entradas (naranja) frente a salidas (durazno) por mes. data: [{ mes, entradas, salidas }] */
+/** Entradas (acento) frente a salidas (petróleo) por mes. data: [{ mes, entradas, salidas }] */
 export function EntradasSalidas({ data = [], moneda = "PEN" }) {
   if (!data.length) return <p className={styles.vacio}>Sin movimientos en el periodo</p>;
   const fmt = (v) => monto(v, moneda);
@@ -24,9 +24,9 @@ export function EntradasSalidas({ data = [], moneda = "PEN" }) {
         <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="mes" tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
         <YAxis tickFormatter={(v) => solesCompacto(v)} width={70} {...ejes} />
-        <Tooltip formatter={fmt} contentStyle={tooltipStyle} cursor={{ fill: "rgba(246,103,30,0.06)" }} />
+        <Tooltip formatter={fmt} contentStyle={tooltipStyle} cursor={{ fill: FIN.cursor }} />
         <Bar dataKey="entradas" name="Entradas" fill={FIN.acento} radius={[6, 6, 0, 0]} maxBarSize={30} />
-        <Bar dataKey="salidas" name="Salidas" fill={FIN.durazno} stroke={FIN.acento} strokeWidth={1} radius={[6, 6, 0, 0]} maxBarSize={30} />
+        <Bar dataKey="salidas" name="Salidas" fill={FIN.secundario} radius={[6, 6, 0, 0]} maxBarSize={30} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -41,7 +41,7 @@ export function BarrasGrupos({ data = [], moneda = "PEN" }) {
         <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="nombre" tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
         <YAxis tickFormatter={(v) => solesCompacto(v)} width={70} {...ejes} />
-        <Tooltip formatter={(v) => monto(v, moneda)} contentStyle={tooltipStyle} cursor={{ fill: "rgba(246,103,30,0.06)" }} />
+        <Tooltip formatter={(v) => monto(v, moneda)} contentStyle={tooltipStyle} cursor={{ fill: FIN.cursor }} />
         <Bar dataKey="valor" radius={[6, 6, 0, 0]} maxBarSize={48}>
           {data.map((d, i) => <Cell key={d.nombre} fill={DONA[i % DONA.length]} />)}
         </Bar>
@@ -84,7 +84,7 @@ export function BarrasAntiguedad({ data = [], moneda = "PEN" }) {
         <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" horizontal={false} />
         <XAxis type="number" tickFormatter={(v) => solesCompacto(v)} {...ejes} />
         <YAxis type="category" dataKey="tramo" width={100} tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
-        <Tooltip formatter={(v) => monto(v, moneda)} contentStyle={tooltipStyle} cursor={{ fill: "rgba(246,103,30,0.06)" }} />
+        <Tooltip formatter={(v) => monto(v, moneda)} contentStyle={tooltipStyle} cursor={{ fill: FIN.cursor }} />
         <Bar dataKey="monto" radius={[0, 6, 6, 0]} maxBarSize={22}>
           {data.map((d, i) => <Cell key={d.tramo} fill={RAMPA[i % RAMPA.length]} />)}
         </Bar>

@@ -12,6 +12,7 @@ import NuevaFacturaDrawer from "./NuevaFacturaDrawer";
 import PagosDrawer from "./PagosDrawer";
 import ComprobanteExternoDrawer from "./ComprobanteExternoDrawer";
 import { TONO_COBRO } from "../constants/estados";
+import fd from "./finanzasDrawer.module.scss";
 
 const TONO_VALIDEZ = { ACEPTADO: "green", "NO EXISTE": "orange", ANULADO: "red" };
 
@@ -25,12 +26,6 @@ const FILTROS_COBRO = [
   ["VENCIDOS", "Vencidos", (c) => c.cobro?.estado === "VENCIDO"],
   ["PAGADOS", "Pagados", (c) => c.cobro?.estado === "PAGADO"],
 ];
-const chip = (activo) => ({
-  padding: "0.3rem 0.75rem", borderRadius: 999, cursor: "pointer", fontSize: "var(--text-xs)",
-  border: `1px solid ${activo ? "var(--color-accent)" : "var(--color-border)"}`,
-  background: activo ? "var(--color-accent)" : "var(--color-surface)",
-  color: activo ? "var(--color-on-accent)" : "var(--color-text2)",
-});
 const fechaCorta = (iso) => iso.split("-").reverse().join("/");
 
 const mensajeError = (err, porDefecto) => err.response?.data?.message || porDefecto;
@@ -112,7 +107,7 @@ export default function Comprobantes({ comprobantes, onActualizado, showToast })
     { key: "cliente", label: "Cliente", render: (c) => (
       <>
         {c.clienteNombre}
-        <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+        <div className={fd.nota}>
           {c.clienteTipoDoc === "6" ? "RUC" : c.clienteTipoDoc === "1" ? "DNI" : "Doc."} {c.clienteNumDoc}
         </div>
       </>
@@ -121,7 +116,7 @@ export default function Comprobantes({ comprobantes, onActualizado, showToast })
       <>
         {monto(c.total, c.moneda)}
         {c.moneda === "USD" && c.tipoCambio && (
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>TC {c.tipoCambio}</div>
+          <div className={fd.nota}>TC {c.tipoCambio}</div>
         )}
       </>
     ) },
@@ -129,14 +124,14 @@ export default function Comprobantes({ comprobantes, onActualizado, showToast })
       <>
         <Badge tone={TONO_ESTADO[c.estado]} dot>{c.estado}</Badge>
         {c.sunatMensaje && (
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)", maxWidth: 260 }}>{c.sunatMensaje}</div>
+          <div className={fd.notaAcotada}>{c.sunatMensaje}</div>
         )}
         {c.validacionSunat && (
-          <div style={{ marginTop: "0.25rem" }}>
+          <div className={fd.sepFina}>
             <Badge tone={TONO_VALIDEZ[c.validacionSunat.estadoComprobante] ?? "gray"}>
               Consulta: {c.validacionSunat.estadoComprobante}
             </Badge>
-            <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+            <div className={fd.nota}>
               {new Date(c.validadoAt).toLocaleString("es-PE")}
             </div>
           </div>
@@ -146,28 +141,28 @@ export default function Comprobantes({ comprobantes, onActualizado, showToast })
     { key: "cobro", label: <>Cobro<Ayuda concepto="columnaCobro" /></>, render: (c) => (
       <>
         {c.cobro && <Badge tone={TONO_COBRO[c.cobro.estado]}>{c.cobro.estado}</Badge>}
-        <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+        <div className={fd.nota}>
           {c.formaPago === "CREDITO" ? "Crédito" : "Contado"}
           {c.cobro && !["PAGADO", "ANULADO"].includes(c.cobro.estado) && <> · saldo {monto(c.cobro.saldo, c.moneda)}</>}
         </div>
         {c.cobro?.proximoVencimiento && !["PAGADO", "ANULADO"].includes(c.cobro.estado) && (
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>Vence {fechaCorta(c.cobro.proximoVencimiento)}</div>
+          <div className={fd.nota}>Vence {fechaCorta(c.cobro.proximoVencimiento)}</div>
         )}
         {c.detraccionMonto > 0 && (
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+          <div className={fd.nota}>
             Detracción {soles(c.detraccionMonto)}{c.cobro?.saldoDetraccion > 0 ? " (por depositar)" : ""}
           </div>
         )}
         {c.agenteRetencion && (
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>Agente de retención (3%)</div>
+          <div className={fd.nota}>Agente de retención (3%)</div>
         )}
         {c.correoEnviadoA && (
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>✉ {c.correoEnviadoA}</div>
+          <div className={fd.nota}>✉ {c.correoEnviadoA}</div>
         )}
       </>
     ) },
     { key: "acciones", label: "Acciones", render: (c) => (
-      <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+      <div className={fd.etiquetas}>
         {c.origen !== "EXTERNO" && (
           <>
             <Button size="sm" variant="ghost" icon={FileText} disabled={c.estado !== "ACEPTADO"} onClick={() => descargar(c, "pdf")}>PDF</Button>
@@ -214,16 +209,16 @@ export default function Comprobantes({ comprobantes, onActualizado, showToast })
 
   return (
     <>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
-        <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
+      <div className={fd.filaEntreWrap}>
+        <div className={fd.filaWrapChica}>
           {FILTROS_COBRO.map(([k, label]) => (
-            <button key={k} type="button" style={chip(filtroCobro === k)} onClick={() => setFiltroCobro(k)}>{label}</button>
+            <button key={k} type="button" className={`${fd.chip} ${filtroCobro === k ? fd.chipActivo : ""}`} onClick={() => setFiltroCobro(k)}>{label}</button>
           ))}
-          <span style={{ fontSize: "var(--text-sm)", color: "var(--color-text3)" }}>
+          <span className={`${fd.texto} ${fd.tenue}`}>
             Por cobrar: <strong>{Object.keys(porCobrar).length ? Object.entries(porCobrar).map(([m, v]) => monto(v, m)).join(" · ") : soles(0)}</strong>
           </span>
         </div>
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+        <div className={fd.etiquetasGrandes}>
           <Button variant="secondary" icon={FileUp} onClick={() => setExternoAbierto(true)}>Registrar comprobante SOL</Button>
           <Button icon={Plus} onClick={() => setNuevaAbierta(true)}>Nueva factura / boleta</Button>
         </div>

@@ -27,7 +27,7 @@
 }
 
 .tabActive {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   border-bottom-color: var(--color-accent);
 }
 
@@ -72,7 +72,7 @@
   font-family: inherit;
   outline: none;
 
-  &:focus { border-color: var(--color-accent); }
+  &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-focus-ring); }
 }
 
 /* ── Buscador ── */
@@ -100,10 +100,10 @@
   font-family: inherit;
   width: 260px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-fast) var(--ease-out);
 
   &::placeholder { color: var(--color-text2); }
-  &:focus { border-color: var(--color-accent); }
+  &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-focus-ring); }
 }
 
 .searchClear {
@@ -156,17 +156,16 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   z-index: $z-modal;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn var(--dur-base) var(--ease-out);
 }
 
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 .formModal {
   background: var(--color-surface);
@@ -178,13 +177,9 @@
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-modal);
-  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideUp var(--dur-base) var(--ease-out);
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(16px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0)    scale(1);    }
-}
 
 .formHeader {
   display: flex;
@@ -255,7 +250,7 @@
     font-family: inherit;
     outline: none;
 
-    &:focus { border-color: var(--color-accent); }
+    &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-focus-ring); }
   }
 }
 
@@ -273,7 +268,7 @@
   transition: $transition-fast;
 
   &:hover:not(:disabled) { color: var(--color-danger); border-color: var(--color-danger); }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .btnAgregarLinea {
@@ -291,7 +286,7 @@
   cursor: pointer;
   transition: $transition-fast;
 
-  &:hover { color: var(--color-accent); border-color: var(--color-accent); }
+  &:hover { color: var(--color-accent-text); border-color: var(--color-accent); }
 }
 
 .formActions {
@@ -378,7 +373,7 @@
   border-color: var(--color-accent);
   color: var(--color-on-accent);
 
-  .catCount { color: rgba(255, 255, 255, 0.8); }
+  .catCount { color: var(--color-on-accent); }
 }
 
 .catCount {
@@ -508,3 +503,21 @@
   background: var(--badge-yellow-bg);
   color: var(--badge-yellow-text);
 }
+
+/* ── Foco y press consistentes ── */
+.tab, .btnQuitarLinea, .btnAgregarLinea, .pickerTrigger, .catChip, .pickerItem, .searchClear {
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
+.btnQuitarLinea, .btnAgregarLinea, .catChip, .pickerItem {
+  &:active:not(:disabled) { scale: 0.97; }
+}
+
+.formModalMd { max-width: 560px; }
+.formModalLg { max-width: 640px; }
+.mrAuto { margin-right: auto; }
+.btnNoWrap { white-space: nowrap; }
+.provLinea { font-size: var(--text-xs); white-space: nowrap; }
+.btnMini { font-size: var(--text-xs); padding: 0.1rem 0.3rem; height: auto; }
+.btnMiniWarn { color: var(--color-warning); }
+.btnMiniBlock { display: block; }
+.stockFalta { color: var(--color-danger); }

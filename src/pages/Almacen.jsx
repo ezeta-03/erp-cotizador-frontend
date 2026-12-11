@@ -168,7 +168,7 @@ function ItemPickerModal({ items, tipo, onSelect, onConfirmMultiple, onClose, on
 
   return (
     <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={styles.formModal} style={{ maxWidth: 560 }}>
+      <div className={`${styles.formModal} ${styles.formModalMd}`}>
         <div className={styles.formHeader}>
           <h2 className={styles.formTitle}>{multi ? "Agregar ítems" : "Selecciona un ítem"}</h2>
           <button className={styles.btnClose} onClick={onClose}><X size={18} /></button>
@@ -258,7 +258,7 @@ function ItemPickerModal({ items, tipo, onSelect, onConfirmMultiple, onClose, on
 
         {multi && (
           <div className={styles.formActions}>
-            <span className={styles.finCalculado} style={{ marginRight: "auto" }}>
+            <span className={`${styles.finCalculado} ${styles.mrAuto}`}>
               {seleccionados.size} ítem{seleccionados.size !== 1 ? "s" : ""} seleccionado{seleccionados.size !== 1 ? "s" : ""}
             </span>
             <button type="button" className={styles.btnOutline} onClick={onClose}>Cancelar</button>
@@ -577,7 +577,7 @@ function OrdenFormModal({ items, clientes, proyectoOptions, soloSalida, tipoFijo
 
   return (
     <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onCancel()}>
-      <div className={styles.formModal} style={{ maxWidth: 640 }}>
+      <div className={`${styles.formModal} ${styles.formModalLg}`}>
         <div className={styles.formHeader}>
           <h2 className={styles.formTitle}>{tipoFijo === "ENTRADA" ? "Registrar entrada" : "Nueva orden de almacén"}</h2>
           <button className={styles.btnClose} onClick={onCancel}><X size={18} /></button>
@@ -1020,10 +1020,9 @@ export default function Almacen() {
             {
               key: "proveedores", label: "Proveedores propuestos", width: "200px",
               render: (i) => (
-                <button type="button" className={dt.actBtn} disabled={!puedeOperar}
+                <button type="button" className={`${dt.actBtn} ${styles.btnNoWrap}`} disabled={!puedeOperar}
                   title={(i.proveedores || []).map((p) => `${p.proveedor.razonSocial}: ${fmtMonto(p.precio, p.moneda)}`).join("\n") || i.proveedorNombre || "Sin proveedores propuestos"}
-                  onClick={() => setItemProveedores(i)}
-                  style={{ whiteSpace: "nowrap" }}>
+                  onClick={() => setItemProveedores(i)}>
                   <Users size={14} />
                   <span style={{ color: (i.proveedores?.length || 0) < PROPUESTOS ? "var(--color-warning)" : undefined }}>
                     {i.proveedores?.length || 0}/{PROPUESTOS}
@@ -1103,7 +1102,7 @@ export default function Almacen() {
                 <>
                   {s.cantidad} {s.item?.unidad}
                   {s.estado === "PENDIENTE" && s.item && s.item.stockActual < s.cantidad && (
-                    <div className={styles.finCalculado} style={{ color: "var(--color-danger)" }}>Stock: {s.item.stockActual}</div>
+                    <div className={`${styles.finCalculado} ${styles.stockFalta}`}>Stock: {s.item.stockActual}</div>
                   )}
                 </>
               ),
@@ -1122,19 +1121,17 @@ export default function Almacen() {
               render: (s) => (
                 <>
                   {(s.item?.proveedores || []).map((p) => (
-                    <div key={p.proveedorId} style={{ fontSize: "var(--text-xs)", whiteSpace: "nowrap" }}>
+                    <div key={p.proveedorId} className={styles.provLinea}>
                       {p.proveedor.razonSocial} · <strong>{fmtMonto(p.precio, p.moneda)}</strong>
                     </div>
                   ))}
                   {(s.item?.proveedores?.length || 0) < PROPUESTOS && (
-                    <button type="button" className={dt.actBtn} onClick={() => setItemProveedores(items.find((i) => i.id === s.item.id) || s.item)}
-                      style={{ fontSize: "var(--text-xs)", color: "var(--color-warning)", padding: "0.1rem 0.3rem", height: "auto" }}>
+                    <button type="button" className={`${dt.actBtn} ${styles.btnMini} ${styles.btnMiniWarn}`} onClick={() => setItemProveedores(items.find((i) => i.id === s.item.id) || s.item)}>
                       {s.item?.proveedores?.length || 0}/{PROPUESTOS} propuestos · completar
                     </button>
                   )}
                   {ocEnCurso(s).map((o) => (
-                    <button key={o.id} type="button" className={dt.actBtn} onClick={() => setOrdenCompra({ ordenId: o.id })}
-                      style={{ fontSize: "var(--text-xs)", padding: "0.1rem 0.3rem", height: "auto", display: "block" }}>
+                    <button key={o.id} type="button" className={`${dt.actBtn} ${styles.btnMini} ${styles.btnMiniBlock}`} onClick={() => setOrdenCompra({ ordenId: o.id })}>
                       {o.numero} · {ESTADO_OC[o.estado]?.[0] || o.estado}
                     </button>
                   ))}

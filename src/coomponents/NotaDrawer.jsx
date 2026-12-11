@@ -4,14 +4,10 @@ import { Button, Drawer, Field } from "../components/ui";
 import { emitirNota, getComprobante, getOpcionesComprobante } from "../api/comprobantes";
 import { IGV_RATE } from "../config/negocio";
 import { monto } from "../utils/formato";
+import fd from "./finanzasDrawer.module.scss";
 
 const UNIDADES = [["NIU", "Unidad"], ["ZZ", "Servicio"], ["MTK", "m²"], ["MTR", "Metro"], ["KGM", "Kg"]];
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
-const celda = { padding: "0.25rem", verticalAlign: "top" };
-const inputCelda = {
-  width: "100%", padding: "0.4rem", border: "1px solid var(--color-input-border)",
-  borderRadius: 6, background: "var(--color-input-bg)", font: "inherit",
-};
 
 // Nota de crédito (anulación total, devolución, descuento) o de débito
 // (intereses, aumento de valor, penalidades) sobre una factura o boleta.
@@ -101,8 +97,8 @@ export default function NotaDrawer({ nota, onClose, onEmitida, showToast }) {
       }
     >
       {!ref ? <p>{error || "Cargando…"}</p> : (
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "1rem" }}>
-          <div style={{ fontSize: "var(--text-sm)", color: "var(--color-text3)" }}>
+        <div className={fd.pilaUna}>
+          <div className={`${fd.texto} ${fd.tenue}`}>
             Comprobante por {monto(ref.total, ref.moneda)}
             {esCredito && yaAcreditado > 0 && <> · ya acreditado {monto(yaAcreditado, ref.moneda)} · disponible {monto(r2(ref.total - yaAcreditado), ref.moneda)}</>}
           </div>
@@ -116,37 +112,37 @@ export default function NotaDrawer({ nota, onClose, onEmitida, showToast }) {
           <Field label="Sustento (aparece en la nota)" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
 
           {total ? (
-            <div style={{ padding: "0.75rem", background: "var(--color-input-bg)", borderRadius: 8 }}>
+            <div className={fd.cajaResumen}>
               Anula el comprobante completo: se copian sus {ref.items.length} ítems por {monto(ref.total, ref.moneda)}.
             </div>
           ) : (
             <div>
               <strong>Ítems de la nota</strong>
-              <span style={{ color: "var(--color-text3)", fontSize: "var(--text-xs)" }}>
+              <span className={fd.enlineaTenue}>
                 {" "}— {esCredito ? "deja solo lo devuelto o descontado, con su valor sin IGV" : "el cargo adicional, valor sin IGV"}
               </span>
-              <table style={{ width: "100%", minWidth: 0, borderCollapse: "collapse", marginTop: "0.5rem" }}>
+              <table className={fd.tablaItems}>
                 <thead>
-                  <tr style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)", textAlign: "left" }}>
-                    <th style={{ ...celda, width: 70 }}>Cant.</th>
-                    <th style={{ ...celda, width: 95 }}>Unidad</th>
-                    <th style={celda}>Descripción</th>
-                    <th style={{ ...celda, width: 90 }}>V. unit.</th>
-                    <th style={{ ...celda, width: 32 }} />
+                  <tr>
+                    <th className={fd.col70}>Cant.</th>
+                    <th className={fd.col95}>Unidad</th>
+                    <th>Descripción</th>
+                    <th className={fd.col90}>V. unit.</th>
+                    <th className={fd.col32} />
                   </tr>
                 </thead>
                 <tbody>
                   {items.map((it, i) => (
                     <tr key={i}>
-                      <td style={celda}><input style={inputCelda} type="number" min="0" step="any" value={it.cantidad} onChange={(e) => cambiarItem(i, "cantidad", e.target.value)} /></td>
-                      <td style={celda}>
-                        <select style={inputCelda} value={it.unidad} onChange={(e) => cambiarItem(i, "unidad", e.target.value)}>
+                      <td><input className={fd.inputCelda} type="number" min="0" step="any" value={it.cantidad} onChange={(e) => cambiarItem(i, "cantidad", e.target.value)} /></td>
+                      <td>
+                        <select className={fd.inputCelda} value={it.unidad} onChange={(e) => cambiarItem(i, "unidad", e.target.value)}>
                           {UNIDADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                       </td>
-                      <td style={celda}><textarea style={{ ...inputCelda, resize: "vertical" }} rows={2} value={it.descripcion} onChange={(e) => cambiarItem(i, "descripcion", e.target.value)} /></td>
-                      <td style={celda}><input style={inputCelda} type="number" min="0" step="any" value={it.valorUnitario} onChange={(e) => cambiarItem(i, "valorUnitario", e.target.value)} /></td>
-                      <td style={celda}>
+                      <td><textarea className={`${fd.inputCelda} ${fd.areaCelda}`} rows={2} value={it.descripcion} onChange={(e) => cambiarItem(i, "descripcion", e.target.value)} /></td>
+                      <td><input className={fd.inputCelda} type="number" min="0" step="any" value={it.valorUnitario} onChange={(e) => cambiarItem(i, "valorUnitario", e.target.value)} /></td>
+                      <td>
                         <Button size="sm" variant="ghost" icon={Trash2} aria-label="Quitar ítem" disabled={items.length === 1}
                           onClick={() => setItems((p) => p.filter((_, j) => j !== i))} />
                       </td>
@@ -156,15 +152,15 @@ export default function NotaDrawer({ nota, onClose, onEmitida, showToast }) {
               </table>
               <Button size="sm" variant="ghost" icon={Plus}
                 onClick={() => setItems((p) => [...p, { cantidad: "1", unidad: "ZZ", descripcion: "", valorUnitario: "" }])}>Agregar ítem</Button>
-              <div style={{ display: "grid", gap: "0.25rem", padding: "0.75rem", background: "var(--color-input-bg)", borderRadius: 8, marginTop: "0.5rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }}><span>Valor venta</span><span>{monto(totales.valorVenta, ref.moneda)}</span></div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}><span>IGV</span><span>{monto(totales.igv, ref.moneda)}</span></div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}><span>Total de la nota</span><span>{monto(totales.total, ref.moneda)}</span></div>
+              <div className={`${fd.cajaResumen} ${fd.sepArriba}`}>
+                <div className={fd.filaEntre}><span>Valor venta</span><span>{monto(totales.valorVenta, ref.moneda)}</span></div>
+                <div className={fd.filaEntre}><span>IGV</span><span>{monto(totales.igv, ref.moneda)}</span></div>
+                <div className={`${fd.filaEntre} ${fd.totalFuerte}`}><span>Total de la nota</span><span>{monto(totales.total, ref.moneda)}</span></div>
               </div>
             </div>
           )}
 
-          {error && <div style={{ color: "var(--badge-red-text)", background: "var(--color-danger-bg)", padding: "0.5rem 0.75rem", borderRadius: 6 }}>{error}</div>}
+          {error && <div className={`${fd.aviso} ${fd.avisoError}`}>{error}</div>}
         </div>
       )}
     </Drawer>

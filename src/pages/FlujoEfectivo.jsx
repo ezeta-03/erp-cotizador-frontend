@@ -30,17 +30,6 @@ const num = (v) => (v ? Number(v).toLocaleString("es-PE", { minimumFractionDigit
 // Saldos: null = en blanco (cuenta sin saldo inicial a esa fecha); 0 se muestra como 0.00.
 const saldo = (v) => (v === null || v === undefined ? "" : Number(v).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const pct = (v) => `${Number(v || 0).toFixed(1)} %`;
-const chip = (activo) => ({
-  padding: "0.3rem 0.75rem", borderRadius: 999, cursor: "pointer", fontSize: "var(--text-xs)",
-  border: `1px solid ${activo ? "var(--color-accent)" : "var(--color-border)"}`,
-  background: activo ? "var(--color-accent)" : "var(--color-surface)",
-  color: activo ? "var(--color-on-accent)" : "var(--color-text2)",
-});
-
-const celda = { padding: "0.45rem 0.6rem", borderBottom: "1px solid var(--color-border)", fontSize: "var(--text-sm)", whiteSpace: "nowrap" };
-const numerica = { ...celda, textAlign: "right", fontVariantNumeric: "tabular-nums" };
-const primera = { ...celda, position: "sticky", left: 0, background: "var(--color-surface)", zIndex: 1, whiteSpace: "normal", minWidth: 220, maxWidth: 320 };
-
 // Tabla de un bloque (entradas, salidas o líneas): una columna por mes, total y %.
 // Las filas con detalle (cliente o proveedor) se despliegan con un clic.
 function TablaFlujo({ datos, meses, titulo, color, conDetalle = true }) {
@@ -53,19 +42,19 @@ function TablaFlujo({ datos, meses, titulo, color, conDetalle = true }) {
   });
 
   return (
-    <div style={{ border: "1px solid var(--color-border)", borderRadius: 10, overflowX: "auto", background: "var(--color-surface)", marginBottom: "1.25rem" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+    <div className={styles.tablaWrap}>
+      <table className={styles.tc}>
         <thead>
           <tr>
-            <th style={{ ...primera, color, fontSize: "var(--text-xs)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{titulo}</th>
-            {meses.map((m) => <th key={m.clave} style={{ ...numerica, fontSize: "var(--text-xs)", color: "var(--color-text3)", fontWeight: 600 }}>{m.etiqueta}</th>)}
-            <th style={{ ...numerica, fontSize: "var(--text-xs)", color: "var(--color-text3)", fontWeight: 600 }}>Total</th>
-            <th style={{ ...numerica, fontSize: "var(--text-xs)", color: "var(--color-text3)", fontWeight: 600 }}>%</th>
+            <th className={styles.tcPrimera} style={{ color }}>{titulo}</th>
+            {meses.map((m) => <th key={m.clave} className={styles.tcNum}>{m.etiqueta}</th>)}
+            <th className={styles.tcNum}>Total</th>
+            <th className={styles.tcNum}>%</th>
           </tr>
         </thead>
         <tbody>
           {datos.filas.length === 0 && (
-            <tr><td colSpan={meses.length + 3} style={{ ...celda, color: "var(--color-text3)" }}>Sin movimientos en el periodo</td></tr>
+            <tr><td colSpan={meses.length + 3} className={styles.tcVacio}>Sin movimientos en el periodo</td></tr>
           )}
           {datos.filas.map((f) => {
             const desplegable = conDetalle && f.detalle?.length > 0;
@@ -73,35 +62,34 @@ function TablaFlujo({ datos, meses, titulo, color, conDetalle = true }) {
             return (
               <Fragment key={f.clave}>
                 <tr>
-                  <td style={primera}>
+                  <td className={styles.tcPrimera}>
                     {desplegable ? (
-                      <button type="button" onClick={() => alternar(f.clave)} aria-expanded={abierta}
-                        style={{ all: "unset", cursor: "pointer", display: "inline-flex", gap: "0.3rem", alignItems: "flex-start", fontWeight: 600 }}>
-                        {abierta ? <ChevronDown size={14} style={{ marginTop: 3, flexShrink: 0 }} /> : <ChevronRight size={14} style={{ marginTop: 3, flexShrink: 0 }} />}
+                      <button type="button" onClick={() => alternar(f.clave)} aria-expanded={abierta} className={styles.tcToggle}>
+                        {abierta ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                         {f.nombre}
                       </button>
-                    ) : <strong style={{ fontWeight: 600 }}>{f.nombre}</strong>}
+                    ) : <strong>{f.nombre}</strong>}
                   </td>
-                  {meses.map((m) => <td key={m.clave} style={numerica}>{num(f.meses[m.clave])}</td>)}
-                  <td style={{ ...numerica, fontWeight: 700 }}>{num(f.total)}</td>
-                  <td style={numerica}>{pct(f.porcentaje)}</td>
+                  {meses.map((m) => <td key={m.clave} className={styles.tcNum}>{num(f.meses[m.clave])}</td>)}
+                  <td className={`${styles.tcNum} ${styles.tcTotalCol}`}>{num(f.total)}</td>
+                  <td className={styles.tcNum}>{pct(f.porcentaje)}</td>
                 </tr>
                 {abierta && f.detalle.map((d) => (
-                  <tr key={`${f.clave}-${d.nombre}`}>
-                    <td style={{ ...primera, paddingLeft: "1.9rem", color: "var(--color-text2)", fontSize: "var(--text-xs)" }}>{d.nombre}</td>
-                    {meses.map((m) => <td key={m.clave} style={{ ...numerica, color: "var(--color-text2)", fontSize: "var(--text-xs)" }}>{num(d.meses[m.clave])}</td>)}
-                    <td style={{ ...numerica, color: "var(--color-text2)", fontSize: "var(--text-xs)" }}>{num(d.total)}</td>
-                    <td style={{ ...numerica, color: "var(--color-text3)", fontSize: "var(--text-xs)" }}>{pct(f.total ? (d.total / f.total) * 100 : 0)}</td>
+                  <tr key={`${f.clave}-${d.nombre}`} className={styles.tcDetalle}>
+                    <td className={styles.tcPrimera}>{d.nombre}</td>
+                    {meses.map((m) => <td key={m.clave} className={styles.tcNum}>{num(d.meses[m.clave])}</td>)}
+                    <td className={styles.tcNum}>{num(d.total)}</td>
+                    <td className={`${styles.tcNum} ${styles.tcPct}`}>{pct(f.total ? (d.total / f.total) * 100 : 0)}</td>
                   </tr>
                 ))}
               </Fragment>
             );
           })}
-          <tr style={{ background: "var(--color-surface2, var(--color-bg))" }}>
-            <td style={{ ...primera, background: "var(--color-surface2, var(--color-bg))", fontWeight: 700 }}>Total {titulo.toLowerCase()}</td>
-            {meses.map((m) => <td key={m.clave} style={{ ...numerica, fontWeight: 700 }}>{num(datos.totales.meses[m.clave])}</td>)}
-            <td style={{ ...numerica, fontWeight: 700 }}>{num(datos.totales.total)}</td>
-            <td style={numerica}>{datos.totales.total ? "100 %" : ""}</td>
+          <tr className={styles.tcTotal}>
+            <td className={styles.tcPrimera}>Total {titulo.toLowerCase()}</td>
+            {meses.map((m) => <td key={m.clave} className={styles.tcNum}>{num(datos.totales.meses[m.clave])}</td>)}
+            <td className={styles.tcNum}>{num(datos.totales.total)}</td>
+            <td className={styles.tcNum}>{datos.totales.total ? "100 %" : ""}</td>
           </tr>
         </tbody>
       </table>
@@ -126,7 +114,7 @@ function KpisFlujo({ moneda, b, meses }) {
         <KpiFinanzas destacada label="Flujo neto del periodo" ayuda="flujoNeto" valor={dinero(b.neto.total)} icono={<ArrowLeftRight size={16} />} />
         <KpiFinanzas label="Saldo final acumulado" ayuda="saldoFinalFlujo" valor={ultimo && b.saldoFinal[ultimo] != null ? dinero(b.saldoFinal[ultimo]) : "—"} icono={<Wallet size={16} />} />
       </div>
-      <div style={{ marginBottom: "1.25rem" }}>
+      <div className={styles.bloque}>
         <TarjetaGrafica titulo="Entradas y salidas por mes" sub={moneda === "USD" ? "Dólares" : "Soles"}>
           <EntradasSalidas data={serie} moneda={moneda} />
         </TarjetaGrafica>
@@ -139,17 +127,17 @@ function KpisFlujo({ moneda, b, meses }) {
 // saldo inicial del mes arriba, luego entradas, salidas, flujo neto y saldo final acumulado.
 function ResumenMoneda({ moneda, datos, meses }) {
   const fila = ({ etiqueta, valores, total, negrita = false, linea = false, color }) => (
-    <tr style={linea ? { borderTop: "2px solid var(--color-text)" } : undefined}>
-      <td style={{ ...primera, fontWeight: negrita ? 700 : 500, color }}>{etiqueta}</td>
+    <tr className={`${linea ? styles.tcLinea : ""} ${negrita ? styles.tcNegrita : ""}`}>
+      <td className={styles.tcPrimera} style={color ? { color } : undefined}>{etiqueta}</td>
       {meses.map((m) => {
         const v = valores[m.clave];
         return (
-          <td key={m.clave} style={{ ...numerica, fontWeight: negrita ? 700 : 500, color: v < 0 ? "var(--color-danger)" : color }}>
+          <td key={m.clave} className={`${styles.tcNum} ${v < 0 ? styles.tcNegativo : ""}`} style={v >= 0 || v == null ? (color ? { color } : undefined) : undefined}>
             {saldo(v)}
           </td>
         );
       })}
-      <td style={{ ...numerica, fontWeight: 700 }}>{total === null || total === undefined ? "" : saldo(total)}</td>
+      <td className={`${styles.tcNum} ${styles.tcTotalCol}`}>{total === null || total === undefined ? "" : saldo(total)}</td>
     </tr>
   );
 
@@ -157,15 +145,13 @@ function ResumenMoneda({ moneda, datos, meses }) {
   const ultimoMes = meses[meses.length - 1]?.clave;
 
   return (
-    <div style={{ border: "1px solid var(--color-border)", borderRadius: 10, overflowX: "auto", background: "var(--color-surface)", marginBottom: "1.25rem" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+    <div className={styles.tablaWrap}>
+      <table className={styles.tc}>
         <thead>
           <tr>
-            <th style={{ ...primera, fontSize: "var(--text-xs)", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--color-text3)" }}>
-              {ETIQUETA_MONEDA[moneda]}
-            </th>
-            {meses.map((m) => <th key={m.clave} style={{ ...numerica, fontSize: "var(--text-xs)", color: "var(--color-text3)", fontWeight: 600 }}>{m.etiqueta}</th>)}
-            <th style={{ ...numerica, fontSize: "var(--text-xs)", color: "var(--color-text3)", fontWeight: 600 }}>Periodo</th>
+            <th className={styles.tcPrimera}>{ETIQUETA_MONEDA[moneda]}</th>
+            {meses.map((m) => <th key={m.clave} className={styles.tcNum}>{m.etiqueta}</th>)}
+            <th className={styles.tcNum}>Periodo</th>
           </tr>
         </thead>
         <tbody>
@@ -235,15 +221,15 @@ export default function FlujoEfectivo() {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center", marginBottom: "1rem" }}>
-          <button type="button" style={chip(modo === "ANIO")} onClick={() => setModo("ANIO")}>Este año</button>
-          <button type="button" style={chip(modo === "DOCE")} onClick={() => setModo("DOCE")}>Últimos 12 meses</button>
-          <button type="button" style={chip(modo === "RANGO")} onClick={() => setModo("RANGO")}>Elegir meses</button>
+        <div className={styles.barraFiltros}>
+          <button type="button" className={`${styles.tab} ${modo === "ANIO" ? styles.tabActivo : ""}`} onClick={() => setModo("ANIO")}>Este año</button>
+          <button type="button" className={`${styles.tab} ${modo === "DOCE" ? styles.tabActivo : ""}`} onClick={() => setModo("DOCE")}>Últimos 12 meses</button>
+          <button type="button" className={`${styles.tab} ${modo === "RANGO" ? styles.tabActivo : ""}`} onClick={() => setModo("RANGO")}>Elegir meses</button>
           {modo === "RANGO" && (
             <>
-              <input type="month" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} aria-label="Desde el mes" title="Desde"
+              <input type="month" className={`${styles.buscar} ${styles.campoFiltro}`} aria-label="Desde el mes" title="Desde"
                 value={rango.desde} max={rango.hasta || mesActual} onChange={(e) => e.target.value && setRango((r) => ({ ...r, desde: e.target.value }))} />
-              <input type="month" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} aria-label="Hasta el mes" title="Hasta"
+              <input type="month" className={`${styles.buscar} ${styles.campoFiltro}`} aria-label="Hasta el mes" title="Hasta"
                 value={rango.hasta} min={rango.desde} max={mesActual} onChange={(e) => e.target.value && setRango((r) => ({ ...r, hasta: e.target.value }))} />
               <span className={styles.sub}>Hasta 24 meses</span>
             </>
@@ -251,16 +237,16 @@ export default function FlujoEfectivo() {
         </div>
 
         {error ? <p className={styles.error}>{error}</p> : !datos ? (
-          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={18} /> Calculando el flujo...</div>
+          <div className={styles.cargando}><Spinner size={18} /> Calculando el flujo...</div>
         ) : (
           <>
             {MONEDAS.map((mon) => {
               const b = datos.monedas?.[mon];
               if (!b) return null;
               return (
-                <section key={mon} style={{ marginBottom: "2rem" }}>
+                <section key={mon} className={styles.bloqueAmplio}>
                   {b.cuentas === 0 && (
-                    <p className={styles.sub} style={{ margin: "0 0 0.75rem" }}>
+                    <p className={`${styles.sub} ${styles.notaMon}`}>
                       No hay cuentas en {mon === "USD" ? "dólares" : "soles"} en Caja y Bancos: el saldo inicial y el acumulado no se pueden calcular.
                     </p>
                   )}
@@ -268,17 +254,17 @@ export default function FlujoEfectivo() {
                   <ResumenMoneda moneda={mon} datos={b} meses={meses} />
                   <TablaFlujo datos={b.entradas} meses={meses} titulo="Entradas" color="var(--color-success)" />
                   <TablaFlujo datos={b.salidas} meses={meses} titulo="Salidas" color="var(--color-danger)" />
-                  <TablaFlujo datos={b.salidasPorLinea} meses={meses} titulo="Salidas por línea de negocio" color="var(--color-text)" conDetalle={false} />
+                  <TablaFlujo datos={b.salidasPorLinea} meses={meses} titulo="Salidas por línea de negocio" color="var(--color-text1)" conDetalle={false} />
                 </section>
               );
             })}
 
-            <p className={styles.sub} style={{ margin: "-0.75rem 0 0" }}>
+            <p className={`${styles.sub} ${styles.notaFlujo}`}>
               Clic en una fila para ver el detalle por cliente o proveedor. Cada moneda usa el monto de la cuenta donde entró o salió el dinero.
               Saldo inicial del mes = saldo de las cuentas de esa moneda al 1 de ese mes; en blanco si alguna cuenta aún no tiene saldo inicial a esa fecha.
               {datos.retencionesExcluidas > 0 && ` No incluye retenciones de clientes (S/ ${num(datos.retencionesExcluidas)}): no son dinero que entra.`}
             </p>
-            <p className={styles.sub} style={{ margin: "0.5rem 0 0" }}>
+            <p className={`${styles.sub} ${styles.notaFlujo2}`}>
               Excel y PDF siguen mostrando el consolidado en soles.
             </p>
           </>

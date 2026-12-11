@@ -22,9 +22,9 @@ import styles from './AdminDashboard.module.scss';
 function Kpi({ label, value, sub, icono, tono, progreso }) {
   return (
     <div className="sh-kpi">
-      <div className={d.kpiHead}>
+      <div className="sh-kpi-head">
         <span className="sh-kpi-label">{label}</span>
-        <span className={d.kpiIcon}>{icono}</span>
+        <span className="sh-kpi-icon">{icono}</span>
       </div>
       <span className="sh-kpi-value" style={tono ? { color: tono } : undefined}>{value}</span>
       {progreso != null && (
@@ -111,7 +111,7 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="sh-page" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", minHeight: "40vh", color: "var(--color-text2)" }}>
+      <div className={`sh-page ${styles.cargando}`}>
         <Spinner size={24} /> Cargando estadísticas...
       </div>
     );
@@ -145,7 +145,7 @@ export default function AdminDashboard() {
 
       <div className="sh-kpi-grid">
         <Kpi label="Meta total" value={solesCompacto(g.meta)} icono={<Target size={18} />} sub="Meta mensual del equipo" />
-        <Kpi label="Aprobado total" value={solesCompacto(g.avance)} icono={<TrendingUp size={18} />} tono={token('--chart-2') || undefined} sub="Cotizaciones aprobadas en el mes" />
+        <Kpi label="Aprobado total" value={solesCompacto(g.avance)} icono={<TrendingUp size={18} />} tono={token('--chart-2')} sub="Cotizaciones aprobadas en el mes" />
         <Kpi label="Progreso general" value={`${g.porcentaje.toFixed(1)}%`} icono={<Users size={18} />} tono={tono} progreso={g.porcentaje} sub={g.porcentaje >= 100 ? "Meta cumplida" : "Avance hacia la meta"} />
         <Kpi label="Vendedores con meta" value={vendedoresConMeta} icono={<Users size={18} />} sub={`de ${datos.vendedores.length} en el equipo`} />
       </div>
@@ -169,9 +169,9 @@ export default function AdminDashboard() {
             </div>
           </div>
           <MetaDonut meta={g.meta} avance={g.avance} titulo="de la meta" />
-          <div className={d.stack} style={{ marginTop: '0.75rem', gap: '0.4rem', fontSize: 'var(--text-sm)', color: 'var(--color-text2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Aprobado</span><strong>{solesCompacto(g.avance)}</strong></div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Falta</span><strong>{solesCompacto(Math.max(g.meta - g.avance, 0))}</strong></div>
+          <div className={styles.resumenMeta}>
+            <div className={styles.resumenFila}><span>Aprobado</span><strong>{solesCompacto(g.avance)}</strong></div>
+            <div className={styles.resumenFila}><span>Falta</span><strong>{solesCompacto(Math.max(g.meta - g.avance, 0))}</strong></div>
           </div>
         </section>
       </div>
@@ -219,7 +219,7 @@ export default function AdminDashboard() {
                         placeholder="Monto"
                       />
                     ) : (
-                      <span style={{ fontWeight: 500 }}>{solesCompacto(vendedor.meta)}</span>
+                      <span className={styles.metaValor}>{solesCompacto(vendedor.meta)}</span>
                     ),
                   },
                   {
@@ -232,11 +232,11 @@ export default function AdminDashboard() {
                       const color = vendedor.porcentaje >= 100 ? "var(--color-success)" :
                                     vendedor.porcentaje >= 70 ? "var(--color-warning)" : "var(--color-danger)";
                       return (
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                        <div className={styles.progresoFila}>
                           <div className={styles.progressTrack}>
-                            <div style={{ width: `${Math.min(vendedor.porcentaje, 100)}%`, height: "100%", backgroundColor: color, transition: "width 0.3s" }} />
+                            <div className={styles.progressFill} style={{ width: `${Math.min(vendedor.porcentaje, 100)}%`, backgroundColor: color }} />
                           </div>
-                          <span style={{ fontSize: "var(--text-xs)", fontWeight: 700, minWidth: "35px", color }}>
+                          <span className={styles.progresoPct} style={{ color }}>
                             {vendedor.porcentaje.toFixed(0)}%
                           </span>
                         </div>
@@ -246,7 +246,7 @@ export default function AdminDashboard() {
                   {
                     key: "acciones", label: "Acciones", width: "170px",
                     render: (vendedor) => editandoMeta === vendedor.vendedorId ? (
-                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                      <div className={styles.accionesFila}>
                         <button onClick={() => guardarMeta(vendedor.vendedorId)} className={styles.btnTableSave}>
                           <Save size={13} />
                         </button>
@@ -255,7 +255,7 @@ export default function AdminDashboard() {
                         </button>
                       </div>
                     ) : (
-                      <div style={{ display: "flex", gap: "0.4rem" }}>
+                      <div className={styles.accionesFila}>
                         <button onClick={() => iniciarEdicion(vendedor)} className={styles.btnTableEdit}>
                           <Edit2 size={13} /> Meta
                         </button>
@@ -276,47 +276,33 @@ export default function AdminDashboard() {
       </div>
 
             {logVendedor && (
-        <div style={{
-          position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)",
-          backdropFilter: "blur(3px)", zIndex: 1200,
-          display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem",
-        }}>
-          <div style={{
-            background: "var(--color-surface)", borderRadius: "12px", width: "100%", maxWidth: "480px",
-            boxShadow: "var(--shadow-modal)", overflow: "hidden",
-          }}>
-            <div style={{
-              display: "flex", justifyContent: "space-between", alignItems: "center",
-              padding: "1rem 1.25rem", borderBottom: "1px solid var(--color-border)",
-            }}>
+        <div className={styles.modalFondo}>
+          <div className={styles.modalCaja}>
+            <div className={styles.modalCabecera}>
               <div>
-                <p style={{ margin: 0, fontWeight: 700, fontSize: "var(--text-md)", color: "var(--color-text1)" }}>
+                <p className={styles.modalTitulo}>
                   Historial de meta — {logVendedor.vendedor}
                 </p>
-                <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--color-text2)" }}>Últimos 20 cambios</p>
+                <p className={styles.modalSub}>Últimos 20 cambios</p>
               </div>
               <button
                 onClick={() => setLogVendedor(null)}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-text2)" }}
+                className={styles.modalCerrar}
               >
                 <X size={18} />
               </button>
             </div>
-            <div style={{ padding: "1rem 1.25rem", maxHeight: "400px", overflowY: "auto" }}>
+            <div className={styles.modalCuerpo}>
               {loadingLog ? (
-                <p style={{ color: "var(--color-text3)", fontSize: "var(--text-base)" }}>Cargando...</p>
+                <p className={styles.textoMuted}>Cargando...</p>
               ) : logEntradas.length === 0 ? (
-                <p style={{ color: "var(--color-text3)", fontSize: "var(--text-base)" }}>Sin cambios registrados aún.</p>
+                <p className={styles.textoMuted}>Sin cambios registrados aún.</p>
               ) : (
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--text-sm)" }}>
+                <table className={styles.historialTabla}>
                   <thead>
-                    <tr style={{ background: "var(--color-surface2)" }}>
+                    <tr className={styles.historialCab}>
                       {["Anterior", "Nuevo", "Cambiado por", "Fecha"].map((h) => (
-                        <th key={h} style={{
-                          padding: "0.4rem 0.6rem", textAlign: "left", fontWeight: 600,
-                          fontSize: "var(--text-xs)", color: "var(--color-text2)", textTransform: "uppercase",
-                          letterSpacing: "0.04em", borderBottom: "1px solid var(--color-border)",
-                        }}>{h}</th>
+                        <th key={h} className={styles.historialTh}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -326,11 +312,11 @@ export default function AdminDashboard() {
                         ? solesCompacto(v)
                         : "—";
                       return (
-                        <tr key={e.id} style={{ borderBottom: "1px solid var(--color-border2)" }}>
-                          <td style={{ padding: "0.5rem 0.6rem", color: "var(--color-text2)" }}>{fmt(e.montoAnterior)}</td>
-                          <td style={{ padding: "0.5rem 0.6rem", fontWeight: 600, color: "var(--color-text1)" }}>{fmt(e.montoNuevo)}</td>
-                          <td style={{ padding: "0.5rem 0.6rem", color: "var(--color-text1)" }}>{e.cambiadoPor?.nombre}</td>
-                          <td style={{ padding: "0.5rem 0.6rem", color: "var(--color-text3)", whiteSpace: "nowrap" }}>
+                        <tr key={e.id} className={styles.historialFila}>
+                          <td className={`${styles.historialTd} ${styles.historialTdAnterior}`}>{fmt(e.montoAnterior)}</td>
+                          <td className={`${styles.historialTd} ${styles.historialTdNuevo}`}>{fmt(e.montoNuevo)}</td>
+                          <td className={`${styles.historialTd} ${styles.historialTdPor}`}>{e.cambiadoPor?.nombre}</td>
+                          <td className={`${styles.historialTd} ${styles.historialTdFecha}`}>
                             {new Date(e.createdAt).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" })}
                             {" · "}
                             {new Date(e.createdAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}

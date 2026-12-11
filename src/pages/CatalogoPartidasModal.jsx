@@ -81,7 +81,7 @@ export default function CatalogoPartidasModal({ onClose }) {
 
   return (
     <div className={styles.wizardOverlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={styles.wizardCard} style={{ maxWidth: 1040 }}>
+      <div className={`${styles.wizardCard} ${styles.cardAncha}`}>
         <div className={styles.wizardHeader}>
           <div>
             <h3>Catálogo de partidas del presupuesto</h3>
@@ -101,11 +101,11 @@ export default function CatalogoPartidasModal({ onClose }) {
               <thead>
                 <tr>
                   <th>Partida</th>
-                  <th style={{ width: 100 }}>Unidad</th>
-                  <th style={{ width: 120 }}>Precio unit.</th>
-                  <th style={{ width: 300 }}>Enlace a Almacén (usa su costo)</th>
-                  <th style={{ width: 60 }} title="Si está apagada, no sale en presupuestos nuevos">Activa</th>
-                  <th style={{ width: 40 }} />
+                  <th className={styles.colUnidad}>Unidad</th>
+                  <th className={styles.colPrecio}>Precio unit.</th>
+                  <th className={styles.colEnlace}>Enlace a Almacén (usa su costo)</th>
+                  <th className={styles.colActiva} title="Si está apagada, no sale en presupuestos nuevos">Activa</th>
+                  <th className={styles.colAcc} />
                 </tr>
               </thead>
               <tbody>

@@ -60,6 +60,11 @@
   }
 }
 
+.cifra {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .swatch {
   width: 10px;
   height: 10px;

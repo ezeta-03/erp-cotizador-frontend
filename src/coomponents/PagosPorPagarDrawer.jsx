@@ -10,6 +10,7 @@ import { abrirConstancia } from "../utils/abrirConstancia";
 import { monto, soles } from "../utils/formato";
 import { TONO_COBRO } from "../constants/estados";
 import { TIPO_DOC_LABEL } from "../constants/cuentas";
+import fd from "./finanzasDrawer.module.scss";
 
 const MEDIOS = [
   ["TRANSFERENCIA", "Transferencia"], ["DEPOSITO", "Depósito"], ["EFECTIVO", "Efectivo"],
@@ -104,7 +105,7 @@ export default function PagosPorPagarDrawer({ documentoId, onClose, onCambio, sh
   );
 
   const fila = (label, valor, fuerte) => (
-    <div style={{ display: "flex", justifyContent: "space-between", fontWeight: fuerte ? 700 : 400 }}>
+    <div className={`${fd.filaEntre} ${fuerte ? fd.totalFuerte : ""}`}>
       <span>{label}</span><span>{valor}</span>
     </div>
   );
@@ -117,11 +118,11 @@ export default function PagosPorPagarDrawer({ documentoId, onClose, onCambio, sh
       title={c ? `${TIPO_DOC_LABEL[c.tipoDocumento]} ${c.documento}` : "Cargando..."}
     >
       {c && (
-        <div style={{ display: "grid", gap: "1rem" }}>
-          <div style={{ display: "grid", gap: "0.3rem", fontSize: "var(--text-sm)" }}>
+        <div className={fd.pila}>
+          <div className={`${fd.pilaDelgada} ${fd.texto}`}>
             <div><strong>{c.proveedor.razonSocial}</strong>{c.proveedor.ruc ? ` · ${c.proveedor.tipoDocIdentidad || "RUC"} ${c.proveedor.ruc}` : ""}</div>
             {(c.proveedor.banco || c.proveedor.numeroCuenta) && (
-              <div style={{ color: "var(--color-text3)" }}>
+              <div className={fd.tenue}>
                 {[c.proveedor.banco, c.proveedor.numeroCuenta, c.proveedor.cci && `CCI ${c.proveedor.cci}`].filter(Boolean).join(" · ")}
               </div>
             )}
@@ -136,12 +137,12 @@ export default function PagosPorPagarDrawer({ documentoId, onClose, onCambio, sh
           </div>
 
           {c.pagos.length > 0 && (
-            <div style={{ display: "grid", gap: "0.4rem" }}>
+            <div className={fd.pilaPagos}>
               {c.pagos.map((p) => (
-                <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", fontSize: "var(--text-sm)", borderBottom: "1px solid var(--color-border)", paddingBottom: "0.35rem" }}>
+                <div key={p.id} className={fd.pagoFila}>
                   <div>
                     <strong>{montoPago(p)}</strong> · {p.tipo === "DETRACCION" ? "Detracción" : "Pago"} · {etiquetaMedio[p.medio]}
-                    <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+                    <div className={fd.nota}>
                       {new Date(p.fecha).toLocaleDateString("es-PE")}{p.numeroOperacion ? ` · op. ${p.numeroOperacion}` : ""}{p.cuentaFinanciera ? ` · ${p.cuentaFinanciera.nombre}` : ""}{p.usuario ? ` · ${p.usuario.nombre}` : ""}
                     </div>
                     {adjuntosDe(p)}
@@ -153,8 +154,8 @@ export default function PagosPorPagarDrawer({ documentoId, onClose, onCambio, sh
           )}
 
           {c.pago.estado !== "ANULADO" && (c.pago.saldo > 0 || c.pago.saldoDetraccion > 0) && (
-            <div style={{ display: "grid", gap: "0.6rem", borderTop: "1px solid var(--color-border)", paddingTop: "0.75rem" }}>
-              <strong style={{ fontSize: "var(--text-sm)" }}>Registrar pago</strong>
+            <div className={`${fd.pilaSeis} ${fd.seccionPagoFina}`}>
+              <strong className={fd.texto}>Registrar pago</strong>
               <Field as="select" label="Tipo" value={pago.tipo} onChange={(e) => setPago(pagoVacio(e.target.value))}>
                 <option value="PAGO">Pago al proveedor</option>
                 {c.detraccionMonto > 0 && <option value="DETRACCION">Depósito de detracción (S/)</option>}
@@ -174,7 +175,7 @@ export default function PagosPorPagarDrawer({ documentoId, onClose, onCambio, sh
                 tipoPago={pago.tipo} medio={pago.medio} banco={pago.banco}
               />
               <ConstanciaInput archivos={archivos} onArchivos={setArchivos} onLeido={precargar} />
-              <div style={{ display: "flex", gap: "0.5rem" }}>
+              <div className={fd.fila}>
                 <Button variant="ghost" onClick={() => setPago({ ...pago, monto: String(pendiente) })}>Todo lo pendiente</Button>
                 <Button onClick={registrar} loading={guardando} disabled={!(Number(pago.monto) > 0) || !pago.cuentaFinancieraId}>Registrar</Button>
               </div>
@@ -182,7 +183,7 @@ export default function PagosPorPagarDrawer({ documentoId, onClose, onCambio, sh
           )}
         </div>
       )}
-      {error && <div style={{ marginTop: "0.75rem", padding: "0.5rem 0.75rem", borderRadius: 6, color: "var(--badge-red-text)", background: "var(--color-danger-bg)" }}>{error}</div>}
+      {error && <div className={`${fd.aviso} ${fd.avisoError} ${fd.sepArriba}`}>{error}</div>}
     </Drawer>
   );
 }

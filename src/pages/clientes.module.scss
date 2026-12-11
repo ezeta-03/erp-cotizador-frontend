@@ -1,1 +1,8 @@
 @use "../styles/_ui.scss" as *;
+
+.toolbarGap { margin-bottom: 0.75rem; }
+
+/* Pie del modal de cliente: a ras de los bordes del modal (el cuerpo tiene 2rem de padding) */
+.formActionsFlush {
+  margin: 0.5rem -2rem -2rem;
+}

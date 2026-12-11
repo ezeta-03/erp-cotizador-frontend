@@ -19,8 +19,8 @@ const TIPOS     = ["", "ESTATICO", "LED"];
 const TIPO_L    = { "": "Todos", ESTATICO: "Estático", LED: "LED" };
 
 const COLORES_CLIENTE = [
-  "#3b82f6","#8b5cf6","#ec4899","#0891b2","#6366f1","#84cc16",
-  "#dc2626","#059669","#f59e0b","#14b8a6","#d946ef","#0ea5e9",
+  "var(--color-info)","var(--color-violet)","var(--color-accent)","var(--color-secondary)","var(--chart-3)","var(--color-success)",
+  "var(--color-danger)","var(--color-teal)","var(--color-warning)","color-mix(in srgb, var(--color-info) 60%, var(--color-text1))","color-mix(in srgb, var(--color-violet) 60%, var(--color-text1))","color-mix(in srgb, var(--color-success) 60%, var(--color-text1))",
 ];
 const clienteColor = (id) => COLORES_CLIENTE[(id - 1) % COLORES_CLIENTE.length];
 
@@ -512,7 +512,7 @@ function Dashboard({ stats, anio }) {
               contentStyle={{ borderRadius: 8, border: "1px solid var(--color-border)", fontSize: 12 }}
             />
             <Bar dataKey="ingreso" radius={[4, 4, 0, 0]}>
-              {byMonth.map((_, i) => <Cell key={i} fill={i % 2 === 0 ? "#3b82f6" : "#6366f1"} />)}
+              {byMonth.map((_, i) => <Cell key={i} fill={i % 2 === 0 ? "var(--chart-2)" : "var(--chart-3)"} />)}
             </Bar>
           </BarChart>
         </ResponsiveContainer>

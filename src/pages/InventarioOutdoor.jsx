@@ -288,7 +288,7 @@ function ItemFormModal({ cfg, inicial, onSave, onCancel }) {
 
           <div className={styles.formRow}>
             <F label="Código">
-              <input value={form.codigo} onChange={set("codigo")} placeholder={ph.codigo} style={{ textTransform: "uppercase" }} />
+              <input value={form.codigo} onChange={set("codigo")} placeholder={ph.codigo} className={styles.inputMayus} />
             </F>
             {cfg.tipoFijo ? campoDistrito : (
               <F label="Tipo">
@@ -461,7 +461,7 @@ export default function InventarioOutdoor({ tipo }) {
             >
               <Upload size={16} /> {importing ? "Importando…" : "Importar CSV"}
             </button>
-            <input ref={fileRef} type="file" accept=".csv" style={{ display: "none" }} onChange={handleImportarCSV} />
+            <input ref={fileRef} type="file" accept=".csv" hidden onChange={handleImportarCSV} />
             <button className={styles.btnPrimary} onClick={() => setShowForm(true)}>
               <Plus size={18} /> Nuevo {cfg.singular}
             </button>
@@ -473,7 +473,7 @@ export default function InventarioOutdoor({ tipo }) {
       {importMsg && (
         <div className={importMsg.ok ? styles.alertOk : styles.alertError}>
           {importMsg.texto}
-          <button onClick={() => setImportMsg(null)} style={{ marginLeft: "0.75rem", background: "none", border: "none", cursor: "pointer", fontWeight: 700 }}>✕</button>
+          <button onClick={() => setImportMsg(null)} className={styles.btnCerrarAviso}>✕</button>
         </div>
       )}
 
@@ -496,7 +496,7 @@ export default function InventarioOutdoor({ tipo }) {
             key: "nombre", label: cfg.columna,
             render: (p) => (
               <div className={styles.tdUbicacion}>
-                <span className={styles.panelNombre}>{p.nombre || <em style={{ color: "var(--color-text3)", fontStyle: "normal" }}>Sin nombre</em>}</span>
+                <span className={styles.panelNombre}>{p.nombre || <em className={styles.sinNombre}>Sin nombre</em>}</span>
                 {p.ubicacion && <span className={styles.panelDir}>{p.ubicacion}</span>}
               </div>
             ),
@@ -513,7 +513,7 @@ export default function InventarioOutdoor({ tipo }) {
                 <span className={styles.medidas}>{p.ancho} × {p.alto} m</span>
                 <span className={styles.area}>{(p.ancho * p.alto).toFixed(1)} m²</span>
               </div>
-            ) : <span style={{ color: "var(--color-text3)", fontSize: "var(--text-sm)" }}>—</span>,
+            ) : <span className={styles.textoTenue}>—</span>,
           },
           { key: "precio", label: "Precio / mes", align: "right", width: "120px", render: (p) => <span className={styles.tdPrecio}>{fmt(p.precioMes)}</span> },
           { key: "estado", label: "Estado", width: "120px", render: (p) => <EstadoBadge estado={p.estado} /> },

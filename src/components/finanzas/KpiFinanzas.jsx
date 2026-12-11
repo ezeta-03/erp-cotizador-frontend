@@ -1,18 +1,27 @@
 import Ayuda from "../ayuda/Ayuda";
 import styles from "./finanzas.module.scss";
 
-// Tarjeta KPI con el look del dashboard de Finanzas.
-// destacada: fondo naranja (la métrica principal). alerta: valor en rojo. ayuda: concepto del «?».
+// Tarjeta KPI (patrón .sh-kpi de _components.scss).
+// destacada: acento sutil en la tarjeta principal. alerta: valor en rojo. ayuda: concepto del «?».
+// Si el valor trae dos monedas unidas por « · », la segunda va debajo en tamaño menor.
 export function KpiFinanzas({ label, valor, nota, icono, ayuda, destacada = false, alerta = false }) {
-  const clases = [styles.kpi, destacada && styles.kpiDestacada, alerta && styles.kpiAlerta].filter(Boolean).join(" ");
+  const clases = ["sh-kpi", destacada && "sh-kpi-feature", alerta && "sh-kpi-alert"].filter(Boolean).join(" ");
+  const partes = typeof valor === "string" && valor.includes(" · ") ? valor.split(" · ") : null;
   return (
     <div className={clases}>
-      <div className={styles.kpiHead}>
-        <span className={styles.kpiLabel}>{label}{ayuda && <Ayuda concepto={ayuda} inverso={destacada} />}</span>
-        {icono && <span className={styles.kpiIcon}>{icono}</span>}
+      <div className="sh-kpi-head">
+        <span className="sh-kpi-label">{label}{ayuda && <Ayuda concepto={ayuda} />}</span>
+        {icono && <span className="sh-kpi-icon">{icono}</span>}
       </div>
-      <span className={styles.kpiValor}>{valor}</span>
-      {nota && <span className={styles.kpiNota}>{nota}</span>}
+      {partes ? (
+        <>
+          <span className="sh-kpi-value">{partes[0]}</span>
+          {partes.slice(1).map((p) => <span key={p} className="sh-kpi-value sh-kpi-value-sm">{p}</span>)}
+        </>
+      ) : (
+        <span className="sh-kpi-value">{valor}</span>
+      )}
+      {nota && <span className="sh-kpi-sub">{nota}</span>}
     </div>
   );
 }

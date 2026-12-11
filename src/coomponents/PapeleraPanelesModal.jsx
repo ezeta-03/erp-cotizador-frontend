@@ -45,18 +45,12 @@ export default function PapeleraPanelesModal({ esMupi, styles, onClose, onRestau
           ) : items.length === 0 ? (
             <p className={styles.empty}>No hay {esMupi ? "mupis" : "paneles"} eliminados.</p>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+            <div className={styles.papeleraLista}>
               {items.map((p) => (
-                <div
-                  key={p.id}
-                  style={{
-                    display: "flex", justifyContent: "space-between", alignItems: "center",
-                    padding: "0.75rem 1rem", background: "var(--color-surface2)", borderRadius: "10px",
-                  }}
-                >
+                <div key={p.id} className={styles.papeleraItem}>
                   <div>
-                    <div style={{ fontWeight: 700 }}>{p.codigo}</div>
-                    <div style={{ fontSize: "var(--text-sm)", color: "var(--color-text3)" }}>{p.nombre || "Sin nombre"}</div>
+                    <div className={styles.papeleraCodigo}>{p.codigo}</div>
+                    <div className={styles.papeleraNombre}>{p.nombre || "Sin nombre"}</div>
                   </div>
                   <button className={styles.btnPrimary} disabled={restaurando === p.id} onClick={() => handleRestaurar(p)}>
                     {restaurando === p.id ? "Restaurando…" : "Restaurar"}

@@ -20,7 +20,7 @@ const ETIQUETA_ESTADO = {
   VENCIDO: "Vencido",
   PENDIENTE_PAGO: "Pendiente",
 };
-const tooltipStyle = { background: "#fff", border: `1px solid ${FIN.durazno}`, borderRadius: 8, fontSize: 12 };
+const tooltipStyle = { background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: "var(--radius-md)", fontSize: 12, boxShadow: "var(--shadow-soft)" };
 const dinero = (moneda) => (v) => (moneda === "USD" ? `US$ ${Number(v).toFixed(2)}` : soles(v));
 
 // Resumen del cliente: cuánto ha cotizado, qué tiene pendiente de respuesta y qué debe pagar.
@@ -75,8 +75,8 @@ export default function ResumenCliente() {
                 <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="mes" tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={(v) => solesCompacto(v)} width={70} tick={{ fill: FIN.tenue, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle} cursor={{ fill: "rgba(246,103,30,0.06)" }} />
-                <Bar dataKey="cotizado" name="Cotizado" fill={FIN.durazno} stroke={FIN.acento} strokeWidth={1} radius={[6, 6, 0, 0]} maxBarSize={30} />
+                <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle} cursor={{ fill: FIN.cursor }} />
+                <Bar dataKey="cotizado" name="Cotizado" fill="var(--color-accent-light)" stroke={FIN.acento} strokeWidth={1} radius={[6, 6, 0, 0]} maxBarSize={30} />
                 <Bar dataKey="aprobado" name="Aprobado" fill={FIN.acento} radius={[6, 6, 0, 0]} maxBarSize={30} />
               </BarChart>
             </ResponsiveContainer>

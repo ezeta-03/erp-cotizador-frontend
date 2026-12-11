@@ -6,6 +6,7 @@ import { useToast } from "../coomponents/Toast";
 import { soles } from "../utils/formato";
 import { UNIDADES_SERVICIO } from "../constants/netwise";
 import styles from "./cuentas.module.scss";
+import sv from "./ServiciosNetwise.module.scss";
 
 const VACIO = { categoria: "", nombre: "", descripcion: "", unidad: "servicio", precio: "", activo: true };
 
@@ -72,7 +73,7 @@ export default function ServiciosNetwise() {
     { key: "nombre", label: "Servicio", render: (s) => (
       <div>
         <strong>{s.nombre}</strong>
-        {s.descripcion && <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)", marginTop: "0.15rem" }}>{s.descripcion}</div>}
+        {s.descripcion && <div className={sv.descripcion}>{s.descripcion}</div>}
       </div>
     ) },
     { key: "categoria", label: "Categoría", render: (s) => <Badge tone="purple">{s.categoria}</Badge> },
@@ -80,7 +81,7 @@ export default function ServiciosNetwise() {
     { key: "precio", label: "Precio (sin IGV)", align: "right", render: (s) => soles(s.precio) },
     { key: "activo", label: "Estado", render: (s) => (s.activo ? <Badge tone="green">Activo</Badge> : <Badge tone="gray">Inactivo</Badge>) },
     { key: "acciones", label: "", align: "right", render: (s) => (
-      <div style={{ display: "inline-flex", gap: "0.25rem" }}>
+      <div className={sv.filaAcciones}>
         <Button variant="ghost" size="sm" icon={Pencil} onClick={() => abrir(s)} aria-label={`Editar ${s.nombre}`} />
         {s.activo && <Button variant="ghost" size="sm" icon={Trash2} onClick={() => desactivar(s)} aria-label={`Desactivar ${s.nombre}`} />}
       </div>
@@ -104,18 +105,18 @@ export default function ServiciosNetwise() {
         {servicios === null ? (
           <p className={styles.sub}>Cargando servicios…</p>
         ) : servicios.length === 0 ? (
-          <div className={styles.kpi} style={{ textAlign: "center", padding: "2rem" }}>
-            <p style={{ margin: 0 }}><strong>Aún no hay servicios.</strong></p>
+          <div className={`${styles.kpi} ${sv.vacio}`}>
+            <p className={sv.vacioTitulo}><strong>Aún no hay servicios.</strong></p>
             <p className={styles.sub}>Crea los servicios de la agencia (redes sociales, web, campañas…) con su precio para cotizarlos.</p>
             <Button icon={Plus} onClick={() => abrir({})}>Crear el primer servicio</Button>
           </div>
         ) : (
           <>
-            <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap", marginBottom: "1rem" }}>
-              <div style={{ flex: "1 1 260px", maxWidth: 360 }}>
+            <div className={sv.barra}>
+              <div className={sv.buscador}>
                 <Field placeholder="Buscar servicio o categoría…" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} aria-label="Buscar servicio" />
               </div>
-              <label style={{ display: "flex", gap: "0.4rem", alignItems: "center", fontSize: "var(--text-sm)", color: "var(--color-text2)" }}>
+              <label className={sv.check}>
                 <input type="checkbox" checked={verInactivos} onChange={(e) => setVerInactivos(e.target.checked)} /> Ver inactivos
               </label>
             </div>
@@ -139,7 +140,7 @@ export default function ServiciosNetwise() {
           </>
         }
       >
-        <div style={{ display: "grid", gap: "0.9rem" }}>
+        <div className={sv.form}>
           <Field label="Nombre" value={form.nombre} placeholder="Ej. Gestión de redes sociales" onChange={(e) => set("nombre", e.target.value)} required />
           <Field label="Categoría" value={form.categoria} placeholder="Ej. REDES SOCIALES, WEB, PUBLICIDAD" list="categorias-netwise"
             onChange={(e) => set("categoria", e.target.value)} required />
@@ -156,7 +157,7 @@ export default function ServiciosNetwise() {
               onChange={(e) => set("precio", e.target.value)} required />
           </div>
           {editar?.id && (
-            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            <label className={sv.checkForm}>
               <input type="checkbox" checked={form.activo} onChange={(e) => set("activo", e.target.checked)} /> Activo (se puede cotizar)
             </label>
           )}

@@ -7,20 +7,13 @@ import {
 } from "../api/compras";
 import { monto } from "../utils/formato";
 import { ESTADO_OC, ESTADO_PAGO_OC, PROVEEDORES_PROPUESTOS } from "../constants/compras";
+import fd from "./finanzasDrawer.module.scss";
 
 const PROPUESTOS = PROVEEDORES_PROPUESTOS;
 const IGV = 0.18;
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const hoy = () => new Date().toLocaleDateString("en-CA");
 const fechaCorta = (iso) => (iso ? new Date(iso).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" }) : "—");
-const caja = { border: "1px solid var(--color-border)", borderRadius: 8, padding: "0.7rem 0.75rem" };
-const aviso = (tono) => ({
-  padding: "0.55rem 0.75rem", borderRadius: 6, fontSize: "var(--text-sm)", display: "flex", gap: "0.5rem", alignItems: "flex-start",
-  color: tono === "error" ? "var(--badge-red-text)" : tono === "warn" ? "var(--color-warning)" : "var(--badge-blue-text)",
-  background: tono === "error" ? "var(--color-danger-bg)" : tono === "warn" ? "var(--color-warning-bg, #fff7e6)" : "var(--color-info-bg)",
-});
-const celda = { padding: "0.4rem 0.5rem", borderBottom: "1px solid var(--color-border)", fontSize: "var(--text-sm)", verticalAlign: "top" };
-
 const lineaVacia = () => ({ itemAlmacenId: "", cantidad: "", precioUnitario: "", solicitudAlmacenId: null });
 
 // Orden de compra: crear/editar (borrador o rechazada), validar en Finanzas
@@ -215,18 +208,18 @@ export default function OrdenCompraDrawer({ open, ordenId = null, inicial = null
 
   return (
     <Drawer open={open} onClose={onClose} wide eyebrow="Compras" title={titulo} footer={footer}>
-      <div style={{ display: "grid", gap: "0.9rem" }}>
+      <div className={fd.pilaMedia}>
         {oc && (
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+          <div className={fd.filaWrap}>
             <Badge tone={estado[1]} dot>{estado[0]}</Badge>
             {!["BORRADOR", "ANULADA", "RECHAZADA", "PENDIENTE"].includes(oc.estado) && (
               <Badge tone={ESTADO_PAGO_OC[oc.pago.estado][1]}>{ESTADO_PAGO_OC[oc.pago.estado][0]}</Badge>
             )}
-            <span style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+            <span className={fd.nota}>
               Creada por {oc.creadoPor?.nombre} el {fechaCorta(oc.createdAt)}
               {oc.aprobadoPor && oc.estado !== "RECHAZADA" ? ` · aprobada por ${oc.aprobadoPor.nombre} el ${fechaCorta(oc.aprobadoAt)}` : ""}
             </span>
-            <div style={{ marginLeft: "auto", display: "flex", gap: "0.4rem" }}>
+            <div className={fd.empuja}>
               {!["BORRADOR", "ANULADA"].includes(oc.estado) && (
                 <Button size="sm" variant="secondary" icon={FileDown} loading={ocupado === "pdf"} onClick={pdf}>PDF</Button>
               )}
@@ -238,22 +231,22 @@ export default function OrdenCompraDrawer({ open, ordenId = null, inicial = null
         )}
 
         {oc?.estado === "RECHAZADA" && (
-          <div style={aviso("error")}><X size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+          <div className={`${fd.aviso} ${fd.avisoError}`}><X size={16} />
             <span>Rechazada por {oc.aprobadoPor?.nombre || "Finanzas"}: <strong>{oc.motivoRechazo}</strong>. Corrígela y vuelve a enviarla.</span>
           </div>
         )}
         {oc?.estado === "PENDIENTE" && (esCreador || !esFinanzas) && (
-          <div style={aviso("info")}><Send size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+          <div className={fd.aviso}><Send size={16} />
             <span>Esperando la validación de Finanzas (Admin o Contable, distinto de quien la creó).</span>
           </div>
         )}
         {oc?.comentarioFinanzas && oc.estado !== "RECHAZADA" && (
-          <div style={aviso("info")}><Check size={16} style={{ flexShrink: 0, marginTop: 2 }} /><span>Finanzas: {oc.comentarioFinanzas}</span></div>
+          <div className={fd.aviso}><Check size={16} /><span>Finanzas: {oc.comentarioFinanzas}</span></div>
         )}
 
         {/* Aviso de la regla de 3 proveedores propuestos (no bloquea). */}
         {(editable && f ? sinCotizaciones.map((i) => ({ nombre: i.nombre, propuestos: i.proveedores.length })) : oc?.estado === "PENDIENTE" ? oc.faltanCotizaciones : []).length > 0 && (
-          <div style={aviso("warn")}><AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+          <div className={`${fd.aviso} ${fd.avisoAlerta}`}><AlertTriangle size={16} />
             <span>
               Faltan cotizaciones (la regla es proponer {PROPUESTOS} proveedores):{" "}
               {(editable && f ? sinCotizaciones.map((i) => ({ nombre: i.nombre, propuestos: i.proveedores.length })) : oc.faltanCotizaciones)
@@ -265,7 +258,7 @@ export default function OrdenCompraDrawer({ open, ordenId = null, inicial = null
 
         {editable && f ? (
           <>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem" }}>
+            <div className={fd.rejilla}>
               <Field as="select" label="Proveedor" value={f.proveedorId} onChange={(e) => elegirProveedor(e.target.value)} required>
                 <option value="">Selecciona proveedor</option>
                 {(opciones?.proveedores || []).map((p) => <option key={p.id} value={p.id}>{p.razonSocial}{p.ruc ? ` — ${p.ruc}` : ""}</option>)}
@@ -288,16 +281,16 @@ export default function OrdenCompraDrawer({ open, ordenId = null, inicial = null
                 {(opciones?.proyectos || []).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
               </Field>
             </div>
-            {proveedor && <span style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)", marginTop: "-0.5rem" }}>Condición por defecto del proveedor: {proveedor.condicionPago === "CREDITO" ? `crédito a ${proveedor.diasCredito} días` : "contado"}</span>}
+            {proveedor && <span className={fd.notaPegada}>Condición por defecto del proveedor: {proveedor.condicionPago === "CREDITO" ? `crédito a ${proveedor.diasCredito} días` : "contado"}</span>}
 
-            <div style={{ display: "grid", gap: "0.6rem" }}>
-              <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>Ítems (precios sin IGV)</span>
+            <div className={fd.pilaSeis}>
+              <span className={fd.titulo}>Ítems (precios sin IGV)</span>
               {lineas.map((l, i) => {
                 const item = itemPorId.get(l.itemAlmacenId);
                 const otros = (item?.proveedores || []).filter((p) => String(p.proveedorId) !== f.proveedorId);
                 return (
-                  <div key={i} style={{ ...caja, display: "grid", gap: "0.4rem" }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 100px 130px auto", gap: "0.5rem", alignItems: "end" }}>
+                  <div key={i} className={`${fd.caja} ${fd.cajaPila}`}>
+                    <div className={fd.lineaItem}>
                       <Field as="select" label={`Ítem ${i + 1}`} value={l.itemAlmacenId} onChange={(e) => cambiarLinea(i, "itemAlmacenId", e.target.value)}>
                         <option value="">Selecciona ítem</option>
                         {items.map((it) => <option key={it.id} value={it.id}>{it.codigo} — {it.nombre}</option>)}
@@ -307,7 +300,7 @@ export default function OrdenCompraDrawer({ open, ordenId = null, inicial = null
                       <Button variant="ghost" icon={Trash2} aria-label={`Quitar ítem ${i + 1}`} disabled={lineas.length === 1} onClick={() => setLineas((ls) => ls.filter((_, j) => j !== i))} />
                     </div>
                     {item && (
-                      <span style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+                      <span className={fd.nota}>
                         Stock {item.stockActual} · subtotal {M((Number(l.cantidad) || 0) * (Number(l.precioUnitario) || 0))}
                         {otros.length ? ` · otros proveedores: ${otros.map((p) => `${p.proveedor.razonSocial} ${monto(p.precio, p.moneda)}`).join(", ")}` : ""}
                         {l.solicitudAlmacenId ? " · atiende una solicitud de almacén" : ""}
@@ -320,71 +313,71 @@ export default function OrdenCompraDrawer({ open, ordenId = null, inicial = null
             </div>
 
             <Field as="textarea" label="Notas (salen en el PDF)" rows={2} value={f.notas} onChange={(e) => set("notas", e.target.value)} />
-            <div style={{ ...caja, display: "grid", gap: "0.2rem", justifySelf: "end", minWidth: 240, fontSize: "var(--text-sm)" }}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}><span>Valor de venta</span><span>{M(valorVenta)}</span></div>
-              <div style={{ display: "flex", justifyContent: "space-between" }}><span>IGV (18%)</span><span>{M(igv)}</span></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}><span>Total</span><span>{M(valorVenta + igv)}</span></div>
+            <div className={`${fd.caja} ${fd.cajaTotales}`}>
+              <div className={fd.filaEntre}><span>Valor de venta</span><span>{M(valorVenta)}</span></div>
+              <div className={fd.filaEntre}><span>IGV (18%)</span><span>{M(igv)}</span></div>
+              <div className={`${fd.filaEntre} ${fd.totalFuerte}`}><span>Total</span><span>{M(valorVenta + igv)}</span></div>
             </div>
           </>
         ) : oc ? (
           <>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem" }}>
-              <div style={caja}>
-                <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>Proveedor</div>
+            <div className={fd.rejilla}>
+              <div className={fd.caja}>
+                <div className={fd.nota}>Proveedor</div>
                 <strong>{oc.proveedor.razonSocial}</strong>
-                <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>{oc.proveedor.ruc || "Sin documento"}</div>
+                <div className={fd.nota}>{oc.proveedor.ruc || "Sin documento"}</div>
               </div>
-              <div style={caja}>
-                <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>Condiciones</div>
-                <div style={{ fontSize: "var(--text-sm)" }}>
+              <div className={fd.caja}>
+                <div className={fd.nota}>Condiciones</div>
+                <div className={fd.texto}>
                   {oc.condicionPago === "CREDITO" ? `Crédito a ${oc.diasCredito} días` : "Contado"} · {oc.moneda === "USD" ? "dólares" : "soles"}
                   <br />Entrega: {oc.fechaEntrega ? fechaCorta(`${oc.fechaEntrega}T12:00:00`) : "a coordinar"}
                   {oc.proyecto && <><br />Proyecto: {oc.proyecto.nombre}</>}
                 </div>
               </div>
             </div>
-            <div style={{ border: "1px solid var(--color-border)", borderRadius: 8, overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <div className={fd.tablaCaja}>
+              <table className={fd.tabla}>
                 <thead>
                   <tr>{["Ítem", "Cantidad", "Recibido", "P. unit.", "Subtotal"].map((h, i) => (
-                    <th key={h} style={{ ...celda, textAlign: i ? "right" : "left", fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>{h}</th>
+                    <th key={h} className={i ? fd.num : undefined}>{h}</th>
                   ))}</tr>
                 </thead>
                 <tbody>
                   {oc.items.map((l) => (
                     <tr key={l.id}>
-                      <td style={celda}>
+                      <td>
                         <strong>{l.item.nombre}</strong>
-                        <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>{l.item.codigo}{l.solicitud ? " · atiende una solicitud" : ""}</div>
+                        <div className={fd.nota}>{l.item.codigo}{l.solicitud ? " · atiende una solicitud" : ""}</div>
                       </td>
-                      <td style={{ ...celda, textAlign: "right", whiteSpace: "nowrap" }}>{l.cantidad} {l.item.unidad}</td>
-                      <td style={{ ...celda, textAlign: "right" }}>
+                      <td className={`${fd.num} ${fd.nowrap}`}>{l.cantidad} {l.item.unidad}</td>
+                      <td className={fd.num}>
                         {recepcion && l.pendiente > 0 ? (
                           <input type="number" min="0" max={l.pendiente} step="any" aria-label={`Cantidad recibida de ${l.item.nombre}`}
-                            value={recepcion.cantidades[l.id] ?? ""} style={{ width: 80, padding: "0.3rem", textAlign: "right" }}
+                            value={recepcion.cantidades[l.id] ?? ""} className={fd.inputRecibido}
                             onChange={(e) => setRecepcion((r) => ({ ...r, cantidades: { ...r.cantidades, [l.id]: e.target.value } }))} />
                         ) : (
-                          <span style={{ color: l.pendiente > 0 ? "var(--color-text2)" : "var(--color-success)" }}>{l.cantidadRecibida}</span>
+                          <span className={l.pendiente > 0 ? undefined : fd.exito}>{l.cantidadRecibida}</span>
                         )}
                       </td>
-                      <td style={{ ...celda, textAlign: "right", whiteSpace: "nowrap" }}>{M(l.precioUnitario)}</td>
-                      <td style={{ ...celda, textAlign: "right", whiteSpace: "nowrap", fontWeight: 600 }}>{M(l.subtotal)}</td>
+                      <td className={`${fd.num} ${fd.nowrap}`}>{M(l.precioUnitario)}</td>
+                      <td className={`${fd.num} ${fd.nowrap} ${fd.negrita}`}>{M(l.subtotal)}</td>
                     </tr>
                   ))}
-                  <tr><td colSpan={4} style={{ ...celda, textAlign: "right" }}>Valor de venta · IGV</td><td style={{ ...celda, textAlign: "right", whiteSpace: "nowrap" }}>{M(oc.valorVenta)} · {M(oc.igv)}</td></tr>
-                  <tr><td colSpan={4} style={{ ...celda, textAlign: "right", fontWeight: 700 }}>Total</td><td style={{ ...celda, textAlign: "right", fontWeight: 700, whiteSpace: "nowrap" }}>{M(oc.total)}</td></tr>
+                  <tr><td colSpan={4} className={fd.num}>Valor de venta · IGV</td><td className={`${fd.num} ${fd.nowrap}`}>{M(oc.valorVenta)} · {M(oc.igv)}</td></tr>
+                  <tr className={fd.totalFuerte}><td colSpan={4} className={fd.num}>Total</td><td className={`${fd.num} ${fd.nowrap}`}>{M(oc.total)}</td></tr>
                 </tbody>
               </table>
             </div>
-            {oc.notas && <p style={{ margin: 0, fontSize: "var(--text-sm)" }}><strong>Notas:</strong> {oc.notas}</p>}
+            {oc.notas && <p className={`${fd.sinMargen} ${fd.texto}`}><strong>Notas:</strong> {oc.notas}</p>}
 
             {recepcion && (
-              <div style={{ ...caja, display: "grid", gap: "0.6rem", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+              <div className={`${fd.caja} ${fd.cajaRejilla}`}>
                 <Field label="N.° de guía o factura" value={recepcion.documento} required
                   onChange={(e) => setRecepcion((r) => ({ ...r, documento: e.target.value }))} placeholder="Ej. GR 001-123" />
                 <Field label="Fecha de recepción" type="date" max={hoy()} value={recepcion.fecha}
                   onChange={(e) => setRecepcion((r) => ({ ...r, fecha: e.target.value }))} />
-                <span style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)", gridColumn: "1 / -1" }}>
+                <span className={fd.notaAncha}>
                   Indica en la tabla lo que llegó. Entra al stock, y se actualizan el costo del ítem y el precio de este proveedor.
                 </span>
               </div>
@@ -395,33 +388,33 @@ export default function OrdenCompraDrawer({ open, ordenId = null, inicial = null
             )}
 
             {oc.recepciones.length > 0 && (
-              <div style={{ fontSize: "var(--text-sm)" }}>
+              <div className={fd.texto}>
                 <strong>Recepciones en almacén</strong>
-                <ul style={{ margin: "0.3rem 0 0", paddingLeft: "1.1rem" }}>
+                <ul className={fd.lista}>
                   {oc.recepciones.map((r) => <li key={r.id}>{fechaCorta(r.fecha)} · {r.notas}</li>)}
                 </ul>
               </div>
             )}
             {!["BORRADOR", "PENDIENTE", "RECHAZADA", "ANULADA"].includes(oc.estado) && (
-              <div style={{ fontSize: "var(--text-sm)" }}>
+              <div className={fd.texto}>
                 <strong>Pago (vía Por pagar)</strong>
                 {oc.pago.documentos.length ? (
-                  <ul style={{ margin: "0.3rem 0 0", paddingLeft: "1.1rem" }}>
+                  <ul className={fd.lista}>
                     {oc.pago.documentos.map((d) => (
                       <li key={d.id}>{d.documento} · {monto(d.total, d.moneda)} · {d.estado === "PAGADO" ? "pagado" : `saldo ${monto(d.saldo, d.moneda)}`}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p style={{ margin: "0.3rem 0 0", color: "var(--color-text3)" }}>
+                  <p className={fd.parrafoFino}>
                     Aún sin factura. Regístrala en Por pagar y elige esta orden en "Orden de compra" para pagarla con Caja y Bancos.
                   </p>
                 )}
               </div>
             )}
           </>
-        ) : !error && <p style={{ color: "var(--color-text3)" }}>Cargando…</p>}
+        ) : !error && <p className={fd.tenue}>Cargando…</p>}
 
-        {error && <div style={aviso("error")}>{error}</div>}
+        {error && <div className={`${fd.aviso} ${fd.avisoError}`}>{error}</div>}
       </div>
     </Drawer>
   );

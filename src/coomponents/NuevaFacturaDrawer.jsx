@@ -8,6 +8,7 @@ import { IGV_RATE } from "../config/negocio";
 import { cuentasSugeridas, getCuentasParaDocumentos } from "../api/cajaBancos";
 import CuentasBancariasPicker from "./CuentasBancariasPicker";
 import { monto, soles } from "../utils/formato";
+import fd from "./finanzasDrawer.module.scss";
 
 // Catálogo 03 (unidades de medida) que acepta el backend.
 const UNIDADES = [
@@ -23,17 +24,6 @@ function enDias(dias = 30) {
   d.setDate(d.getDate() + dias);
   return d.toLocaleDateString("en-CA");
 }
-
-const celda = { padding: "0.25rem", verticalAlign: "top" };
-const inputCelda = {
-  width: "100%", padding: "0.4rem", border: "1px solid var(--color-input-border)",
-  borderRadius: 6, background: "var(--color-input-bg)", font: "inherit",
-};
-const aviso = (tono) => ({
-  padding: "0.5rem 0.75rem", borderRadius: 6,
-  color: tono === "error" ? "var(--badge-red-text)" : "var(--badge-blue-text)",
-  background: tono === "error" ? "var(--color-danger-bg)" : "var(--color-info-bg)",
-});
 
 // Factura o boleta. Sin cotizacionId los ítems son libres; con cotizacionId el
 // formulario se prellena con el cliente y los ítems de la cotización (editables)
@@ -250,7 +240,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
   };
 
   const fila = (label, valor, fuerte) => (
-    <div style={{ display: "flex", justifyContent: "space-between", fontWeight: fuerte ? 700 : 400 }}>
+    <div className={`${fd.filaEntre} ${fuerte ? fd.totalFuerte : ""}`}>
       <span>{label}</span><span>{valor}</span>
     </div>
   );
@@ -270,7 +260,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
       }
     >
       {cargando ? <p>Cargando…</p> : (
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "1rem" }}>
+      <div className={fd.pilaUna}>
         <Field as="select" label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
           <option value="FACTURA" disabled={cotizacion && !cotizacion.puedeFactura}>
             Factura{cotizacion && !cotizacion.puedeFactura ? " (el cliente no tiene RUC)" : ""}
@@ -283,8 +273,8 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
           <option value="USD">Dólares (US$)</option>
         </Field>
 
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-end" }}>
-          <div style={{ flex: 1 }}>
+        <div className={fd.filaFin}>
+          <div className={fd.crece}>
             <Field
               label={tipo === "FACTURA" ? "RUC del cliente" : "DNI o RUC del cliente"}
               value={cliente.numDoc}
@@ -297,48 +287,48 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
           </div>
           <Button variant="secondary" icon={Search} loading={buscando} onClick={buscar}>Buscar en SUNAT</Button>
         </div>
-        {advertencia && <div style={aviso("error")}>⚠ {advertencia}</div>}
+        {advertencia && <div className={`${fd.aviso} ${fd.avisoError}`}>⚠ {advertencia}</div>}
         <Field label="Razón social / Nombre" value={cliente.nombre} onChange={(e) => setCliente((c) => ({ ...c, nombre: e.target.value }))} />
         <Field label="Dirección" value={cliente.direccion} onChange={(e) => setCliente((c) => ({ ...c, direccion: e.target.value }))} />
 
         <div>
           <strong>Ítems</strong>
-          <span style={{ color: "var(--color-text3)", fontSize: "var(--text-xs)" }}> — valor unitario sin IGV</span>
-          <table style={{ width: "100%", minWidth: 0, borderCollapse: "collapse", marginTop: "0.5rem" }}>
+          <span className={fd.enlineaTenue}> — valor unitario sin IGV</span>
+          <table className={fd.tablaItems}>
             <thead>
-              <tr style={{ fontSize: "var(--text-xs)", color: "var(--color-text3)", textAlign: "left" }}>
-                <th style={{ ...celda, width: 70 }}>Cant.</th>
-                <th style={{ ...celda, width: 95 }}>Unidad</th>
-                <th style={celda}>Descripción</th>
-                <th style={{ ...celda, width: 90 }}>V. unit.</th>
-                <th style={{ ...celda, width: 90, textAlign: "right" }}>Importe</th>
-                <th style={{ ...celda, width: 32 }} />
+              <tr>
+                <th className={fd.col70}>Cant.</th>
+                <th className={fd.col95}>Unidad</th>
+                <th>Descripción</th>
+                <th className={fd.col90}>V. unit.</th>
+                <th className={`${fd.col90} ${fd.num}`}>Importe</th>
+                <th className={fd.col32} />
               </tr>
             </thead>
             <tbody>
               {items.map((it, i) => (
                 <tr key={i}>
-                  <td style={celda}>
-                    <input style={inputCelda} type="number" min="0" step="any" value={it.cantidad}
+                  <td>
+                    <input className={fd.inputCelda} type="number" min="0" step="any" value={it.cantidad}
                       onChange={(e) => cambiarItem(i, "cantidad", e.target.value)} />
                   </td>
-                  <td style={celda}>
-                    <select style={inputCelda} value={it.unidad} onChange={(e) => cambiarItem(i, "unidad", e.target.value)}>
+                  <td>
+                    <select className={fd.inputCelda} value={it.unidad} onChange={(e) => cambiarItem(i, "unidad", e.target.value)}>
                       {UNIDADES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                   </td>
-                  <td style={celda}>
-                    <textarea style={{ ...inputCelda, resize: "vertical" }} rows={2} value={it.descripcion}
+                  <td>
+                    <textarea className={`${fd.inputCelda} ${fd.areaCelda}`} rows={2} value={it.descripcion}
                       onChange={(e) => cambiarItem(i, "descripcion", e.target.value)} />
                   </td>
-                  <td style={celda}>
-                    <input style={inputCelda} type="number" min="0" step="any" value={it.valorUnitario}
+                  <td>
+                    <input className={fd.inputCelda} type="number" min="0" step="any" value={it.valorUnitario}
                       onChange={(e) => cambiarItem(i, "valorUnitario", e.target.value)} />
                   </td>
-                  <td style={{ ...celda, textAlign: "right", paddingTop: "0.6rem" }}>
+                  <td className={`${fd.num} ${fd.importe}`}>
                     {M(r2((Number(it.cantidad) || 0) * (Number(it.valorUnitario) || 0)))}
                   </td>
-                  <td style={celda}>
+                  <td>
                     <Button size="sm" variant="ghost" icon={Trash2} aria-label="Quitar ítem"
                       disabled={items.length === 1} onClick={() => setItems((p) => p.filter((_, j) => j !== i))} />
                   </td>
@@ -349,7 +339,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
           <Button size="sm" variant="ghost" icon={Plus} onClick={() => setItems((p) => [...p, itemVacio()])}>Agregar ítem</Button>
         </div>
 
-        <div style={{ display: "grid", gap: "0.25rem", padding: "0.75rem", background: "var(--color-input-bg)", borderRadius: 8 }}>
+        <div className={fd.cajaResumen}>
           {fila("Valor venta", M(totales.valorVenta))}
           {fila(`IGV (${IGV_RATE * 100}%)`, M(totales.igv))}
           {fila("Importe total", M(totales.total), true)}
@@ -363,20 +353,20 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
           )}
         </div>
         {cotizacion && Math.abs(totales.totalSoles - cotizacion.total) > (moneda === "USD" ? 1 : 0.009) && (
-          <div style={aviso("info")}>
+          <div className={fd.aviso}>
             El total ({soles(totales.totalSoles)}) es distinto al de la cotización ({soles(cotizacion.total)}).
           </div>
         )}
         {totales.retencion > 0 && (
-          <div style={aviso("info")}>
+          <div className={fd.aviso}>
             El cliente es <strong>agente de retención</strong>: al pagar retendrá el {opciones?.retencionPorcentaje ?? 3}% ({M(totales.retencion)}).
             Regístralo en Cobros como "Retención" con el n.° de su comprobante de retención.
           </div>
         )}
 
         {tipo === "FACTURA" && totales.superaMinimo && (
-          <div style={{ display: "grid", gap: "0.5rem" }}>
-            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          <div className={fd.pilaChica}>
+            <label className={fd.filaCheck}>
               <input type="checkbox" checked={totales.aplica} onChange={(e) => setAplicarDetraccion(e.target.checked)} />
               Aplicar detracción (factura mayor a {soles(opciones?.detraccion.montoMinimo)})
             </label>
@@ -392,7 +382,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
         )}
 
         {tipo === "FACTURA" && (
-          <div style={{ display: "grid", gap: "0.5rem" }}>
+          <div className={fd.pilaChica}>
             <Field as="select" label="Forma de pago" ayuda="formaPago" value={formaPago} onChange={(e) => cambiarFormaPago(e.target.value)}
               hint={diasCredito ? `Condición pactada: crédito a ${diasCredito} días` : undefined}>
               <option value="CONTADO">Contado</option>
@@ -401,21 +391,21 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
             {formaPago === "CREDITO" && (
               <>
                 {cuotas.map((q, i) => (
-                  <div key={i} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                    <span style={{ width: 70 }}>Cuota {i + 1}</span>
-                    <input style={inputCelda} type="number" step="any" value={q.monto}
+                  <div key={i} className={fd.fila}>
+                    <span className={fd.cuotaEtiqueta}>Cuota {i + 1}</span>
+                    <input className={fd.inputCelda} type="number" step="any" value={q.monto}
                       onChange={(e) => setCuotas((p) => p.map((x, j) => (j === i ? { ...x, monto: e.target.value } : x)))} />
-                    <input style={inputCelda} type="date" value={q.fechaVencimiento}
+                    <input className={fd.inputCelda} type="date" value={q.fechaVencimiento}
                       onChange={(e) => setCuotas((p) => p.map((x, j) => (j === i ? { ...x, fechaVencimiento: e.target.value } : x)))} />
                     <Button size="sm" variant="ghost" icon={Trash2} aria-label="Quitar cuota" disabled={cuotas.length === 1}
                       onClick={() => setCuotas((p) => p.filter((_, j) => j !== i))} />
                   </div>
                 ))}
-                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                <div className={fd.filaWrap}>
                   <Button size="sm" variant="ghost" icon={Plus}
                     onClick={() => setCuotas((p) => [...p, { monto: "0", fechaVencimiento: enDias(diasCredito || 30) }])}>Agregar cuota</Button>
                   <Button size="sm" variant="ghost" onClick={repartirCuotas}>Repartir neto en partes iguales</Button>
-                  <span style={{ fontSize: "var(--text-xs)", color: Math.abs(sumaCuotas - totales.neto) > 0.009 ? "var(--badge-red-text)" : "var(--color-text3)" }}>
+                  <span className={`${fd.cuotaSuma} ${Math.abs(sumaCuotas - totales.neto) > 0.009 ? fd.cuotaDescuadre : ""}`}>
                     Cuotas: {M(sumaCuotas)} de {M(totales.neto)}
                   </span>
                 </div>
@@ -428,7 +418,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
 
         <Field as="textarea" label="Observación (uso interno)" rows={2} value={observacion} onChange={(e) => setObservacion(e.target.value)} />
 
-        {error && <div style={aviso("error")}>{error}</div>}
+        {error && <div className={`${fd.aviso} ${fd.avisoError}`}>{error}</div>}
       </div>
       )}
     </Drawer>

@@ -84,7 +84,7 @@ function ProyectoDetalleModal({ proyectoId, isAdmin, puedePresupuestar, usuarios
 
   return (
     <div className={styles.wizardOverlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={styles.wizardCard} style={{ maxWidth: 680 }}>
+      <div className={`${styles.wizardCard} ${styles.wizardAncho}`}>
         <div className={styles.wizardHeader}>
           <div>
             <h3>{proyecto?.nombre || "Cargando…"}</h3>
@@ -119,7 +119,7 @@ function ProyectoDetalleModal({ proyectoId, isAdmin, puedePresupuestar, usuarios
                 </div>
                 <div className={styles.resumenItem}>
                   <span>Vigencia</span>
-                  <span style={{ fontSize: "var(--text-base)" }}>{fmtFecha(proyecto.fechaInicio)} → {fmtFecha(proyecto.fechaFin)}</span>
+                  <span className={styles.textoBase}>{fmtFecha(proyecto.fechaInicio)} → {fmtFecha(proyecto.fechaFin)}</span>
                 </div>
               </div>
 
@@ -211,7 +211,7 @@ function ProyectoDetalleModal({ proyectoId, isAdmin, puedePresupuestar, usuarios
 
         {proyecto && (
           <div className={styles.wizardActions}>
-            <button className={styles.btnOutline} style={{ marginRight: "auto" }} onClick={() => setVerPresupuesto(true)}>
+            <button className={`${styles.btnOutline} ${styles.mrAuto}`} onClick={() => setVerPresupuesto(true)}>
               <Calculator size={16} /> Presupuesto
             </button>
             {isAdmin && (
@@ -361,7 +361,7 @@ function ProyectoFormModal({ clientes, onSave, onCancel }) {
 
   return (
     <div className={styles.wizardOverlay} onClick={(e) => e.target === e.currentTarget && onCancel()}>
-      <div className={styles.wizardCard} style={{ maxWidth: 480 }}>
+      <div className={`${styles.wizardCard} ${styles.wizardEstrecho}`}>
         <div className={styles.wizardHeader}>
           <h3>Nuevo proyecto</h3>
           <button className={styles.btnClose} onClick={onCancel}><X size={18} /></button>

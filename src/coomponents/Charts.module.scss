@@ -1,0 +1,225 @@
+/* Gráficas Chart.js y paneles de resumen de proveedores (coomponents/Charts.jsx).
+   Canvas no lee var(--x): los colores de las series se resuelven con token() en JS. */
+
+/* ── Contenedores ── */
+.columna {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.columnaOculta {
+  overflow: hidden;
+}
+
+.donutWrap {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.cabecera {
+  margin-bottom: 0.75rem;
+}
+
+.cabeceraAmplia {
+  margin-bottom: 0.875rem;
+}
+
+/* ── Títulos ── */
+.titulo {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text1);
+}
+
+.subtitulo {
+  margin: 0.2rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-text3);
+}
+
+.tituloCentrado {
+  margin: 0 0 1rem;
+  text-align: center;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text1);
+}
+
+.tituloLinea {
+  margin: 0 0 1rem;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text1);
+}
+
+/* ── Lienzo del gráfico ── */
+.lienzo {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 260px;
+}
+
+.lienzoTotal {
+  min-height: 200px;
+}
+
+.lienzoLinea {
+  min-height: 250px;
+}
+
+.vacio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-base);
+  color: var(--color-text3);
+}
+
+/* ── Donut de meta ── */
+.donutDatos {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.donutDato {
+  margin: 0.25rem 0;
+  font-size: var(--text-base);
+  color: var(--color-text2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── Resumen anual por proveedor ── */
+.kpisGlobales {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.kpiTotal {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-md);
+}
+
+.kpiPendiente {
+  background: var(--badge-red-bg);
+  color: var(--badge-red-text);
+}
+
+.kpiPagado {
+  background: var(--badge-green-bg);
+  color: var(--badge-green-text);
+}
+
+.kpiEtiqueta {
+  margin: 0;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.kpiValor {
+  margin: 0.15rem 0 0;
+  font-size: var(--text-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.listaProveedores {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+}
+
+/* Fila de proveedor: bloque tenue, sin borde (dentro de una tarjeta) */
+.proveedor {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface2);
+}
+
+.filaSuperior {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.4rem;
+}
+
+.codigo {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-text3);
+  font-variant-numeric: tabular-nums;
+}
+
+.ciudad {
+  margin: 0.1rem 0 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text1);
+}
+
+.colDerecha {
+  text-align: right;
+}
+
+.montoPendiente {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-danger);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.montoPagado {
+  margin: 0.1rem 0 0;
+  font-size: var(--text-2xs);
+  color: var(--color-success);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.progresoFila {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.progresoTrack {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--color-border);
+}
+
+.progresoBarra {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--color-success);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.cuotas {
+  font-size: var(--text-2xs);
+  color: var(--color-text3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

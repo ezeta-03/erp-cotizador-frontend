@@ -437,7 +437,7 @@ export default function Productos() {
                 </div>
 
                 {/* Buscador en preview */}
-                <div className={styles.searchBar} style={{ marginBottom: "0.75rem" }}>
+                <div className={`${styles.searchBar} ${styles.searchBarGap}`}>
                   <Search size={14} className={styles.searchIcon} />
                   <input
                     className={styles.searchInput}
@@ -604,7 +604,7 @@ export default function Productos() {
               ref={fileInputRef}
               type="file"
               accept=".csv"
-              style={{ display: "none" }}
+              className={styles.inputOculto}
               onChange={onFileChange}
             />
           </div>
@@ -613,7 +613,7 @@ export default function Productos() {
 
       {/* ── Confirmación eliminar todos ── */}
       {confirmEliminarTodos && (
-        <div className={styles.confirmBanner} style={{ borderColor: "var(--color-danger-bg)", background: "var(--color-danger-bg)", color: "var(--badge-red-text)" }}>
+        <div className={styles.confirmBanner}>
           <AlertTriangle size={20} />
           <div>
             <strong>¿Eliminar todos los productos?</strong>

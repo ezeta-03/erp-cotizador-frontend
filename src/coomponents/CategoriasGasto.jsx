@@ -7,7 +7,6 @@ import Spinner from "./Spinner";
 import styles from "../pages/cuentas.module.scss";
 
 const TONO_GRUPO = { COSTO_VENTA: "purple", GASTO_OPERATIVO: "blue" };
-const celda = { padding: "0.55rem 0.75rem", borderBottom: "1px solid var(--color-border)", fontSize: "var(--text-sm)", verticalAlign: "middle" };
 
 // Catálogo editable de categorías de gasto (pestaña de Cuentas por pagar).
 // Las categorías no se borran: se desactivan, para no perder la clasificación
@@ -50,25 +49,25 @@ export default function CategoriasGasto({ showToast, onCambio }) {
   const alternar = (c) => ejecutar(() => actualizarCategoriaGasto(c.id, { activo: !c.activo }), c.activo ? `${c.nombre} desactivada` : `${c.nombre} activada`);
   const cambiarGrupo = (c, grupo) => ejecutar(() => actualizarCategoriaGasto(c.id, { grupo }), `${c.nombre}: ${GRUPO_GASTO_LABEL[grupo]}`);
 
-  if (!arbol) return <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={16} /> Cargando categorías...</div>;
+  if (!arbol) return <div className={styles.cargando}><Spinner size={16} /> Cargando categorías...</div>;
 
   const fila = (c, padre) => (
-    <tr key={c.id} style={{ opacity: c.activo ? 1 : 0.55 }}>
-      <td style={{ ...celda, paddingLeft: padre ? "2rem" : celda.padding.split(" ")[1] }}>
+    <tr key={c.id} className={c.activo ? undefined : styles.filaInactiva}>
+      <td className={padre ? styles.tcHijo : undefined}>
         {padre ? <span className={styles.sub}>{padre.nombre} › </span> : null}
-        <strong style={{ fontWeight: padre ? 500 : 600 }}>{c.nombre}</strong>
+        <strong className={padre ? styles.pesoMedio : undefined}>{c.nombre}</strong>
         {!c.activo && <> <Badge tone="gray">Inactiva</Badge></>}
       </td>
-      <td style={celda}>
+      <td>
         {padre ? <span className={styles.sub}>{GRUPO_GASTO_LABEL[c.grupo]}</span> : (
-          <select className={styles.buscar} style={{ margin: 0, minWidth: 0 }} value={c.grupo} disabled={ocupado}
+          <select className={`${styles.buscar} ${styles.campoFiltro}`} value={c.grupo} disabled={ocupado}
             aria-label={`Grupo de ${c.nombre}`} onChange={(e) => cambiarGrupo(c, e.target.value)}>
             {Object.entries(GRUPO_GASTO_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         )}
       </td>
-      <td style={{ ...celda, textAlign: "right" }}>{c.documentos || <span className={styles.sub}>—</span>}</td>
-      <td style={celda}>
+      <td className={styles.tcNum}>{c.documentos || <span className={styles.sub}>—</span>}</td>
+      <td>
         <div className={styles.filaAcciones}>
           {!padre && c.activo && <Button size="sm" variant="ghost" icon={Plus} disabled={ocupado} onClick={() => crearSub(c)}>Subcategoría</Button>}
           <Button size="sm" variant="ghost" icon={Pencil} aria-label={`Renombrar ${c.nombre}`} disabled={ocupado} onClick={() => renombrar(c)} />
@@ -81,12 +80,12 @@ export default function CategoriasGasto({ showToast, onCambio }) {
   );
 
   return (
-    <div style={{ display: "grid", gap: "1rem" }}>
-      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-        <input className={styles.buscar} style={{ marginLeft: 0, flex: "1 1 220px" }} placeholder="Nueva categoría principal…"
+    <div className={styles.pilaGrande}>
+      <div className={styles.filaWrap}>
+        <input className={`${styles.buscar} ${styles.campoNuevo}`} placeholder="Nueva categoría principal…"
           value={nueva.nombre} onChange={(e) => setNueva({ ...nueva, nombre: e.target.value })}
           onKeyDown={(e) => e.key === "Enter" && nueva.nombre.trim() && crearPrincipal()} />
-        <select className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} value={nueva.grupo} aria-label="Grupo de la nueva categoría"
+        <select className={`${styles.buscar} ${styles.campoFiltro}`} value={nueva.grupo} aria-label="Grupo de la nueva categoría"
           onChange={(e) => setNueva({ ...nueva, grupo: e.target.value })}>
           {Object.entries(GRUPO_GASTO_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
@@ -96,21 +95,21 @@ export default function CategoriasGasto({ showToast, onCambio }) {
       {Object.entries(GRUPO_GASTO_LABEL).map(([grupo, etiqueta]) => {
         const principales = arbol.filter((c) => c.grupo === grupo);
         return (
-          <div key={grupo} style={{ border: "1px solid var(--color-border)", borderRadius: 10, overflowX: "auto", background: "var(--color-surface)" }}>
-            <div style={{ padding: "0.6rem 0.75rem", display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          <div key={grupo} className={`${styles.tablaWrap} ${styles.sinMargenInf}`}>
+            <div className={styles.cabezaGrupo}>
               <Badge tone={TONO_GRUPO[grupo]}>{etiqueta}</Badge>
               <span className={styles.sub}>{principales.length} categoría{principales.length !== 1 ? "s" : ""}</span>
             </div>
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 560 }}>
+            <table className={`${styles.tc} ${styles.tcAncha}`}>
               <thead>
                 <tr>
                   {["Categoría", "Grupo", "Docs.", ""].map((h, i) => (
-                    <th key={i} style={{ ...celda, textAlign: i === 2 ? "right" : "left", fontSize: "var(--text-xs)", color: "var(--color-text3)", fontWeight: 600 }}>{h}</th>
+                    <th key={i} className={i === 2 ? styles.tcNum : undefined}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {principales.length === 0 && <tr><td colSpan={4} style={{ ...celda, color: "var(--color-text3)" }}>Sin categorías</td></tr>}
+                {principales.length === 0 && <tr><td colSpan={4} className={styles.tcVacio}>Sin categorías</td></tr>}
                 {principales.flatMap((c) => [fila(c), ...c.hijos.map((h) => fila(h, c))])}
               </tbody>
             </table>

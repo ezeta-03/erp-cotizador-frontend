@@ -40,12 +40,6 @@ const FILTROS_HISTORIAL = [
   ["DETRACCION", "Detracción pendiente"], ["ANULADO", "Anulados"],
 ];
 const estadoVisible = (d) => (d.diasVencido > 0 ? "VENCIDO" : d.cobro.estado);
-const chip = (activo) => ({
-  padding: "0.3rem 0.75rem", borderRadius: 999, cursor: "pointer", fontSize: "var(--text-xs)",
-  border: `1px solid ${activo ? "var(--color-accent)" : "var(--color-border)"}`,
-  background: activo ? "var(--color-accent)" : "var(--color-surface)",
-  color: activo ? "var(--color-on-accent)" : "var(--color-text2)",
-});
 
 // Cuentas por cobrar: saldos de facturas y boletas (del ERP y del portal SOL)
 // por cliente y por documento, con antigüedad, estado de cuenta y recordatorios.
@@ -107,7 +101,7 @@ export default function CuentasPorCobrar() {
 
   if (error) return <div className={styles.container}><p className={styles.error}>{error}</p></div>;
   if (!datos) return (
-    <div className={styles.container} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+    <div className={`${styles.container} ${styles.cargando}`}>
       <Spinner size={18} /> Cargando cuentas por cobrar...
     </div>
   );
@@ -242,12 +236,12 @@ export default function CuentasPorCobrar() {
           ))}
           {vista === "HISTORIAL" && (
             <>
-              <select className={styles.buscar} style={{ marginLeft: 0, minWidth: 140 }} value={filtroHistorial} onChange={(e) => setFiltroHistorial(e.target.value)}>
+              <select className={`${styles.buscar} ${styles.campoSelect}`} value={filtroHistorial} onChange={(e) => setFiltroHistorial(e.target.value)}>
                 {FILTROS_HISTORIAL.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
               </select>
-              <input type="date" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} title="Emitidos desde" aria-label="Emitidos desde"
+              <input type="date" className={`${styles.buscar} ${styles.campoFiltro}`} title="Emitidos desde" aria-label="Emitidos desde"
                 value={desde} max={hasta || undefined} onChange={(e) => setDesde(e.target.value)} />
-              <input type="date" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} title="Emitidos hasta" aria-label="Emitidos hasta"
+              <input type="date" className={`${styles.buscar} ${styles.campoFiltro}`} title="Emitidos hasta" aria-label="Emitidos hasta"
                 value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.target.value)} />
             </>
           )}
@@ -255,9 +249,9 @@ export default function CuentasPorCobrar() {
         </div>
 
         {vista === "DOCUMENTOS" && (
-          <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
+          <div className={styles.chips}>
             {FILTROS_PENDIENTES.map(([k, label]) => (
-              <button key={k} type="button" style={chip(filtro === k)} onClick={() => setFiltro(k)}>{label}</button>
+              <button key={k} type="button" className={`${styles.tab} ${filtro === k ? styles.tabActivo : ""}`} onClick={() => setFiltro(k)}>{label}</button>
             ))}
           </div>
         )}
@@ -267,7 +261,7 @@ export default function CuentasPorCobrar() {
         )}
         {vista === "DOCUMENTOS" && <Table columns={columnasDocumentos} rows={documentos} empty="No hay comprobantes para este filtro" />}
         {vista === "HISTORIAL" && (historial === null
-          ? <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={16} /> Cargando historial...</div>
+          ? <div className={styles.cargando}><Spinner size={16} /> Cargando historial...</div>
           : <Table columns={columnasHistorial} rows={filasHistorial} empty="No hay comprobantes para este filtro" />)}
       </div>
 

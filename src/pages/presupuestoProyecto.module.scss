@@ -1,27 +1,28 @@
 @use "../styles/_ui.scss" as *;
 
-// La hoja replica el Excel "Presupuesto y control de costos — BTL &
-// Producción" tal cual, así que usa sus propios colores (no los del tema):
-// se ve igual en modo claro/oscuro y al imprimirla.
-$verde-oscuro: #1f3a2d;
-$verde:        #1fa37a;
-$menta:        #e1f3ec;
-$celeste:      #eaf2fb;
-$amarillo:     #fff5c7;
-$azul-texto:   #1d3fd8;
-$borde:        #1f1f1f;
-$texto:        #111;
+// La hoja replica la estructura del Excel "Presupuesto y control de costos —
+// BTL & Producción", pero con los colores semánticos del tema (verde = éxito,
+// celeste = info, amarillo = aviso) para no tener hex sueltos.
+$verde-oscuro: color-mix(in srgb, var(--color-success) 55%, var(--color-text1));
+$verde:        var(--color-success);
+$menta:        var(--color-success-bg);
+$celeste:      var(--color-info-bg);
+$amarillo:     var(--color-warning-bg);
+$azul-texto:   var(--color-info);
+$borde:        var(--color-text1);
+$texto:        var(--color-text1);
 
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   z-index: $z-modal + 10; // sobre el modal de detalle del proyecto
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
+  animation: fadeIn var(--dur-base) var(--ease-out);
 }
 
 .card {
@@ -34,6 +35,7 @@ $texto:        #111;
   flex-direction: column;
   overflow: hidden;
   box-shadow: var(--shadow-modal);
+  animation: slideUp var(--dur-base) var(--ease-out);
 }
 
 .barra {
@@ -90,7 +92,7 @@ $texto:        #111;
   color: $texto;
   font-family: var(--font-display);
   font-size: var(--text-sm);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-soft);
 
   input {
     width: 100%;
@@ -194,7 +196,9 @@ $texto:        #111;
   color: var(--color-text3);
   border-radius: var(--radius-xs);
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   &:hover { color: var(--color-danger); background: var(--color-danger-bg); }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 }
 
 .celdaAgregar { padding: 0.15rem 0.3rem !important; height: auto !important; background: var(--color-bg); }
@@ -212,7 +216,9 @@ $texto:        #111;
   cursor: pointer;
   padding: 0.2rem 0.3rem;
   border-radius: var(--radius-xs);
+  transition: background-color var(--dur-fast) var(--ease-out);
   &:hover { background: $menta; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 }
 
 .filaTotal td {

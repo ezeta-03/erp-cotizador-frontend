@@ -21,10 +21,11 @@
   transition: $transition-fast;
 
   &:hover { color: var(--color-text1); }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 }
 
 .tabBtnActive {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   border-bottom-color: var(--color-accent);
 }
 
@@ -120,6 +121,7 @@
 
 .sectionTitle {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-md);
   font-weight: 700;
   color: var(--color-text1);
@@ -230,6 +232,8 @@
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .resumenPct {
@@ -260,7 +264,8 @@
   font-size: inherit;
   font-family: inherit;
 
-  &:hover { color: var(--color-accent); }
+  &:hover { color: var(--color-accent-text); }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-xs); }
 }
 
 .editInline {
@@ -306,7 +311,6 @@
   text-align: center;
   color: var(--color-danger);
   background: var(--color-danger-bg);
-  border: 1px solid var(--color-danger-bg);
   border-radius: $radius-md;
   font-size: var(--text-base);
 }

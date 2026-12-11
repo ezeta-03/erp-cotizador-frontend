@@ -5,6 +5,7 @@ import { getAlertasCobro, getAlertasPago } from "../api/cuentas";
 import { soles } from "../utils/formato";
 import s from "./SolicitudesMargenPanel.module.scss";
 import DataTable from "../components/ui/DataTable";
+import fd from "./finanzasDrawer.module.scss";
 
 const fechaCorta = (iso) => (iso ? iso.split("-").reverse().join("/") : "—");
 const plazo = (d) =>
@@ -33,7 +34,7 @@ export default function AlertasDetraccion({ rol }) {
 
   const tabla = (titulo, filas, ruta, etiqueta) => filas.length > 0 && (
     <>
-      <p style={{ margin: "0.75rem 1.25rem 0", fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--color-text3)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+      <p className={fd.etiquetaSeccion}>
         {titulo}
       </p>
       <DataTable
@@ -46,7 +47,7 @@ export default function AlertasDetraccion({ rol }) {
           {
             key: "plazo", label: "Plazo", width: "180px",
             render: (d) => (
-              <span style={{ color: d.dias < 0 ? "var(--color-danger)" : d.dias <= 2 ? "var(--color-warning)" : undefined }}>
+              <span className={d.dias < 0 ? fd.peligro : d.dias <= 2 ? fd.advertencia : undefined}>
                 {plazo(d)}
               </span>
             ),
@@ -61,7 +62,7 @@ export default function AlertasDetraccion({ rol }) {
     <div className={s.panel}>
       <div className={s.panelHeader}>
         <div className={s.panelTitle}>
-          <Landmark size={18} style={{ color: "var(--color-accent)" }} />
+          <Landmark size={18} className={fd.icono} />
           <h3>Detracciones</h3>
           {vencidas > 0 && <span className={s.badgeCount}>{vencidas}</span>}
         </div>
@@ -76,7 +77,7 @@ export default function AlertasDetraccion({ rol }) {
           {tabla("Por depositar a proveedores", datos.proveedores, `/erp/${rol}/cuentas-por-pagar`, "Proveedor")}
         </>
       )}
-      <p style={{ margin: 0, padding: "0.6rem 1.25rem", borderTop: "1px solid var(--color-border)", fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+      <p className={fd.pieNota}>
         Plazo: 5.º día hábil del mes siguiente a la emisión (no descuenta feriados).
       </p>
     </div>

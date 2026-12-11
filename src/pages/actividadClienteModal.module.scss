@@ -41,7 +41,7 @@
   font-size: var(--text-base);
   background: transparent;
   color: var(--color-text1);
-  &::placeholder { color: var(--color-text2); }
+  &::placeholder { color: var(--color-text3); }
 }
 
 .filtrosRow {
@@ -62,7 +62,8 @@
   outline: none;
   font-family: inherit;
   transition: $transition-smooth;
-  &:focus { border-color: var(--color-accent); }
+  &:hover { border-color: var(--color-hover-border); }
+  &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-focus-ring); }
 }
 
 .dateRange {
@@ -81,7 +82,8 @@
   outline: none;
   font-family: inherit;
   transition: $transition-smooth;
-  &:focus { border-color: var(--color-accent); }
+  &:hover { border-color: var(--color-hover-border); }
+  &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-focus-ring); }
 
   &::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: pointer; }
 }
@@ -100,6 +102,8 @@
   transition: $transition-smooth;
   white-space: nowrap;
   &:hover { background: var(--color-surface2); border-color: var(--color-input-border); }
+  &:active { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
 /* Estado chips */
@@ -127,6 +131,8 @@
     border-color: var(--color-hover-border);
     color: var(--color-accent);
   }
+  &:active { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
 .chipActive {
@@ -191,7 +197,11 @@
 .trExpanded td { background: var(--badge-green-bg) !important; }
 
 .tdNumero { font-weight: 600; color: var(--color-text1); white-space: nowrap; }
-.tdTotal  { font-weight: 700; color: var(--color-success); white-space: nowrap; }
+.tdTotal  { font-weight: 700; color: var(--color-success); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Cifras a la derecha */
+.table .num,
+.detailTable .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tdFecha  { white-space: nowrap; font-size: var(--text-sm); color: var(--color-text2); }
 
 .tdProductos {
@@ -224,6 +234,8 @@
     border-color: var(--color-hover-border);
     color: var(--color-accent);
   }
+  &:active { scale: 0.95; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
 /* ── Fila de detalle expandible ── */
@@ -343,7 +355,9 @@
     border-color: var(--color-hover-border);
     color: var(--color-accent);
   }
-  &:disabled { color: var(--color-text3); cursor: not-allowed; }
+  &:active:not(:disabled) { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  &:disabled { color: var(--color-text3); opacity: 0.5; cursor: not-allowed; }
 }
 
 .btnPagActive {

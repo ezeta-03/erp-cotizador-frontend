@@ -24,7 +24,7 @@
   background: var(--color-accent); color: white;
   border: none; border-radius: var(--radius-md);
   font-weight: 600; cursor: pointer; font-size: var(--text-base);
-  transition: background 0.2s; font-family: inherit;
+  transition: background-color var(--dur-fast) var(--ease-out); font-family: inherit;
   &:hover { background: var(--color-accent-hover); }
 }
 
@@ -34,7 +34,7 @@
   background: transparent; color: var(--color-text2);
   border: none; border-radius: var(--radius-md);
   font-size: var(--text-base); font-weight: 600; cursor: pointer;
-  transition: background 0.2s; font-family: inherit;
+  transition: background-color var(--dur-fast) var(--ease-out); font-family: inherit;
   &:hover { background: var(--color-hover); color: var(--color-accent); }
 }
 
@@ -109,7 +109,7 @@
 
     tbody tr {
       border-bottom: 1px solid var(--color-border2);
-      transition: background 0.15s;
+      transition: background-color var(--dur-fast) var(--ease-out);
       &:hover { background: var(--color-surface2); }
     }
 
@@ -165,3 +165,18 @@
 
   @media (max-width: 1100px) { grid-template-columns: 1fr; }
 }
+
+.cargando {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 40vh;
+  color: var(--color-text2);
+}
+
+.cifra {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+

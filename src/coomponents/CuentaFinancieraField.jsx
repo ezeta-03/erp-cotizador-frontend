@@ -3,6 +3,7 @@ import { Field } from "../components/ui";
 import { getCuentasFinancieras } from "../api/cajaBancos";
 import { monto } from "../utils/formato";
 import { TIPO_CUENTA_LABEL } from "../constants/cajaBancos";
+import fd from "./finanzasDrawer.module.scss";
 
 // Cuenta preferida para un movimiento: la de detracciones para detracciones,
 // la caja para efectivo, la billetera para Yape/Plin, la del banco que leyó el
@@ -42,7 +43,7 @@ export default function CuentaFinancieraField({
   }, [cuentas, tipoPago, medio, banco, monedaPago]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (cuentas && cuentas.length === 0) {
-    return <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--color-warning)" }}>No hay cuentas activas: créalas en Finanzas → Caja y Bancos.</p>;
+    return <p className={fd.textoAviso}>No hay cuentas activas: créalas en Finanzas → Caja y Bancos.</p>;
   }
   const cuenta = cuentas?.find((c) => String(c.id) === String(value));
   const convertir = cuenta && cuenta.moneda !== monedaPago;

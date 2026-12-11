@@ -3,16 +3,12 @@ import { Paperclip, ScanText, X } from "lucide-react";
 import { Button } from "../components/ui";
 import Spinner from "./Spinner";
 import { leerConstancia } from "../utils/ocrConstancia";
+import fd from "./finanzasDrawer.module.scss";
 
 const ACEPTA = "image/jpeg,image/png,image/webp,application/pdf";
 const MAX = 5 * 1024 * 1024;
 const MAX_ARCHIVOS = 10;
 const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`);
-const chip = {
-  display: "inline-flex", alignItems: "center", gap: "0.3rem", maxWidth: "100%",
-  padding: "0.15rem 0.5rem", borderRadius: 999, fontSize: "var(--text-xs)",
-  background: "var(--badge-gray-bg)", color: "var(--color-text2)", border: 0, cursor: "pointer",
-};
 
 // Archivos de las constancias al registrar un pago (uno o varios): el primero
 // que se elige se lee con OCR y los datos reconocidos se pasan a onLeido para
@@ -52,14 +48,14 @@ export function ConstanciaInput({ archivos = [], onArchivos, onLeido, etiqueta =
   };
 
   return (
-    <div style={{ display: "grid", gap: "0.35rem" }}>
+    <div className={fd.pilaFina}>
       <input ref={input} type="file" accept={ACEPTA} multiple hidden onChange={elegir} />
-      <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", flexWrap: "wrap" }}>
+      <div className={fd.etiquetas}>
         {archivos.map((f, i) => (
-          <span key={`${f.name}-${i}`} style={{ ...chip, cursor: "default" }}>
-            <Paperclip size={12} /> <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 180 }}>{f.name}</span> · {kb(f.size)}
+          <span key={`${f.name}-${i}`} className={fd.adjunto}>
+            <Paperclip size={12} /> <span className={fd.adjuntoTexto}>{f.name}</span> · {kb(f.size)}
             <button type="button" onClick={() => quitar(i)} disabled={estado === "leyendo"} aria-label={`Quitar ${f.name}`}
-              style={{ all: "unset", cursor: "pointer", display: "inline-flex" }}>
+              className={fd.adjuntoQuitar}>
               <X size={12} />
             </button>
           </span>
@@ -71,12 +67,12 @@ export function ConstanciaInput({ archivos = [], onArchivos, onLeido, etiqueta =
         )}
       </div>
       {estado === "leyendo" && (
-        <span style={{ display: "flex", gap: "0.4rem", alignItems: "center", fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>
+        <span className={fd.lecturaOcr}>
           <Spinner size={12} /> Leyendo la constancia… (la primera vez tarda más)
         </span>
       )}
       {estado && estado !== "leyendo" && (
-        <span style={{ fontSize: "var(--text-xs)", color: estado.ok ? "var(--color-text2)" : "var(--color-warning)" }}>{estado.mensaje}</span>
+        <span className={estado.ok ? fd.lecturaOk : fd.lecturaAviso}>{estado.mensaje}</span>
       )}
     </div>
   );
@@ -101,20 +97,20 @@ export function AdjuntosPago({ adjuntos = [], onAbrir, onEliminar, onAgregar, et
   };
 
   return (
-    <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", alignItems: "center", marginTop: "0.2rem" }}>
+    <div className={`${fd.filaWrapChica} ${fd.sepFinaArriba}`}>
       {adjuntos.map((a) => (
-        <span key={a.id} style={{ ...chip, cursor: "default" }}>
+        <span key={a.id} className={fd.adjunto}>
           <button type="button" onClick={() => onAbrir(a)} title="Abrir constancia"
-            style={{ all: "unset", cursor: "pointer", display: "inline-flex", gap: "0.3rem", alignItems: "center", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 160, whiteSpace: "nowrap" }}>
+            className={fd.adjuntoBoton}>
             <Paperclip size={12} /> {a.nombre}
           </button>
-          <button type="button" onClick={() => onEliminar(a)} aria-label="Quitar constancia" style={{ all: "unset", cursor: "pointer", display: "inline-flex" }}>
+          <button type="button" onClick={() => onEliminar(a)} aria-label="Quitar constancia" className={fd.adjuntoQuitar}>
             <X size={12} />
           </button>
         </span>
       ))}
       <input ref={input} type="file" accept={ACEPTA} multiple hidden onChange={elegir} />
-      <button type="button" style={chip} onClick={() => input.current.click()} disabled={subiendo}>
+      <button type="button" className={`${fd.adjunto} ${fd.adjuntoAccion}`} onClick={() => input.current.click()} disabled={subiendo}>
         {subiendo ? <Spinner size={10} /> : <Paperclip size={12} />} {adjuntos.length ? "Otros" : etiqueta}
       </button>
     </div>

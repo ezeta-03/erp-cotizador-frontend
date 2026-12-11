@@ -12,12 +12,6 @@ import styles from "./cuentas.module.scss";
 
 const PROPUESTOS = 3;
 const fechaCorta = (iso) => (iso ? new Date(iso).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" }) : "—");
-const chip = (activo) => ({
-  padding: "0.3rem 0.75rem", borderRadius: 999, cursor: "pointer", fontSize: "var(--text-xs)",
-  border: `1px solid ${activo ? "var(--color-accent)" : "var(--color-border)"}`,
-  background: activo ? "var(--color-accent)" : "var(--color-surface)",
-  color: activo ? "var(--color-on-accent)" : "var(--color-text2)",
-});
 const FILTROS = [
   ["", "Todas"], ["PENDIENTE", "Por validar"], ["APROBADA", "Aprobadas"], ["RECIBIDA_PARCIAL", "Recibidas en parte"],
   ["RECIBIDA", "Recibidas"], ["BORRADOR", "Borradores"], ["RECHAZADA", "Rechazadas"], ["ANULADA", "Anuladas"],
@@ -26,9 +20,9 @@ const FILTROS = [
 // Proveedores propuestos de un ítem, del más barato al más caro, con aviso si faltan.
 function Propuestos({ proveedores = [] }) {
   return (
-    <div style={{ display: "grid", gap: "0.1rem" }}>
+    <div className={styles.pilaChica}>
       {proveedores.map((p) => (
-        <span key={p.proveedorId} style={{ fontSize: "var(--text-xs)" }}>
+        <span key={p.proveedorId} className={styles.textoXs}>
           {p.proveedor.razonSocial} · <strong>{monto(p.precio, p.moneda)}</strong>
         </span>
       ))}
@@ -96,7 +90,7 @@ export default function Compras() {
     ) },
     { key: "total", label: "Total", align: "right", render: (o) => <strong>{monto(o.total, o.moneda)}</strong> },
     { key: "estado", label: "Estado", render: (o) => (
-      <div style={{ display: "grid", gap: "0.2rem", justifyItems: "start" }}>
+      <div className={styles.pilaChica2}>
         <Badge tone={ESTADO_OC[o.estado][1]} dot>{ESTADO_OC[o.estado][0]}</Badge>
         {o.faltanCotizaciones.length > 0 && ["BORRADOR", "PENDIENTE"].includes(o.estado) && <Badge tone="yellow">Faltan cotizaciones</Badge>}
       </div>
@@ -174,29 +168,29 @@ export default function Compras() {
 
         {vista === "ORDENES" ? (
           <>
-            <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
+            <div className={styles.chips}>
               {FILTROS.map(([k, label]) => (
-                <button key={k} type="button" style={chip(filtro === k)} onClick={() => setFiltro(k)}>
+                <button key={k} type="button" className={`${styles.tab} ${filtro === k ? styles.tabActivo : ""}`} onClick={() => setFiltro(k)}>
                   {label}{k && porEstado[k] ? ` (${porEstado[k]})` : ""}
                 </button>
               ))}
             </div>
             {error ? <p className={styles.error}>{error}</p> : !datos ? (
-              <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={18} /> Cargando órdenes...</div>
+              <div className={styles.cargando}><Spinner size={18} /> Cargando órdenes...</div>
             ) : (
               <Table columns={columnas} rows={datos.ordenes} rowKey="id"
                 empty={filtro === "PENDIENTE" ? "No hay órdenes por validar" : "No hay órdenes de compra"} />
             )}
           </>
         ) : !sugerencias ? (
-          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={18} /> Calculando qué comprar...</div>
+          <div className={styles.cargando}><Spinner size={18} /> Calculando qué comprar...</div>
         ) : (
           <>
-            <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", margin: "0 0 0.5rem", flexWrap: "wrap" }}>
+            <div className={styles.cabezaSeccion}>
               <Badge tone="orange">Stock bajo el mínimo</Badge>
               <span className={styles.sub}>Cantidad sugerida para llegar al stock máximo</span>
               {marcados.size > 0 && (
-                <Button size="sm" icon={ShoppingCart} style={{ marginLeft: "auto" }} onClick={generarMarcadas}>
+                <Button size="sm" icon={ShoppingCart} className={styles.finFila} onClick={generarMarcadas}>
                   Orden con {marcados.size} ítem{marcados.size !== 1 ? "s" : ""}
                 </Button>
               )}
@@ -217,7 +211,7 @@ export default function Compras() {
               ) },
             ]} />
 
-            <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", margin: "1.25rem 0 0.5rem" }}>
+            <div className={`${styles.cabezaSeccion} ${styles.cabezaSeccionLarga}`}>
               <Badge tone="blue">Solicitudes de almacén sin stock</Badge>
               <span className={styles.sub}>Pendientes cuya cantidad supera el stock actual</span>
             </div>

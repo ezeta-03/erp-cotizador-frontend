@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeftRight, ArrowRight, BookOpen, DollarSign, HandCoins, Landmark, Receipt, TrendingDown, TrendingUp, Wallet,
+  ArrowLeftRight, ArrowRight, BookOpen, DollarSign, HandCoins, Receipt, TrendingDown, TrendingUp, Wallet,
 } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import useAuth from "../auth/useAuth";
@@ -11,12 +11,9 @@ import { getCuentasPorCobrar, getCuentasPorPagar } from "../api/cuentas";
 import { getFlujoEfectivo } from "../api/flujoEfectivo";
 import { monto, soles, solesCompacto } from "../utils/formato";
 import Ayuda from "../components/ayuda/Ayuda";
+import { DONA, FIN } from "../components/finanzas/paleta";
 import Spinner from "../coomponents/Spinner";
 import styles from "./FinanzasHome.module.scss";
-
-// Paleta de la referencia: blanco, naranja y durazno.
-const FIN = { acento: "#f6671e", durazno: "#ffdece", tinta: "#1c2330", tenue: "#6b7480", grid: "#f1f3f7" };
-const DONA = [FIN.acento, FIN.durazno, FIN.tenue, "#f6a87c"];
 
 // Las secciones conservan su propia URL (/erp/{rol}/…) y su permiso por rol.
 const SECCIONES = [
@@ -37,13 +34,13 @@ const etiquetaMes = (clave) => {
 
 function Kpi({ label, valor, nota, icono, ayuda, destacada }) {
   return (
-    <div className={`${styles.kpi} ${destacada ? styles.kpiDestacada : ""}`}>
-      <div className={styles.kpiHead}>
-        <span className={styles.kpiLabel}>{label}{ayuda && <Ayuda concepto={ayuda} inverso={destacada} />}</span>
-        <span className={styles.kpiIcon}>{icono}</span>
+    <div className={`sh-kpi ${destacada ? "sh-kpi-feature" : ""}`}>
+      <div className="sh-kpi-head">
+        <span className="sh-kpi-label">{label}{ayuda && <Ayuda concepto={ayuda} />}</span>
+        <span className="sh-kpi-icon">{icono}</span>
       </div>
-      <span className={styles.kpiValor}>{valor}</span>
-      {nota && <span className={styles.kpiNota}>{nota}</span>}
+      <span className="sh-kpi-value">{valor}</span>
+      {nota && <span className="sh-kpi-sub">{nota}</span>}
     </div>
   );
 }
@@ -119,26 +116,22 @@ export default function FinanzasHome() {
 
   if (!resumen) {
     return (
-      <div className={styles.page} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", minHeight: "40vh" }}>
+      <div className={`sh-page ${styles.page} ${styles.cargando}`}>
         <Spinner size={24} /> Cargando finanzas…
       </div>
     );
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.head}>
+    <div className={`sh-page ${styles.page}`}>
+      <div className="sh-page-head">
         <div>
-          <div className={styles.tag}>
-            <Landmark size={14} />
-            Módulo Finanzas
-          </div>
-          <h1 className={styles.title}>Dashboard de finanzas<Ayuda pantalla="finanzas" /></h1>
-          <p className={styles.sub}>Resumen de {periodo}</p>
+          <h1 className="sh-page-title">Dashboard de finanzas<Ayuda pantalla="finanzas" /></h1>
+          <p className="sh-page-sub">Resumen de {periodo}</p>
         </div>
       </div>
 
-      <section className={styles.kpis}>
+      <section className="sh-kpi-grid">
         <Kpi
           label="Saldo en caja y bancos" ayuda="saldoCaja"
           valor={soles(resumen.saldoPEN)}
@@ -180,9 +173,9 @@ export default function FinanzasHome() {
                 <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="mes" tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={(v) => solesCompacto(v)} tick={{ fill: FIN.tenue, fontSize: 11 }} axisLine={false} tickLine={false} width={70} />
-                <Tooltip formatter={(v) => soles(v)} cursor={{ fill: "rgba(246,103,30,0.06)" }} />
+                <Tooltip formatter={(v) => soles(v)} cursor={{ fill: FIN.cursor }} />
                 <Bar dataKey="entradas" name="Entradas" fill={FIN.acento} radius={[6, 6, 0, 0]} maxBarSize={30} />
-                <Bar dataKey="salidas" name="Salidas" fill={FIN.durazno} stroke={FIN.acento} strokeWidth={1} radius={[6, 6, 0, 0]} maxBarSize={30} />
+                <Bar dataKey="salidas" name="Salidas" fill={FIN.secundario} radius={[6, 6, 0, 0]} maxBarSize={30} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -228,7 +221,7 @@ export default function FinanzasHome() {
               <span className={styles.seccionIcon}><Icon size={18} /></span>
               <h3 className={styles.seccionTitle}>{sec.label}</h3>
               <p className={styles.seccionDesc}>{sec.description}</p>
-              <span className={styles.seccionIr}>Ingresar <ArrowRight size={13} style={{ verticalAlign: "-2px" }} /></span>
+              <span className={styles.seccionIr}>Ingresar <ArrowRight size={13} /></span>
             </button>
           );
         })}

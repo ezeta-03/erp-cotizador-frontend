@@ -5,6 +5,7 @@ import { getAlertasCobro } from "../api/cuentas";
 import { monto } from "../utils/formato";
 import s from "./SolicitudesMargenPanel.module.scss";
 import DataTable from "../components/ui/DataTable";
+import fd from "./finanzasDrawer.module.scss";
 
 const montos = (obj) => Object.entries(obj || {}).map(([m, v]) => monto(v, m)).join(" · ");
 const fechaCorta = (iso) => (iso ? iso.split("-").reverse().join("/") : "—");
@@ -23,7 +24,7 @@ export default function AlertasCobro({ rol }) {
     <div className={s.panel}>
       <div className={s.panelHeader}>
         <div className={s.panelTitle}>
-          <HandCoins size={18} style={{ color: "var(--color-accent)" }} />
+          <HandCoins size={18} className={fd.icono} />
           <h3>Cobros urgentes</h3>
           {a?.vencidos.cantidad > 0 && <span className={s.badgeCount}>{a.vencidos.cantidad}</span>}
         </div>
@@ -34,12 +35,12 @@ export default function AlertasCobro({ rol }) {
         <p className={s.empty}>No hay cobros vencidos ni por vencer esta semana.</p>
       ) : (
         <>
-          <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", padding: "0.75rem 1.25rem 0", fontSize: "var(--text-sm)" }}>
+          <div className={fd.resumenPanel}>
             {a.vencidos.cantidad > 0 && (
-              <span style={{ color: "var(--color-danger)", fontWeight: 600 }}>Vencido: {montos(a.vencidos.montos)}</span>
+              <span className={fd.vencido}>Vencido: {montos(a.vencidos.montos)}</span>
             )}
             {a.porVencer.cantidad > 0 && (
-              <span style={{ color: "var(--color-warning)", fontWeight: 600 }}>Vence en 7 días: {montos(a.porVencer.montos)}</span>
+              <span className={fd.porVencer}>Vence en 7 días: {montos(a.porVencer.montos)}</span>
             )}
           </div>
           <DataTable
@@ -51,7 +52,7 @@ export default function AlertasCobro({ rol }) {
               {
                 key: "venc", label: "Vencimiento", width: "180px",
                 render: (d) => (
-                  <span style={{ color: d.diasVencido > 0 ? "var(--color-danger)" : undefined }}>
+                  <span className={d.diasVencido > 0 ? fd.peligro : undefined}>
                     {d.diasVencido > 0 ? `${dias(d.diasVencido)} de atraso` : `vence ${fechaCorta(d.vencimiento)}`}
                   </span>
                 ),
@@ -61,8 +62,8 @@ export default function AlertasCobro({ rol }) {
 
         </>
       )}
-      <div style={{ padding: "0.75rem 1.25rem", borderTop: "1px solid var(--color-border)", textAlign: "right" }}>
-        <button type="button" className={s.btnRefresh} style={{ marginLeft: "auto", color: "var(--color-accent)", fontWeight: 600 }}
+      <div className={fd.pieNavegar}>
+        <button type="button" className={`${s.btnRefresh} ${fd.enlacePie}`}
           onClick={() => navigate(`/erp/${rol}/cuentas-por-cobrar`)}>
           Ver cuentas por cobrar →
         </button>

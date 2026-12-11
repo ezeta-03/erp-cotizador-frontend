@@ -7,6 +7,7 @@ import Spinner from "../../coomponents/Spinner";
 import DataTable from "../ui/DataTable";
 import { KpiFinanzas, TarjetaGrafica } from "../finanzas/KpiFinanzas";
 import { DONA, FIN } from "../finanzas/paleta";
+import { token } from "../../styles/tokens";
 import styles from "./DashboardLinea.module.scss";
 
 const ETIQUETA_ESTADO = {
@@ -16,7 +17,7 @@ const ETIQUETA_ESTADO = {
   RECHAZADA: "Rechazada",
   RENEGOCIACION: "Renegociación",
 };
-const tooltipStyle = { background: "#fff", border: `1px solid ${FIN.durazno}`, borderRadius: 8, fontSize: 12 };
+const tooltipStyle = { background: token("--color-surface"), border: `1px solid ${token("--color-border")}`, borderRadius: 8, fontSize: 12 };
 
 // Dashboard de una línea de negocio, con la misma estructura que el de Facturación:
 // KPIs, gráficas por mes y por estado, productos principales y últimas cotizaciones.
@@ -54,8 +55,8 @@ export default function DashboardLinea({ linea, titulo }) {
                 <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="mes" tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={(v) => solesCompacto(v)} width={70} tick={{ fill: FIN.tenue, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle} cursor={{ fill: "rgba(246,103,30,0.06)" }} />
-                <Bar dataKey="cotizado" name="Cotizado" fill={FIN.durazno} stroke={FIN.acento} strokeWidth={1} radius={[6, 6, 0, 0]} maxBarSize={30} />
+                <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle} cursor={{ fill: token("--color-surface2") }} />
+                <Bar dataKey="cotizado" name="Cotizado" fill="var(--color-accent-light)" stroke={FIN.acento} strokeWidth={1} radius={[6, 6, 0, 0]} maxBarSize={30} />
                 <Bar dataKey="aprobado" name="Aprobado" fill={FIN.acento} radius={[6, 6, 0, 0]} maxBarSize={30} />
               </BarChart>
             </ResponsiveContainer>
@@ -94,7 +95,7 @@ export default function DashboardLinea({ linea, titulo }) {
               <CartesianGrid stroke={FIN.grid} strokeDasharray="3 3" horizontal={false} />
               <XAxis type="number" tickFormatter={(v) => solesCompacto(v)} tick={{ fill: FIN.tenue, fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis type="category" dataKey="nombre" width={150} tick={{ fill: FIN.tenue, fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle} cursor={{ fill: "rgba(246,103,30,0.06)" }} />
+              <Tooltip formatter={(v) => soles(v)} contentStyle={tooltipStyle} cursor={{ fill: token("--color-surface2") }} />
               <Bar dataKey="monto" fill={FIN.acento} radius={[0, 6, 6, 0]} maxBarSize={22} />
             </BarChart>
           </ResponsiveContainer>
@@ -107,7 +108,7 @@ export default function DashboardLinea({ linea, titulo }) {
             columns={[
               { key: "numero", label: "N°", width: "120px", render: (c) => <strong>{c.numero}</strong> },
               { key: "cliente", label: "Cliente" },
-              { key: "total", label: "Total", align: "right", width: "120px", render: (c) => soles(c.total) },
+              { key: "total", label: "Total", align: "right", width: "120px", render: (c) => <span className={styles.cifra}>{soles(c.total)}</span> },
               { key: "estado", label: "Estado", width: "120px", render: (c) => ETIQUETA_ESTADO[c.estado] || c.estado },
             ]}
           />

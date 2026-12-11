@@ -14,6 +14,9 @@
   background: var(--color-input-bg);
   font: inherit;
   color: var(--color-text1);
+  outline: none;
+
+  &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-focus-ring); }
 }
 
 .sub {
@@ -44,3 +47,8 @@
 @media (max-width: 760px) {
   .grid2 { grid-template-columns: 1fr; }
 }
+
+.barraSpaced { margin-bottom: 0.75rem; }
+.accionesFila { display: flex; gap: 0.5rem; }
+.otrosCelda { display: inline-flex; gap: 0.3rem; align-items: center; }
+.inputOtros { width: 90px; height: 30px; }

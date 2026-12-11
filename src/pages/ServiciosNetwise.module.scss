@@ -1,0 +1,10 @@
+/* Utilitarios de layout de Servicios Netwise (antes estilos en línea) */
+.descripcion { font-size: var(--text-xs); color: var(--color-text3); margin-top: 0.15rem; }
+.filaAcciones { display: inline-flex; gap: 0.25rem; }
+.vacio { text-align: center; padding: 2rem; }
+.vacioTitulo { margin: 0; }
+.barra { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.buscador { flex: 1 1 260px; max-width: 360px; }
+.check { display: flex; gap: 0.4rem; align-items: center; font-size: var(--text-sm); color: var(--color-text2); cursor: pointer; }
+.form { display: grid; gap: 0.9rem; }
+.checkForm { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; }

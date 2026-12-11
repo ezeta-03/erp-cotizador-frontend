@@ -25,12 +25,6 @@ const finDeMes = (mes) => {
   const ultimo = new Date(a, m, 0).toLocaleDateString("en-CA");
   return ultimo > hoy() ? hoy() : ultimo;
 };
-const chip = (activo) => ({
-  padding: "0.3rem 0.75rem", borderRadius: 999, cursor: "pointer", fontSize: "var(--text-xs)",
-  border: `1px solid ${activo ? "var(--color-accent)" : "var(--color-border)"}`,
-  background: activo ? "var(--color-accent)" : "var(--color-surface)",
-  color: activo ? "var(--color-on-accent)" : "var(--color-text2)",
-});
 
 // Libro Mayor simple: saldos y movimientos del periodo por cuenta de Caja y
 // Bancos, Ventas y cada categoría de gasto (devengado), con exportación.
@@ -80,7 +74,7 @@ export default function LibroMayor() {
         <strong>{c.nombre}</strong>
         <div className={styles.sub}>
           {c.movimientos.length} movimiento{c.movimientos.length !== 1 ? "s" : ""}{c.moneda === "USD" ? " · dólares" : ""}
-          {c.sinConciliar ? <> · <span style={{ color: "var(--color-danger)" }}>{c.sinConciliar} sin conciliar</span></> : null}
+          {c.sinConciliar ? <> · <span className={styles.egreso}>{c.sinConciliar} sin conciliar</span></> : null}
         </div>
       </>
     ) },
@@ -130,22 +124,22 @@ export default function LibroMayor() {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center", marginBottom: "1rem" }}>
-          <button type="button" style={chip(modo === "MES")} onClick={() => setModo("MES")}>Por mes</button>
-          <button type="button" style={chip(modo === "RANGO")} onClick={() => setModo("RANGO")}>Rango de fechas</button>
+        <div className={styles.barraFiltros}>
+          <button type="button" className={`${styles.tab} ${modo === "MES" ? styles.tabActivo : ""}`} onClick={() => setModo("MES")}>Por mes</button>
+          <button type="button" className={`${styles.tab} ${modo === "RANGO" ? styles.tabActivo : ""}`} onClick={() => setModo("RANGO")}>Rango de fechas</button>
           {modo === "MES" ? (
-            <input type="month" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} aria-label="Mes"
+            <input type="month" className={`${styles.buscar} ${styles.campoFiltro}`} aria-label="Mes"
               value={mes} max={hoy().slice(0, 7)} onChange={(e) => e.target.value && setMes(e.target.value)} />
           ) : (
             <>
-              <input type="date" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} aria-label="Desde" title="Desde"
+              <input type="date" className={`${styles.buscar} ${styles.campoFiltro}`} aria-label="Desde" title="Desde"
                 value={rango.desde} max={rango.hasta || hoy()} onChange={(e) => setRango((r) => ({ ...r, desde: e.target.value }))} />
-              <input type="date" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} aria-label="Hasta" title="Hasta"
+              <input type="date" className={`${styles.buscar} ${styles.campoFiltro}`} aria-label="Hasta" title="Hasta"
                 value={rango.hasta} min={rango.desde || undefined} max={hoy()} onChange={(e) => setRango((r) => ({ ...r, hasta: e.target.value }))} />
               <span className={styles.sub}>Dentro de un mismo año</span>
             </>
           )}
-          <select className={styles.buscar} style={{ marginLeft: "auto", minWidth: 0 }} aria-label="Conciliación de gastos"
+          <select className={`${styles.buscar} ${styles.campoDerecha}`} aria-label="Conciliación de gastos"
             value={conciliacion} onChange={(e) => setConciliacion(e.target.value)}>
             <option value="TODOS">Todos los movimientos</option>
             <option value="NO">Gastos sin conciliar</option>
@@ -153,7 +147,7 @@ export default function LibroMayor() {
         </div>
 
         {error ? <p className={styles.error}>{error}</p> : !datos ? (
-          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={18} /> Calculando el mayor...</div>
+          <div className={styles.cargando}><Spinner size={18} /> Calculando el mayor...</div>
         ) : (
           <>
             <div className={finStyles.kpis}>
@@ -162,7 +156,7 @@ export default function LibroMayor() {
               <KpiFinanzas label="Gasto operativo" valor={soles(datos.totales.GASTO_OPERATIVO.periodo)} nota={`Acumulado del año: ${soles(datos.totales.GASTO_OPERATIVO.saldoFinal)}`} icono={<Receipt size={16} />} />
               <KpiFinanzas alerta={datos.resultadoPeriodo < 0} label="Resultado del periodo" ayuda="resultado" valor={soles(datos.resultadoPeriodo)} nota="Ventas − costo de venta − gasto operativo" icono={<Scale size={16} />} />
             </div>
-            <div style={{ marginBottom: "1.25rem" }}>
+            <div className={styles.bloque}>
               <TarjetaGrafica titulo="Ventas, costos y gastos" sub="Del periodo, en soles">
                 <BarrasGrupos data={[
                   { nombre: "Ventas", valor: datos.totales.INGRESOS.periodo },
@@ -173,13 +167,13 @@ export default function LibroMayor() {
             </div>
 
             {datos.conciliacion && (
-              <p className={styles.sub} style={{ margin: "0 0 1rem" }}>
+              <p className={`${styles.sub} ${styles.avisoNota}`}>
                 Conciliación de gastos (documento con su comprobante adjunto): {datos.conciliacion.conciliados} conciliado{datos.conciliacion.conciliados !== 1 ? "s" : ""} ·{" "}
-                <span style={{ color: datos.conciliacion.sinConciliar ? "var(--color-danger)" : undefined, fontWeight: datos.conciliacion.sinConciliar ? 600 : 400 }}>
+                <span className={datos.conciliacion.sinConciliar ? styles.sinConciliar : undefined}>
                   {datos.conciliacion.sinConciliar} sin conciliar
                 </span>
                 {datos.conciliacion.sinConciliar > 0 && !soloSinConciliar && (
-                  <> · <button type="button" style={{ all: "unset", cursor: "pointer", color: "var(--color-accent-text, var(--color-accent))", textDecoration: "underline" }}
+                  <> · <button type="button" className={styles.enlaceBoton}
                     onClick={() => setConciliacion("NO")}>ver solo esos</button></>
                 )}
               </p>
@@ -189,8 +183,8 @@ export default function LibroMayor() {
               const cuentas = visibles.filter((c) => c.grupo === grupo);
               if (!cuentas.length) return null;
               return (
-                <div key={grupo} style={{ marginBottom: "1.25rem" }}>
-                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", margin: "0 0 0.5rem" }}>
+                <div key={grupo} className={styles.bloque}>
+                  <div className={styles.cabezaSeccion}>
                     <Badge tone={tono}>{etiqueta}</Badge>
                     <span className={styles.sub}>
                       {grupo === "CAJA_BANCOS" ? "Saldo desde el saldo inicial de cada cuenta" : "En soles; saldo anterior = acumulado del año antes del periodo"}
@@ -198,8 +192,8 @@ export default function LibroMayor() {
                   </div>
                   <Table columns={columnasResumen} rowKey="clave" rows={cuentas} empty="Sin cuentas" />
                   {cuentas.some((c) => c.clave === abierta) && cuentaAbierta && (
-                    <div style={{ margin: "0.75rem 0 0 1rem", borderLeft: "3px solid var(--color-accent)", paddingLeft: "0.75rem" }}>
-                      <p style={{ margin: "0 0 0.5rem", fontSize: "var(--text-sm)" }}>
+                    <div className={styles.detalleMayor}>
+                      <p className={styles.detalleTexto}>
                         <strong>{cuentaAbierta.nombre}</strong> · saldo anterior {M(cuentaAbierta)(cuentaAbierta.saldoAnterior)} · saldo final {M(cuentaAbierta)(cuentaAbierta.saldoFinal)}
                       </p>
                       <Table columns={columnasDetalle(cuentaAbierta)} rowKey="clave"
@@ -214,8 +208,8 @@ export default function LibroMayor() {
             )}
 
             {datos.porLinea?.length > 0 && !soloSinConciliar && (
-              <div style={{ marginBottom: "1.25rem" }}>
-                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", margin: "0 0 0.5rem" }}>
+              <div className={styles.bloque}>
+                <div className={styles.cabezaSeccion}>
                   <Badge tone="gray">Gasto por línea de negocio</Badge>
                   <span className={styles.sub}>Gasto del periodo (base sin IGV) repartido según los % de cada proveedor</span>
                 </div>

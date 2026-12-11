@@ -114,7 +114,13 @@
   transition: $transition-fast;
 
   &:hover {
-    color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
   }
 }
 
@@ -143,10 +149,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--badge-green-text);
-  background: var(--badge-green-bg);
-  padding: 0.35rem 0.9rem;
-  border-radius: var(--radius-pill);
+  color: var(--color-text3);
   margin-bottom: 1rem;
 }
 
@@ -189,13 +192,18 @@
   gap: 0.65rem;
 
   &:hover:not(:disabled) {
-    transform: translateY(-6px);
+    transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
     border-color: var(--color-hover-border);
   }
 
   &:active:not(:disabled) {
-    transform: translateY(-2px);
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 

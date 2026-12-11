@@ -60,7 +60,7 @@ export default function ModulosRolModal({ onClose }) {
 
   return (
     <div className={styles.wizardOverlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={styles.wizardCard} style={{ maxWidth: 640 }}>
+      <div className={`${styles.wizardCard} ${styles.wizardAncho}`}>
         <div className={styles.wizardHeader}>
           <div>
             <h3>Módulos por rol</h3>

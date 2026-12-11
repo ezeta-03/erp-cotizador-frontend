@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { X } from "lucide-react";
 import styles from "../styles/formModal.module.scss";
+import extra from "./clientes.module.scss";
 
 export default function ClienteFormModal({ form, setForm, editId, onSubmit, onCancel }) {
   useEffect(() => {
@@ -104,7 +105,7 @@ export default function ClienteFormModal({ form, setForm, editId, onSubmit, onCa
             )}
           </div>
 
-          <div className={styles.formActions}>
+          <div className={`${styles.formActions} ${extra.formActionsFlush}`}>
             <button type="submit" className={styles.btnPrimary}>
               {editId ? "Actualizar" : "Crear Cliente"}
             </button>

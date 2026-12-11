@@ -95,7 +95,7 @@ export default function SolicitudesMargenPanel() {
 
       {/* Contenido */}
       {loading ? (
-        <div className={s.empty} style={{ flexDirection: "row", gap: "0.5rem" }}>
+        <div className={`${s.empty} ${s.emptyRow}`}>
           <Spinner size={18} /> Cargando solicitudes...
         </div>
       ) : solicitudes.length === 0 ? (
@@ -109,12 +109,12 @@ export default function SolicitudesMargenPanel() {
               <tr>
                 <th className={s.th}>Vendedor</th>
                 <th className={s.th}>Cliente</th>
-                <th className={s.th} style={{ width: "120px" }}>Margen</th>
+                <th className={`${s.th} ${s.colMargen}`}>Margen</th>
                 <th className={s.th}>Comentario</th>
-                <th className={s.th} style={{ width: "110px" }}>Solicitado</th>
-                <th className={s.th} style={{ width: "100px" }}>Estado</th>
-                <th className={s.th} style={{ width: "160px" }}>Resuelto por</th>
-                <th className={s.th} style={{ width: "200px" }}>Acciones</th>
+                <th className={`${s.th} ${s.colSolicitado}`}>Solicitado</th>
+                <th className={`${s.th} ${s.colEstado}`}>Estado</th>
+                <th className={`${s.th} ${s.colResuelto}`}>Resuelto por</th>
+                <th className={`${s.th} ${s.colAcciones}`}>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -184,7 +184,7 @@ export default function SolicitudesMargenPanel() {
                     <tr key={`rechazo-${sol.id}`} className={s.filaRechazo}>
                       <td colSpan={8}>
                         <div className={s.rechazoInner}>
-                          <div style={{ flex: 1 }}>
+                          <div className={s.rechazoCampo}>
                             <label className={s.rechazoLabel}>
                               Motivo del rechazo (requerido)
                             </label>

@@ -11,6 +11,7 @@ import { abrirConstancia } from "../utils/abrirConstancia";
 import { AdjuntosPago, ConstanciaInput } from "./ConstanciaPago";
 import CategoriaGastoSelect from "./CategoriaGastoSelect";
 import styles from "../pages/cuentas.module.scss";
+import fd from "./finanzasDrawer.module.scss";
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const hoy = () => new Date().toLocaleDateString("en-CA");
@@ -19,10 +20,6 @@ function sumarDias(fecha, dias) {
   d.setDate(d.getDate() + dias);
   return d.toLocaleDateString("en-CA");
 }
-const inputCelda = {
-  width: "100%", padding: "0.4rem", border: "1px solid var(--color-input-border)",
-  borderRadius: 6, background: "var(--color-input-bg)", font: "inherit",
-};
 
 
 const vacio = () => ({
@@ -175,12 +172,12 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
         </>
       }
     >
-      <div style={{ display: "grid", gap: "0.9rem" }}>
+      <div className={fd.pilaMedia}>
         {bloqueado && (
-          <p className={styles.sub} style={{ margin: 0 }}>Tiene pagos registrados: solo se puede cambiar la categoría, la descripción y los vínculos.</p>
+          <p className={`${styles.sub} ${fd.sinMargen}`}>Tiene pagos registrados: solo se puede cambiar la categoría, la descripción y los vínculos.</p>
         )}
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-end" }}>
-          <div style={{ flex: 1 }}>
+        <div className={fd.filaFin}>
+          <div className={fd.crece}>
             <Field as="select" label="Proveedor" value={f.proveedorId} disabled={bloqueado} onChange={(e) => elegirProveedor(e.target.value)} required>
               <option value="">Selecciona proveedor</option>
               {proveedores.map((p) => <option key={p.id} value={p.id}>{p.razonSocial} — {p.ruc || "sin documento"}</option>)}
@@ -202,7 +199,7 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
           <Field label="Fecha de emisión" type="date" max={hoy()} value={f.fechaEmision} disabled={bloqueado} onChange={(e) => set("fechaEmision", e.target.value)} />
         </div>
         {notaVenta && (
-          <p className={styles.sub} style={{ margin: "-0.4rem 0 0" }}>
+          <p className={`${styles.sub} ${fd.notaPegada2}`}>
             {documento?.numeroInterno
               ? <>Numeración interna: <strong>{documento.numeroInterno}</strong>{documento.referenciaProveedor ? ` (del proveedor: ${documento.referenciaProveedor})` : ""}.</>
               : "Al guardar se le asigna nuestra numeración (NV-000001, NV-000002…). El número del proveedor es opcional."}
@@ -221,7 +218,7 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
           <Field label="Total" type="number" step="any" min="0" value={f.total} disabled={bloqueado}
             onChange={(e) => { set("total", e.target.value); setCuotas([]); }} required />
           {notaVenta ? (
-            <p className={styles.sub} style={{ alignSelf: "center", margin: 0 }}>
+            <p className={`${styles.sub} ${fd.centrada}`}>
               Nota de venta: sin IGV ni crédito fiscal; el gasto queda como <strong>no deducible</strong>.
             </p>
           ) : (
@@ -236,12 +233,12 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
           <Field label="Retención" type="number" step="any" min="0" value={f.retencionMonto} disabled={bloqueado}
             hint={f.tipoDocumento === "RECIBO_HONORARIOS" ? "Renta de 4.ª: 8% si supera S/ 1 500" : "Opcional"}
             onChange={(e) => { set("retencionMonto", e.target.value); setCuotas([]); }} />
-          <div style={{ alignSelf: "center", fontSize: "var(--text-sm)" }}>
+          <div className={`${fd.centrada} ${fd.texto}`}>
             Neto a pagar al proveedor: <strong>{M(neto)}</strong>
           </div>
         </div>
 
-        <div style={{ display: "grid", gap: "0.5rem" }}>
+        <div className={fd.pilaChica}>
           <Field as="select" label="Forma de pago" value={f.formaPago} disabled={bloqueado}
             hint={proveedor?.condicionPago === "CREDITO" ? `Condición del proveedor: crédito a ${proveedor.diasCredito} días` : undefined}
             onChange={(e) => { set("formaPago", e.target.value); setCuotas([]); }}>
@@ -251,23 +248,23 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
           {f.formaPago === "CREDITO" && (
             <>
               {cuotas.map((q, i) => (
-                <div key={i} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                  <span style={{ width: 70 }}>Cuota {i + 1}</span>
-                  <input style={inputCelda} type="number" step="any" value={q.monto} disabled={bloqueado}
+                <div key={i} className={fd.fila}>
+                  <span className={fd.cuotaEtiqueta}>Cuota {i + 1}</span>
+                  <input className={fd.inputCelda} type="number" step="any" value={q.monto} disabled={bloqueado}
                     onChange={(e) => setCuotas((p) => p.map((x, j) => (j === i ? { ...x, monto: e.target.value } : x)))} />
-                  <input style={inputCelda} type="date" value={q.fechaVencimiento} disabled={bloqueado}
+                  <input className={fd.inputCelda} type="date" value={q.fechaVencimiento} disabled={bloqueado}
                     onChange={(e) => setCuotas((p) => p.map((x, j) => (j === i ? { ...x, fechaVencimiento: e.target.value } : x)))} />
                   <Button size="sm" variant="ghost" icon={Trash2} aria-label="Quitar cuota" disabled={bloqueado || cuotas.length === 1}
                     onClick={() => setCuotas((p) => p.filter((_, j) => j !== i))} />
                 </div>
               ))}
               {!bloqueado && (
-                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                <div className={fd.filaWrap}>
                   <Button size="sm" variant="ghost" icon={Plus}
                     onClick={() => setCuotas((p) => [...p, { monto: "0", fechaVencimiento: sumarDias(f.fechaEmision, 30 * (p.length + 1)) }])}>
                     Agregar cuota
                   </Button>
-                  <span style={{ fontSize: "var(--text-xs)", color: Math.abs(sumaCuotas - neto) > 0.009 ? "var(--badge-red-text)" : "var(--color-text3)" }}>
+                  <span className={`${fd.cuotaSuma} ${Math.abs(sumaCuotas - neto) > 0.009 ? fd.cuotaDescuadre : ""}`}>
                     Cuotas: {M(sumaCuotas)} de {M(neto)}
                   </span>
                 </div>
@@ -316,8 +313,8 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
           </Field>
         </div>
         {proveedor?.tipo === "PRODUCTO" && (
-          <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap", fontSize: "var(--text-sm)" }}>
-            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          <div className={`${fd.filaWrap} ${fd.texto}`}>
+            <label className={fd.filaCheck}>
               <input type="checkbox" checked={f.pasaPorAlmacen} onChange={(e) => set("pasaPorAlmacen", e.target.checked)} />
               La mercadería pasa por almacén
             </label>
@@ -333,8 +330,8 @@ export default function DocumentoPorPagarDrawer({ documento, proveedores, opcion
         )}
         <Field as="textarea" label="Descripción" rows={2} value={f.descripcion} onChange={(e) => set("descripcion", e.target.value)} />
 
-        <div style={{ display: "grid", gap: "0.35rem" }}>
-          <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>Fotos o PDF del documento{notaVenta ? " (recomendado en notas de venta)" : ""}</span>
+        <div className={fd.pilaFina}>
+          <span className={fd.titulo}>Fotos o PDF del documento{notaVenta ? " (recomendado en notas de venta)" : ""}</span>
           {editando ? (
             <AdjuntosPago
               adjuntos={adjuntos}

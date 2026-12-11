@@ -3,19 +3,17 @@
 /* ── Banner alertas ── */
 .alertaBanner {
   background: var(--color-warning-bg);
-  border: 1px solid var(--color-warning-bg);
-  border-left: 4px solid var(--color-warning);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, var(--color-warning-bg));
   border-radius: $radius-md;
   margin-bottom: 1.25rem;
   overflow: hidden;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
 }
 
 /* Variante roja cuando hay pagos en ≤ 7 días */
 .alertaBannerRojo {
   background: var(--color-danger-bg);
-  border-color: var(--color-danger-bg);
-  border-left-color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 30%, var(--color-danger-bg));
 }
 
 .alertaHeader {
@@ -33,6 +31,7 @@
   color: var(--badge-yellow-text);
   text-align: left;
   &:hover { opacity: 0.85; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 }
 
 .alertaHeaderRojo {
@@ -61,13 +60,13 @@
   gap: 0.75rem;
   padding: 0.5rem 1rem;
   font-size: var(--text-sm);
-  border-bottom: 1px solid rgba(0,0,0,0.04);
+  border-bottom: 1px solid var(--color-border2);
 
   &:last-child { border-bottom: none; }
 }
 
 .alertaItemRojo {
-  background: rgba(239, 68, 68, 0.04);
+  background: color-mix(in srgb, var(--color-danger) 4%, transparent);
 }
 
 .alertaCodigo {
@@ -90,7 +89,7 @@
   white-space: nowrap;
   background: var(--color-text1);
   color: var(--color-surface);
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-fast) var(--ease-out);
 
   &:hover { opacity: 0.75; }
 }
@@ -144,7 +143,7 @@
   }
 
   tbody tr {
-    transition: background 0.15s;
+    transition: background-color var(--dur-fast) var(--ease-out);
     &:hover { background: var(--color-surface2); }
     &:last-child td { border-bottom: none; }
   }
@@ -247,7 +246,7 @@
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-fast) var(--ease-out);
   white-space: nowrap;
 
   &:hover { opacity: 0.8; }
@@ -304,11 +303,12 @@
   font-family: inherit;
   width: 220px;
   outline: none;
-  transition: border-color 0.15s, width 0.2s;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), width var(--dur-base) var(--ease-out);
 
   &::placeholder { color: var(--color-text2); }
   &:focus {
     border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
     width: 260px;
   }
 }
@@ -331,17 +331,16 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   z-index: $z-modal;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn var(--dur-base) var(--ease-out);
 }
 
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 .formModal {
   background: var(--color-surface);
@@ -353,13 +352,9 @@
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-modal);
-  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideUp var(--dur-base) var(--ease-out);
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(16px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0)    scale(1);    }
-}
 
 .formHeader {
   display: flex;
@@ -445,15 +440,18 @@
   font-size: var(--text-sm);
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 
   &:hover:not(:disabled):not(.btnPageActive) {
     background: var(--color-surface2);
     color: var(--color-text1);
   }
 
+  &:active:not(:disabled) { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 }
@@ -496,3 +494,18 @@
   .pagination { justify-content: center; }
   .paginationInfo { width: 100%; text-align: center; }
 }
+
+/* ── Resumen (widget) ── */
+.resumen { width: 100%; display: flex; flex-direction: column; gap: 1rem; }
+.resumenTitulo { margin: 0; font-family: var(--font-display); font-size: var(--text-md); font-weight: 600; color: var(--color-text1); }
+.resumenSub { margin: 0.2rem 0 0; font-size: var(--text-xs); color: var(--color-text3); }
+.tilesGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; }
+.tile { border-radius: var(--radius-md); padding: 0.875rem 1rem; min-width: 0; }
+.tileValor { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.1; }
+.tileLabel { margin: 0.3rem 0 0; font-size: var(--text-2xs); color: var(--color-text2); font-weight: 500; line-height: 1.3; }
+.progFila { display: flex; justify-content: space-between; margin-bottom: 0.35rem; }
+.progLabel { font-size: var(--text-xs); color: var(--color-text2); }
+.progPct { font-size: var(--text-xs); font-weight: 700; font-variant-numeric: tabular-nums; }
+.progTrack { height: 6px; background: var(--color-border); border-radius: var(--radius-pill); overflow: hidden; }
+.progBar { height: 100%; border-radius: var(--radius-pill); transition: width var(--dur-slow) var(--ease-out); }
+.textoTenue { color: var(--color-text3); font-size: var(--text-sm); }

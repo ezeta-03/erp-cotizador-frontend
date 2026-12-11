@@ -24,49 +24,49 @@ function ProveedoresResumen({ data }) {
 
   const ec = estadoConteo;
   const tiles = [
-    { valor: totalProveedores,   label: "Proveedores activos", color: "var(--color-violet)", bg: "rgba(99,102,241,0.08)",  border: "rgba(99,102,241,0.18)"  },
-    { valor: ec.VIGENTE    ?? 0, label: "Vigentes",            color: "var(--color-success)", bg: "rgba(16,185,129,0.08)",  border: "rgba(16,185,129,0.18)"  },
+    { valor: totalProveedores,   label: "Proveedores activos", color: "var(--color-violet)", bg: "var(--color-violet-bg)",  border: "transparent"  },
+    { valor: ec.VIGENTE    ?? 0, label: "Vigentes",            color: "var(--color-success)", bg: "var(--color-success-bg)",  border: "transparent"  },
     { valor: ec.VENCIDO    ?? 0, label: "Vencidos",
       color:  (ec.VENCIDO  ?? 0) > 0 ? "var(--color-danger)" : "var(--color-text3)",
-      bg:     (ec.VENCIDO  ?? 0) > 0 ? "rgba(239,68,68,0.08)"   : "rgba(148,163,184,0.06)",
-      border: (ec.VENCIDO  ?? 0) > 0 ? "rgba(239,68,68,0.18)"   : "rgba(148,163,184,0.12)",
+      bg:     (ec.VENCIDO  ?? 0) > 0 ? "var(--color-danger-bg)"   : "var(--color-surface2)",
+      border: (ec.VENCIDO  ?? 0) > 0 ? "transparent"   : "transparent",
     },
     { valor: ec.SUSPENDIDO ?? 0, label: "Suspendidos",
       color:  (ec.SUSPENDIDO ?? 0) > 0 ? "var(--color-warning)" : "var(--color-text3)",
-      bg:     (ec.SUSPENDIDO ?? 0) > 0 ? "rgba(245,158,11,0.08)" : "rgba(148,163,184,0.06)",
-      border: (ec.SUSPENDIDO ?? 0) > 0 ? "rgba(245,158,11,0.18)" : "rgba(148,163,184,0.12)",
+      bg:     (ec.SUSPENDIDO ?? 0) > 0 ? "var(--color-warning-bg)" : "var(--color-surface2)",
+      border: (ec.SUSPENDIDO ?? 0) > 0 ? "transparent" : "transparent",
     },
-    { valor: fmtC(totalPendiente), label: `Por pagar ${anio}`, color: "var(--color-warning)", bg: "rgba(245,158,11,0.08)",  border: "rgba(245,158,11,0.18)"  },
-    { valor: fmtC(totalCancelado), label: `Pagado ${anio}`,    color: "var(--color-success)", bg: "rgba(16,185,129,0.08)",  border: "rgba(16,185,129,0.18)"  },
+    { valor: fmtC(totalPendiente), label: `Por pagar ${anio}`, color: "var(--color-warning)", bg: "var(--color-warning-bg)",  border: "transparent"  },
+    { valor: fmtC(totalCancelado), label: `Pagado ${anio}`,    color: "var(--color-success)", bg: "var(--color-success-bg)",  border: "transparent"  },
     { valor: `${pctPagado}%`,      label: "Cuotas pagadas",
       color:  pctPagado >= 50 ? "var(--color-success)" : pctPagado >= 25 ? "var(--color-warning)" : "var(--color-danger)",
-      bg:     pctPagado >= 50 ? "rgba(16,185,129,0.08)" : pctPagado >= 25 ? "rgba(245,158,11,0.08)" : "rgba(239,68,68,0.08)",
-      border: pctPagado >= 50 ? "rgba(16,185,129,0.18)" : pctPagado >= 25 ? "rgba(245,158,11,0.18)" : "rgba(239,68,68,0.18)",
+      bg:     pctPagado >= 50 ? "var(--color-success-bg)" : pctPagado >= 25 ? "var(--color-warning-bg)" : "var(--color-danger-bg)",
+      border: pctPagado >= 50 ? "transparent" : pctPagado >= 25 ? "transparent" : "transparent",
     },
   ];
   const barColor = pctPagado >= 50 ? "var(--color-success)" : pctPagado >= 25 ? "var(--color-warning)" : "var(--color-danger)";
 
   return (
-    <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "1rem" }}>
+    <div className={styles.resumen}>
       <div>
-        <h3 style={{ margin: 0, fontSize: "var(--text-md)", fontWeight: 600, color: "var(--color-text1)" }}>Módulo Proveedores</h3>
-        <p style={{ margin: "0.2rem 0 0", fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>resumen {anio}</p>
+        <h3 className={styles.resumenTitulo}>Módulo Proveedores</h3>
+        <p className={styles.resumenSub}>resumen {anio}</p>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.65rem" }}>
+      <div className={styles.tilesGrid}>
         {tiles.map((t, i) => (
-          <div key={i} style={{ background: t.bg, border: `1px solid ${t.border}`, borderRadius: "10px", padding: "0.875rem 1rem" }}>
-            <p style={{ margin: 0, fontSize: "var(--text-xl)", fontWeight: 700, color: t.color, fontVariantNumeric: "tabular-nums", lineHeight: 1.1 }}>{t.valor}</p>
-            <p style={{ margin: "0.3rem 0 0", fontSize: "var(--text-2xs)", color: "var(--color-text2)", fontWeight: 500, lineHeight: 1.3 }}>{t.label}</p>
+          <div key={i} className={styles.tile} style={{ background: t.bg }}>
+            <p className={styles.tileValor} style={{ color: t.color }}>{t.valor}</p>
+            <p className={styles.tileLabel}>{t.label}</p>
           </div>
         ))}
       </div>
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.35rem" }}>
-          <span style={{ fontSize: "var(--text-xs)", color: "var(--color-text2)" }}>Progreso de pagos {anio}</span>
-          <span style={{ fontSize: "var(--text-xs)", fontWeight: 700, color: barColor }}>{pctPagado}%</span>
+        <div className={styles.progFila}>
+          <span className={styles.progLabel}>Progreso de pagos {anio}</span>
+          <span className={styles.progPct} style={{ color: barColor }}>{pctPagado}%</span>
         </div>
-        <div style={{ height: "6px", background: "var(--color-border)", borderRadius: "99px", overflow: "hidden" }}>
-          <div style={{ width: `${pctPagado}%`, height: "100%", background: barColor, borderRadius: "99px", transition: "width 0.4s" }} />
+        <div className={styles.progTrack}>
+          <div className={styles.progBar} style={{ width: `${pctPagado}%`, background: barColor }} />
         </div>
       </div>
     </div>
@@ -407,7 +407,7 @@ export default function Proveedores() {
         const total = (p.cuotas ?? []).filter((c) => c.estado === "CANCELADO").reduce((s, c) => s + c.monto + c.igv, 0);
         return total > 0
           ? <span className={styles.tdPagado}>{fmtMoney(total)}</span>
-          : <span style={{ color: "var(--color-text3)", fontSize: "var(--text-sm)" }}>—</span>;
+          : <span className={styles.textoTenue}>—</span>;
       } },
     { key: "ficha", label: "Ficha", width: "110px",
       render: (p) => (

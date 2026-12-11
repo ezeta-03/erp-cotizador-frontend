@@ -79,7 +79,7 @@ export default function CotizacionesVentas() {
   });
 
   if (loading) return (
-    <div className={styles.info} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
+    <div className={`${styles.info} ${styles.infoCentro}`}>
       <Spinner size={18} /> Cargando cotizaciones...
     </div>
   );
@@ -171,7 +171,7 @@ export default function CotizacionesVentas() {
                 {vigentePorCotizacion[c.id].numero} · {vigentePorCotizacion[c.id].estado}
               </button>
             ) : ["APROBADA", "FACTURADA"].includes(c.estado) ? (
-              <div style={{ display: "flex", gap: "0.35rem" }}>
+              <div className={styles.facturarBtns}>
                 {["FACTURA", "BOLETA"].map((tipo) => {
                   const sinRuc = tipo === "FACTURA" && !tieneRuc(c);
                   return (
@@ -188,7 +188,7 @@ export default function CotizacionesVentas() {
                 })}
               </div>
             ) : (
-              <span style={{ color: "var(--color-text3)" }}>—</span>
+              <span className={styles.sinDato}>—</span>
             ),
           },
         ]}

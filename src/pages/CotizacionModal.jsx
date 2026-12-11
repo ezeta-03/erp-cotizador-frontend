@@ -485,8 +485,8 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
             </div>
 
             {/* Condición de pago (por defecto la del cliente) */}
-            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-              <div className={styles.formField} style={{ flex: "1 1 180px" }}>
+            <div className={styles.condicionRow}>
+              <div className={`${styles.formField} ${styles.fieldCondicion}`}>
                 <label>Condición de pago</label>
                 <select
                   value={condicionPago}
@@ -500,7 +500,7 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
                 </select>
               </div>
               {condicionPago === "CREDITO" && (
-                <div className={styles.formField} style={{ flex: "1 1 140px" }}>
+                <div className={`${styles.formField} ${styles.fieldDias}`}>
                   <label>Días de crédito</label>
                   <input type="number" min="1" max="365" value={diasCredito} onChange={(e) => setDiasCredito(e.target.value)} />
                 </div>
@@ -512,7 +512,7 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
             {/* Margen de rentabilidad (Netwise cotiza a precio de lista) */}
             {!esNetwise && (
             <div className={styles.margenRow}>
-              <label style={{ margin: 0, fontWeight: 600, fontSize: "var(--text-base)", color: "var(--color-text2)" }}>
+              <label className={styles.margenLabel}>
                 Margen de rentabilidad
               </label>
               <div className={styles.margenInputGroup}>
@@ -683,7 +683,7 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
             {/* Buscar y agregar producto */}
             {mostrarProductos && (
               <div className={styles.productosSelectorHeader}>
-                <label style={{ fontWeight: 600, fontSize: "var(--text-base)", color: "var(--color-text2)" }}>
+                <label className={styles.selectorLabel}>
                   Agregar {etiqueta}
                 </label>
                 <button
@@ -900,7 +900,7 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
               </>
             )}
 
-            <div className={styles.wizardActions}>
+            <div className={`${styles.wizardActions} ${styles.accionesFlush}`}>
               <button className={styles.btnGhost} onClick={onClose}>
                 <X size={15} /> Cancelar
               </button>

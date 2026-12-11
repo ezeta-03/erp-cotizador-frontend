@@ -365,7 +365,7 @@ export default function CotizacionesHistorial({ modulo }) {
                     <button className={dt.actBtn} onClick={() => setCotAConvertir(c)}>Reserva</button>
                   )}
                   {c.estado === "RENEGOCIACION" && (
-                    <button className={styles.btnDanger} style={{ padding: "0.3rem 0.5rem" }} onClick={() => setCotizacionARenegociar(c)}>
+                    <button className={`${styles.btnDanger} ${styles.btnReenviar}`} onClick={() => setCotizacionARenegociar(c)}>
                       Re-enviar
                     </button>
                   )}

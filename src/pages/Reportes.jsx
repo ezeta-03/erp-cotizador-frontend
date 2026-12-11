@@ -39,13 +39,6 @@ const celdaTexto = (valor, formato) => {
   if (formato === "entero") return Number(valor).toLocaleString("es-PE");
   return String(valor);
 };
-const chip = (activo) => ({
-  padding: "0.3rem 0.75rem", borderRadius: 999, cursor: "pointer", fontSize: "var(--text-xs)",
-  border: `1px solid ${activo ? "var(--color-accent)" : "var(--color-border)"}`,
-  background: activo ? "var(--color-accent)" : "var(--color-surface)",
-  color: activo ? "var(--color-on-accent)" : "var(--color-text2)",
-});
-const celda = { padding: "0.45rem 0.6rem", borderBottom: "1px solid var(--color-border)", fontSize: "var(--text-sm)", whiteSpace: "nowrap" };
 
 // Agrupa filas mensuales en trimestres (solo para el reporte de recaudo).
 function agruparTrimestres(filas, columnasSumables) {
@@ -131,37 +124,37 @@ export default function Reportes() {
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+      <div className={styles.barraFiltros}>
         {REPORTES.map((r) => (
-          <button key={r.id} type="button" style={chip(tipo === r.id)} onClick={() => setTipo(r.id)}>{r.nombre}</button>
+          <button key={r.id} type="button" className={`${styles.tab} ${tipo === r.id ? styles.tabActivo : ""}`} onClick={() => setTipo(r.id)}>{r.nombre}</button>
         ))}
       </div>
 
-      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center", marginBottom: "1rem" }}>
-        <button type="button" style={chip(modo === "ANIO")} onClick={() => setModo("ANIO")}>Este año</button>
-        <button type="button" style={chip(modo === "SEIS")} onClick={() => setModo("SEIS")}>Últimos 6 meses</button>
-        <button type="button" style={chip(modo === "DOCE")} onClick={() => setModo("DOCE")}>Últimos 12 meses</button>
-        <button type="button" style={chip(modo === "RANGO")} onClick={() => setModo("RANGO")}>Elegir meses</button>
+      <div className={styles.barraFiltros}>
+        <button type="button" className={`${styles.tab} ${modo === "ANIO" ? styles.tabActivo : ""}`} onClick={() => setModo("ANIO")}>Este año</button>
+        <button type="button" className={`${styles.tab} ${modo === "SEIS" ? styles.tabActivo : ""}`} onClick={() => setModo("SEIS")}>Últimos 6 meses</button>
+        <button type="button" className={`${styles.tab} ${modo === "DOCE" ? styles.tabActivo : ""}`} onClick={() => setModo("DOCE")}>Últimos 12 meses</button>
+        <button type="button" className={`${styles.tab} ${modo === "RANGO" ? styles.tabActivo : ""}`} onClick={() => setModo("RANGO")}>Elegir meses</button>
         {modo === "RANGO" && (
           <>
-            <input type="month" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} aria-label="Desde el mes"
+            <input type="month" className={`${styles.buscar} ${styles.campoFiltro}`} aria-label="Desde el mes"
               value={rango.desde} max={rango.hasta || mesActual} onChange={(e) => e.target.value && setRango((r) => ({ ...r, desde: e.target.value }))} />
-            <input type="month" className={styles.buscar} style={{ marginLeft: 0, minWidth: 0 }} aria-label="Hasta el mes"
+            <input type="month" className={`${styles.buscar} ${styles.campoFiltro}`} aria-label="Hasta el mes"
               value={rango.hasta} min={rango.desde} max={mesActual} onChange={(e) => e.target.value && setRango((r) => ({ ...r, hasta: e.target.value }))} />
             <span className={styles.sub}>Hasta 24 meses</span>
           </>
         )}
         {tipo === "recaudo" && (
           <>
-            <span style={{ flex: 1 }} />
-            <button type="button" style={chip(agrupacion === "MES")} onClick={() => setAgrupacion("MES")}>Por mes</button>
-            <button type="button" style={chip(agrupacion === "TRIMESTRE")} onClick={() => setAgrupacion("TRIMESTRE")}>Por trimestre</button>
+            <span className={styles.espaciador} />
+            <button type="button" className={`${styles.tab} ${agrupacion === "MES" ? styles.tabActivo : ""}`} onClick={() => setAgrupacion("MES")}>Por mes</button>
+            <button type="button" className={`${styles.tab} ${agrupacion === "TRIMESTRE" ? styles.tabActivo : ""}`} onClick={() => setAgrupacion("TRIMESTRE")}>Por trimestre</button>
           </>
         )}
       </div>
 
       {error ? <p className={styles.error}>{error}</p> : !reporte ? (
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}><Spinner size={18} /> Calculando el reporte...</div>
+        <div className={styles.cargando}><Spinner size={18} /> Calculando el reporte...</div>
       ) : (
         <>
           {t && (
@@ -171,9 +164,9 @@ export default function Reportes() {
                 <p className={styles.kpiValor}>{soles(t.facturado)}</p>
                 <p className={styles.kpiNota}>Facturas y boletas emitidas en el periodo</p>
               </div>
-              <div className={styles.kpi}>
+              <div className={`${styles.kpi} ${styles.kpiOk}`}>
                 <p className={styles.kpiLabel}>Recaudado</p>
-                <p className={styles.kpiValor} style={{ color: "var(--color-success)" }}>{soles(t.recaudado)}</p>
+                <p className={styles.kpiValor}>{soles(t.recaudado)}</p>
                 <p className={styles.kpiNota}>Cobros y detracciones recibidos en el periodo</p>
               </div>
               <div className={`${styles.kpi} ${t.porCobrar > 0 ? styles.kpiAlerta : ""}`}>
@@ -190,49 +183,49 @@ export default function Reportes() {
           )}
 
           {series.length > 0 && datosGrafico.length > 0 && (
-            <div style={{ border: "1px solid var(--color-border)", borderRadius: 10, background: "var(--color-surface)", padding: "1rem", marginBottom: "1.25rem" }}>
-              <p className={styles.sub} style={{ margin: "0 0 0.5rem" }}>{reporte.grafico.titulo}</p>
+            <div className={styles.panelGrafico}>
+              <p className={`${styles.sub} ${styles.tituloGrafico}`}>{reporte.grafico.titulo}</p>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={datosGrafico} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border2)" />
                   <XAxis dataKey={reporte.grafico.etiqueta === "mes" ? "mes" : reporte.grafico.etiqueta} tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => num(v)} />
                   <Tooltip formatter={(v) => soles(v)} />
                   {series.length > 1 && <Legend />}
                   {series.map((s) => (
-                    <Bar key={s.clave} dataKey={s.clave} name={s.nombre} fill={s.color || "#F6671E"} />
+                    <Bar key={s.clave} dataKey={s.clave} name={s.nombre} fill={s.color || "var(--chart-1)"} />
                   ))}
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
 
-          <div style={{ border: "1px solid var(--color-border)", borderRadius: 10, overflowX: "auto", background: "var(--color-surface)", marginBottom: "1.25rem" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <div className={styles.tablaWrap}>
+            <table className={styles.tc}>
               <thead>
                 <tr>
                   {reporte.columnas.map((c, i) => (
-                    <th key={c.clave} style={{ ...celda, textAlign: i === 0 ? "left" : "right", fontSize: "var(--text-xs)", color: "var(--color-text3)" }}>{c.titulo}</th>
+                    <th key={c.clave} className={i === 0 ? undefined : styles.tcNum}>{c.titulo}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filas.length === 0 && (
-                  <tr><td colSpan={reporte.columnas.length} style={{ ...celda, color: "var(--color-text3)" }}>Sin movimientos en el periodo</td></tr>
+                  <tr><td colSpan={reporte.columnas.length} className={styles.tcVacio}>Sin movimientos en el periodo</td></tr>
                 )}
                 {filas.map((f, idx) => (
                   <tr key={f.clave || f.codigo || f.persona || idx}>
                     {reporte.columnas.map((c, i) => (
-                      <td key={c.clave} style={{ ...celda, textAlign: i === 0 ? "left" : "right", fontWeight: i === 0 ? 600 : 400, fontVariantNumeric: "tabular-nums", whiteSpace: c.formato === "texto" ? "normal" : "nowrap" }}>
+                      <td key={c.clave} className={`${i === 0 ? styles.tcPrimeraCol : styles.tcNum} ${c.formato === "texto" ? styles.tcTexto : ""}`}>
                         {celdaTexto(f[c.clave], c.formato)}
                       </td>
                     ))}
                   </tr>
                 ))}
                 {reporte.columnas.some((c) => c.total) && filas.length > 0 && (
-                  <tr style={{ background: "var(--color-surface2, var(--color-bg))" }}>
+                  <tr className={styles.tcTotal}>
                     {reporte.columnas.map((c, i) => (
-                      <td key={c.clave} style={{ ...celda, textAlign: i === 0 ? "left" : "right", fontWeight: 700 }}>
+                      <td key={c.clave} className={i === 0 ? undefined : styles.tcNum}>
                         {i === 0 ? "Total" : c.total ? celdaTexto(reporte.filas.reduce((a, f) => a + (Number(f[c.clave]) || 0), 0), c.formato) : ""}
                       </td>
                     ))}

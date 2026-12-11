@@ -90,7 +90,7 @@ export default function DetraccionesPorDepositar({ onCambio }) {
 
       <TarjetaGrafica titulo="Detracciones por depositar" ayuda="detraccionPorDepositar" sub="El cliente pagó el 100 % · vencen el 5.º día hábil siguiente al cobro">
         {filas.length > 0 && (
-          <div style={{ display: "grid", gap: "0.6rem", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", alignItems: "end", marginBottom: "0.75rem" }}>
+          <div className={finStyles.formDeposito}>
             <Field as="select" label="Detracción a depositar" value={seleccion} onChange={(e) => elegir(e.target.value)}>
               <option value="">Elige una…</option>
               {filas.map((f) => <option key={f.id} value={f.id}>{f.numero} · {f.cliente} · {soles(f.monto)}</option>)}
@@ -111,7 +111,7 @@ export default function DetraccionesPorDepositar({ onCambio }) {
             </Button>
           </div>
         )}
-        {error && <p style={{ color: "var(--badge-red-text)", fontSize: "var(--text-sm)", margin: "0 0 0.5rem" }}>{error}</p>}
+        {error && <p className={finStyles.errorLinea}>{error}</p>}
         <DataTable
           rows={filas}
           rowKey="id"

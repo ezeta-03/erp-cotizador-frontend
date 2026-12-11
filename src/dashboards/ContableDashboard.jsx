@@ -12,20 +12,21 @@ import { token } from '../styles/tokens';
 import ResumenErp from '../components/dashboard/ResumenErp';
 import { DistribucionDonut, MontosBarras } from './DashboardCharts';
 import d from './Dashboard.module.scss';
+import styles from './ContableDashboard.module.scss';
 
 const ESTADOS = [
-  { key: 'APROBADA',     label: 'Aprobadas (por facturar)', color: () => token('--color-success') || '#059669' },
-  { key: 'FACTURADA',    label: 'Facturadas',               color: () => token('--chart-2') || '#1e4a5c' },
-  { key: 'PENDIENTE',    label: 'Pendientes de respuesta',  color: () => token('--color-warning') || '#d97706' },
-  { key: 'RENEGOCIACION', label: 'En renegociación',        color: () => token('--color-danger') || '#dc2626' },
+  { key: 'APROBADA',     label: 'Aprobadas (por facturar)', color: () => token('--color-success') },
+  { key: 'FACTURADA',    label: 'Facturadas',               color: () => token('--chart-2') },
+  { key: 'PENDIENTE',    label: 'Pendientes de respuesta',  color: () => token('--color-warning') },
+  { key: 'RENEGOCIACION', label: 'En renegociación',        color: () => token('--color-danger') },
 ];
 
 function Kpi({ label, value, sub, icono }) {
   return (
     <div className="sh-kpi">
-      <div className={d.kpiHead}>
+      <div className="sh-kpi-head">
         <span className="sh-kpi-label">{label}</span>
-        <span className={d.kpiIcon}>{icono}</span>
+        <span className="sh-kpi-icon">{icono}</span>
       </div>
       <span className="sh-kpi-value">{value}</span>
       {sub && <span className="sh-kpi-sub">{sub}</span>}
@@ -65,7 +66,7 @@ export default function ContableDashboard() {
 
   if (loading) {
     return (
-      <div className="sh-page" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", minHeight: "40vh", color: "var(--color-text2)" }}>
+      <div className={`sh-page ${styles.cargando}`}>
         <Spinner size={24} /> Cargando datos...
       </div>
     );
@@ -142,7 +143,7 @@ export default function ContableDashboard() {
             { key: "cliente", label: "Cliente", render: (c) => c.cliente?.nombreComercial },
             { key: "vendedor", label: "Vendedor", width: "160px", render: (c) => c.usuario?.nombre },
             { key: "fecha", label: "Fecha aprobación", width: "150px", render: (c) => formatDate(c.respondidaAt || c.createdAt) },
-            { key: "total", label: "Total", align: "right", width: "130px", render: (c) => <strong>{soles(c.total)}</strong> },
+            { key: "total", label: "Total", align: "right", width: "130px", render: (c) => <strong className={styles.cifra}>{soles(c.total)}</strong> },
           ]}
         />
       </section>

@@ -58,6 +58,8 @@
   transition: $transition-fast;
 
   &:hover { color: var(--color-text1); }
+  &:active { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-xs); }
 }
 
 /* ── Filtros ── */
@@ -82,6 +84,8 @@
   transition: $transition-fast;
 
   &:hover { background: var(--color-surface3); color: var(--color-text1); }
+  &:active { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
 .filtroBtnActivo {
@@ -100,6 +104,14 @@
   color: var(--color-text3);
   font-size: var(--text-base);
 }
+
+.emptyRow { flex-direction: row; gap: 0.5rem; }
+.colMargen { width: 120px; }
+.colSolicitado { width: 110px; }
+.colEstado { width: 100px; }
+.colResuelto { width: 160px; }
+.colAcciones { width: 200px; }
+.rechazoCampo { flex: 1; }
 
 /* ── Tabla ── */
 .tableWrap {
@@ -131,7 +143,7 @@
 .tdNombreSub   { font-size: var(--text-xs); color: var(--color-text3); }
 
 .tdMargen      { padding: 0.7rem 1rem; }
-.margenValor   { font-weight: 700; font-size: var(--text-md); color: var(--color-text1); }
+.margenValor   { font-weight: 700; font-size: var(--text-md); color: var(--color-text1); font-variant-numeric: tabular-nums; }
 .margenBajo    { color: var(--color-danger); }
 .margenMedio   { color: var(--color-accent-hover); }
 .margenHint    { font-size: var(--text-xs); color: var(--color-text3); margin-left: 0.3rem; }
@@ -177,13 +189,16 @@
   transition: $transition-fast;
   white-space: nowrap;
 
-  &:hover { background: var(--color-success); }
+  &:hover:not(:disabled) { background: color-mix(in srgb, var(--color-success) 88%, black); }
+  &:active:not(:disabled) { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .btnRechazar {
   @extend .btnAprobar;
   background: var(--color-danger);
-  &:hover { background: var(--color-danger); }
+  &:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 88%, black); }
 }
 
 .estadoTexto         { font-size: var(--text-sm); color: var(--color-text3); }
@@ -222,9 +237,9 @@
   box-sizing: border-box;
   background: var(--color-input-bg);
   color: var(--color-text1);
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 
-  &:focus { border-color: var(--color-danger); }
+  &:focus { border-color: var(--color-danger); box-shadow: 0 0 0 3px var(--color-danger-bg); }
 }
 
 .rechazoAcciones {
@@ -248,7 +263,9 @@
   transition: $transition-fast;
 
   &:disabled { background: var(--color-surface3); color: var(--color-text3); cursor: not-allowed; }
-  &:not(:disabled):hover { background: var(--color-danger); }
+  &:not(:disabled):hover { background: color-mix(in srgb, var(--color-danger) 88%, black); }
+  &:not(:disabled):active { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
 .btnCancelarRechazo {
@@ -264,6 +281,8 @@
   transition: $transition-fast;
 
   &:hover { background: var(--color-surface3); }
+  &:active { scale: 0.97; }
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 
 /* ── Responsive ── */
