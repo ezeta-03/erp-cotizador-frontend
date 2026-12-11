@@ -21,11 +21,11 @@ export function Toast({ message, type = "error", onDismiss }) {
     <div style={{
       position: "fixed", bottom: "1.5rem", right: "1.5rem", zIndex: 9000,
       background: st.bg, border: `1px solid ${st.border}`, color: st.color,
-      borderRadius: "8px", padding: "0.75rem 1.25rem",
+      borderRadius: "var(--radius-md)", padding: "0.75rem 1.25rem",
       fontSize: "var(--text-base)", fontWeight: 500,
-      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+      boxShadow: "var(--shadow-hover)",
       maxWidth: "360px", lineHeight: 1.4,
-      animation: "slideUp 0.2s ease-out",
+      animation: "slideUp var(--dur-base) var(--ease-out)",
     }}>
       {message}
     </div>

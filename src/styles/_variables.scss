@@ -28,4 +28,12 @@ $gray-900: var(--color-text1);
 /* ===== UI ===== */
 $radius: var(--radius-md);
 $shadow: var(--shadow-soft);
-$transition: all .2s ease;
+
+/* Transiciones por propiedad (nunca `all`). Duraciones y curva: tokens de _theme.scss. */
+$transition: background-color var(--dur-base) var(--ease-out),
+             border-color var(--dur-base) var(--ease-out),
+             color var(--dur-base) var(--ease-out),
+             box-shadow var(--dur-base) var(--ease-out),
+             opacity var(--dur-base) var(--ease-out),
+             transform var(--dur-base) var(--ease-out),
+             scale var(--dur-fast) var(--ease-out);

@@ -45,7 +45,7 @@
   font-size: var(--text-base);
   padding: 0 0.7rem;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 
   &:focus-within,
   &:focus {
@@ -86,7 +86,9 @@
   color: var(--color-text3);
   border-radius: var(--radius-xs);
   cursor: pointer;
-  &:hover { color: var(--color-text1); background: var(--color-surface2); }
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  &:hover { color: var(--color-text1); background: var(--color-surface3); }
+  &:active { scale: 0.92; }
 }
 
 select.control {
@@ -125,9 +127,11 @@ select.control {
   border-radius: var(--radius-md);
   color: var(--color-text2);
   cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 
-  &:hover:not(:disabled) { color: var(--color-accent); border-color: var(--color-accent); }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:hover:not(:disabled) { color: var(--color-accent); border-color: var(--color-hover-border); }
+  &:active:not(:disabled) { scale: 0.95; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .pageNum {
@@ -191,8 +195,10 @@ select.control {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 
-  &:hover:not(:disabled) { background: var(--color-surface2); color: var(--color-accent); }
+  &:hover:not(:disabled) { background: var(--color-surface3); color: var(--color-accent-text); }
+  &:active:not(:disabled) { scale: 0.97; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -205,7 +211,7 @@ select.control {
   white-space: normal !important;
 }
 
-.alignRight { text-align: right; }
+.alignRight { text-align: right; font-variant-numeric: tabular-nums; }
 
 .empty {
   text-align: center;

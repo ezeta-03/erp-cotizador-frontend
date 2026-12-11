@@ -38,12 +38,12 @@
   /* ── Fondos ── */
   --color-bg:       #ffffff;
   --color-surface:  #ffffff;
-  --color-surface2: #fff7f3;
-  --color-surface3: #e6e9f0;
+  --color-surface2: #faf7f4; /* neutro cálido: encabezados de tabla, hover de fila, pies */
+  --color-surface3: #ebe7e2;
 
-  /* ── Bordes ── */
-  --color-border:   #ffdece;
-  --color-border2:  #fde9dd;
+  /* ── Bordes: neutros cálidos (el naranja queda para acción y estado) ── */
+  --color-border:   #e8e3dd;
+  --color-border2:  #f1ede8;
   --radius-card:    var(--radius-lg);  /* tarjetas: 12px, con borde suave */
 
   /* ── Texto ── */
@@ -54,7 +54,7 @@
 
   /* ── Inputs ── */
   --color-input-bg:     #ffffff;
-  --color-input-border: #cfd4db;
+  --color-input-border: #d5cfc8;
 
   /* ── Acento de marca: naranja Zaazmago, reservado para acción y estado ── */
   --color-accent:       #f6671e;
@@ -123,8 +123,17 @@
   --sidebar-active-bg:   #f6671e;  /* naranja de la paleta de Finanzas */
   --sidebar-active-text: #ffffff;
 
-  --theme-transition: background-color 0.2s ease, color 0.2s ease,
-                      border-color 0.2s ease, box-shadow 0.2s ease;
+  /* ── Movimiento: una sola curva y tres duraciones. Nunca `transition: all`. ── */
+  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);   /* entradas y respuestas a la mano */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);  /* movimiento de elementos ya en pantalla */
+  --dur-fast: 120ms;  /* hover, press, color */
+  --dur-base: 180ms;  /* entrada de modal, drawer, popover */
+  --dur-slow: 240ms;  /* paneles grandes (sidebar móvil) */
+
+  --theme-transition: background-color var(--dur-base) var(--ease-out),
+                      color var(--dur-base) var(--ease-out),
+                      border-color var(--dur-base) var(--ease-out),
+                      box-shadow var(--dur-base) var(--ease-out);
 }
 
 /* =============================================

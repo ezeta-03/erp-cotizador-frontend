@@ -17,7 +17,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.25rem 2.5rem;
+  padding: 0.875rem 2rem;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
@@ -47,6 +47,7 @@
     border-color: var(--color-hover-border);
     color: var(--color-accent);
   }
+  &:active { scale: 0.95; }
 }
 
 .logo {
@@ -116,6 +117,7 @@
     border-color: var(--color-danger-bg);
     color: var(--color-danger);
   }
+  &:active { scale: 0.95; }
 }
 
 /* Logo de Netwise: morado sobre el header claro; blanco sobre la barra oscura */
@@ -150,6 +152,7 @@
   border-right: 1px solid var(--sidebar-border);
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .sidebarHeader {
@@ -174,7 +177,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  padding: 0 0.65rem;
+  padding: 0.85rem 0.65rem 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-border) transparent;
 }
 
 .navGroup {
@@ -198,7 +203,7 @@
 .navItemActive {
   background: var(--sidebar-active-bg);
   color: var(--sidebar-active-text);
-  font-weight: 700;
+  font-weight: 600;
 
   &:hover {
     background: var(--sidebar-active-bg);
@@ -216,6 +221,10 @@
   text-decoration: none;
   color: inherit;
   min-width: 0;
+  border-radius: var(--radius-md);
+
+  /* Foco sobre barra oscura: anillo claro hacia adentro (el naranja se pierde sobre el activo) */
+  &:focus-visible { outline: 2px solid var(--sidebar-text-strong); outline-offset: -2px; }
 }
 
 /* Contador en el menú (p. ej. 4 pendientes), como en el ejemplo */
@@ -227,7 +236,7 @@
   padding: 0 6px;
   border-radius: var(--radius-pill);
   background: var(--color-danger);
-  color: #fff;
+  color: var(--color-on-accent);
   font-size: var(--text-2xs);
   font-weight: 700;
   line-height: 20px;
@@ -259,12 +268,13 @@
   flex-shrink: 0;
 
   svg {
-    transition: transform 0.2s ease;
+    transition: transform var(--dur-base) var(--ease-out);
   }
 
   &:hover {
     background: var(--sidebar-hover);
   }
+  &:focus-visible { outline: 2px solid var(--sidebar-text-strong); outline-offset: -2px; }
 }
 
 .navChevronOpen {
@@ -302,11 +312,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  border-radius: var(--radius-sm);
+
+  &:focus-visible { outline: 2px solid var(--sidebar-text-strong); outline-offset: -2px; }
 }
 
 .navChildActive {
   color: var(--sidebar-active-text);
-  font-weight: 700;
+  font-weight: 600;
   background: var(--sidebar-active-bg);
 
   &:hover {
@@ -327,7 +340,7 @@
   background: transparent;
   border: none;
   color: var(--color-text3);
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: pointer;
   border-radius: var(--radius-sm);
   transition: $transition-fast;
@@ -419,7 +432,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.875rem 2.5rem;
+  padding: 0.625rem 2rem;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border2);
   flex-shrink: 0;
@@ -431,28 +444,29 @@
   gap: 0.2rem;
   background: transparent;
   border: none;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text3);
   cursor: pointer;
   padding: 0;
+  border-radius: var(--radius-xs);
   font-family: inherit;
   transition: $transition-fast;
 
   &:hover {
-    color: var(--color-accent);
+    color: var(--color-accent-text);
   }
 }
 
 .breadcrumbSep {
-  color: var(--color-text3);
-  font-size: var(--text-base);
+  color: var(--color-border);
+  font-size: var(--text-sm);
 }
 
 .breadcrumbCurrent {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--color-text1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text2);
 }
 
 /* ── Contenido ── */
@@ -473,24 +487,28 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: var(--color-overlay);
     z-index: $z-overlay;
-    backdrop-filter: blur(2px);
+    animation: fadeIn var(--dur-base) var(--ease-out);
   }
 
   .sidebar {
     position: fixed;
     top: 0;
     bottom: 0;
-    left: -240px;
+    left: 0;
     width: 240px;
     z-index: $z-modal;
-    transition: left 0.3s ease;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
   }
 
   .sidebarOpen {
-    left: 0;
-    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.25);
+    transform: none;
+    visibility: visible;
+    transition: transform var(--dur-slow) var(--ease-out), visibility 0s;
+    box-shadow: var(--shadow-modal);
   }
 }
 
@@ -502,8 +520,8 @@
   }
 
   .header {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
   }
 
   .erpLabel {

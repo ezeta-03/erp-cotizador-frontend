@@ -6,6 +6,9 @@
   border: none;
   font-weight: 600;
   transition: $transition;
+
+  &:active:not(:disabled) { scale: 0.97; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .btn-primary {
@@ -14,7 +17,7 @@
   color: $white;
   // width: 100%;
 
-  &:hover {
+  &:hover:not(:disabled) {
     opacity: 0.9;
   }
 }
@@ -25,7 +28,7 @@
   border: 1px solid $gray-200;
   color: $gray-600;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: $gray-100;
   }
 }
@@ -35,7 +38,7 @@
   background: $green;
   color: $white;
   // width: 100%;
-  &:hover {
+  &:hover:not(:disabled) {
     opacity: 0.9;
   }
 }
@@ -45,7 +48,7 @@
   background: var(--color-danger);
   color: $white;
   // width: 100%;
-  &:hover {
+  &:hover:not(:disabled) {
     opacity: 0.9;
   }
 }
@@ -55,7 +58,7 @@
   background: $blue;
   color: $white;
   // width: 40%;
-  &:hover {
+  &:hover:not(:disabled) {
     opacity: 0.9;
   }
 }
@@ -65,7 +68,7 @@
   background: $gray-800;
   color: $white;
   // width: 40%;
-  &:hover {
+  &:hover:not(:disabled) {
     opacity: 0.9;
   }
 }

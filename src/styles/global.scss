@@ -39,12 +39,61 @@ input, select, textarea {
   font-family: inherit;
 }
 
+::selection {
+  background: var(--color-accent-light);
+  color: var(--color-text1);
+}
+
+/* ── Foco: solo con teclado. Controles con borde propio (inputs) usan su
+      border-color + box-shadow con --color-focus-ring en cada módulo. ── */
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* Cifras alineadas en tablas y KPIs */
-table, .tabular {
+/* ── Press: respuesta táctil de 120 ms. Se usa la propiedad `scale` (no `transform`)
+      para no pisar los translate/rotate que ya traen algunos botones. ── */
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  scale: 0.97;
+}
+
+/* ── Deshabilitado uniforme para controles sin estilo propio ── */
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+input:disabled, select:disabled, textarea:disabled {
+  cursor: not-allowed;
+}
+
+/* ── Cifras alineadas (tablas, KPIs, montos) ── */
+table, .tabular, td, th,
+[class*="kpi" i], [class*="valor" i], [class*="monto" i], [class*="importe" i],
+[class*="total" i], [class*="saldo" i], [class*="precio" i] {
   font-variant-numeric: tabular-nums;
+}
+
+/* ── Keyframes globales (sin hash de CSS Modules) para estilos en línea
+      como Toast y Spinner. En módulos .scss usar los de styles/_ui.scss. ── */
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes spin    { to { transform: rotate(360deg); } }
+
+/* ── Movimiento reducido: sin desplazamientos ni animaciones decorativas.
+      Los indicadores de carga (spin) siguen girando: sin ellos no hay feedback. ── */
+@media (prefers-reduced-motion: reduce) {
+  *:not([data-spin]):not([class*="spin" i]),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    scale: 1;
+  }
 }

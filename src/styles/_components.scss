@@ -6,15 +6,43 @@
    así que cambiar un color allí cambia todo el ERP.
 
    Piezas:
-     Página ......... sh-page, sh-page-head, sh-breadcrumb
-     Tarjetas ....... sh-card, sh-card-head, sh-card-title
-     KPIs ........... sh-kpi-grid, sh-kpi, sh-kpi-label, sh-kpi-value, sh-kpi-sub
+     Página ......... sh-page, sh-page-head, sh-page-title, sh-page-sub, sh-breadcrumb
+     Sección ........ sh-section (+ -head, -title, -sub): grupo SIN borde con título
+     Tarjetas ....... sh-card, sh-card-head, sh-card-title, sh-inset (bloque sin borde dentro de una tarjeta)
+     KPIs ........... sh-kpi-grid > sh-kpi > (sh-kpi-head > sh-kpi-label + sh-kpi-icon), sh-kpi-value, sh-kpi-sub
      Filtros ........ sh-seg (píldoras 1H·1D·1W·1M), sh-seg-btn
      Estado ......... sh-badge + modificador (-ok, -warn, -danger, -info, -neutral)
      Puntos ......... sh-dot + modificador
      Progreso ....... sh-progress > sh-progress-bar (+ -ok, -warn, -danger)
      Acciones ....... sh-btn, sh-btn-primary, sh-btn-ghost
-     Tablas ......... sh-table-card (contenedor) + sh-table (tabla)
+     Tablas ......... sh-table-card (contenedor) + sh-table (tabla), sh-num, sh-actions, sh-row-click
+     Paginación ..... sh-pager > sh-pager-info + sh-pager-btn
+
+   CÓMO USAR (para las páginas)
+   · KPI (un solo patrón en todo el ERP; reemplaza los .kpi locales y los chips de ícono):
+       <div className="sh-kpi-grid">
+         <div className="sh-kpi">                      // + sh-kpi-feature (acento sutil, UNA por grupo)
+           <div className="sh-kpi-head">               //   + sh-kpi-alert | sh-kpi-warn | sh-kpi-ok (colorea la cifra)
+             <span className="sh-kpi-label">Por cobrar</span>
+             <Icon size={16} className="sh-kpi-icon" />  // ícono lucide, gris, sin chip
+           </div>
+           <span className="sh-kpi-value">S/ 27,833.73</span>   // nowrap + tabular; se achica sola si no cabe
+           <span className="sh-kpi-sub">12 documentos</span>
+         </div>
+       </div>
+     Dos monedas en una tarjeta: la principal en .sh-kpi-value y la otra debajo en
+     <span className="sh-kpi-value sh-kpi-value-sm">US$ 519.20</span> (nunca en la misma línea).
+     .sh-kpi-value-lg (34px) solo para una cifra protagonista por pantalla.
+   · Sección vs tarjeta (nunca ambas con borde):
+       <section className="sh-section">
+         <div className="sh-section-head"><h2 className="sh-section-title">Ventas</h2><span className="sh-section-sub">…</span></div>
+         <div className="sh-kpi-grid">…</div>        // las tarjetas internas SÍ llevan borde
+       </section>
+     Dentro de un .sh-card usar .sh-inset (fondo tenue, sin borde) para sub-bloques; cualquier
+     .sh-card / .sh-kpi anidado dentro de un .sh-card pierde el borde automáticamente.
+   · Tablas: <th className="sh-num"> y <td className="sh-num"> para cifras (derecha + tabular);
+     <div className="sh-actions"> para botones de fila; sh-row-click en <tr> clicables
+     (con tabIndex={0} gana foco visible).
    ============================================================= */
 
 /* ── Tablas (mismo look que DataTable y las tablas existentes) ── */
@@ -48,7 +76,15 @@
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   color: var(--color-text1);
+}
+
+.sh-page-sub {
+  margin: 0.25rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text3);
 }
 
 .sh-breadcrumb {
@@ -60,7 +96,37 @@
   color: var(--color-text3);
 }
 
-.sh-breadcrumb a:hover { color: var(--color-accent); }
+.sh-breadcrumb a { transition: color var(--dur-fast) var(--ease-out); }
+.sh-breadcrumb a:hover { color: var(--color-accent-text); }
+
+/* ── Sección: grupo sin borde (título + contenido) ── */
+.sh-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.sh-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.sh-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text1);
+}
+
+.sh-section-sub {
+  font-size: var(--text-xs);
+  color: var(--color-text3);
+}
 
 /* ── Tarjetas ── */
 .sh-card {
@@ -70,6 +136,20 @@
   box-shadow: var(--shadow-soft);
   padding: 1.1rem 1.25rem;
   min-width: 0;
+}
+
+/* Nunca tarjeta dentro de tarjeta con borde: la interna se vuelve un bloque tenue */
+.sh-card .sh-card {
+  border-color: transparent;
+  box-shadow: none;
+  background: var(--color-surface2);
+}
+
+.sh-inset {
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface2);
 }
 
 .sh-card-head {
@@ -90,10 +170,10 @@
   color: var(--color-text1);
 }
 
-/* ── KPIs ── */
+/* ── KPIs: un solo patrón (etiqueta pequeña, cifra grande, ícono gris) ── */
 .sh-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
 }
 
@@ -104,25 +184,65 @@
   gap: 0.35rem;
 }
 
+/* La cifra se adapta al ancho de la tarjeta en vez de partirse en dos líneas */
+.sh-kpi-grid > .sh-kpi { container-type: inline-size; }
+
+.sh-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .sh-kpi-label {
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text2);
+}
+
+.sh-kpi-icon {
+  flex-shrink: 0;
   color: var(--color-text3);
-  font-weight: 500;
 }
 
 .sh-kpi-value {
+  display: block;
   font-family: var(--font-display);
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--color-text1);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
+
+@container (max-width: 260px) {
+  .sh-kpi-value { font-size: var(--text-xl); }
+}
+
+/* Cifra destacada (una por pantalla, p. ej. el total del encabezado) */
+.sh-kpi-value-lg { font-size: var(--text-3xl); }
+/* Segunda cifra de una tarjeta (otra moneda) */
+.sh-kpi-value-sm { font-size: var(--text-lg); color: var(--color-text2); }
 
 .sh-kpi-sub {
   font-size: var(--text-xs);
   color: var(--color-text3);
 }
+
+/* Énfasis: borde y cifra de acento, sin rellenar la tarjeta */
+.sh-kpi-feature {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface));
+
+  .sh-kpi-value { color: var(--color-accent-text); }
+  .sh-kpi-icon  { color: var(--color-accent-text); }
+}
+
+.sh-kpi-alert .sh-kpi-value { color: var(--color-danger); }
+.sh-kpi-warn  .sh-kpi-value { color: var(--color-warning); }
+.sh-kpi-ok    .sh-kpi-value { color: var(--color-success); }
 
 /* ── Segmentado tipo píldora (1H · 1D · 1W · 1M) ── */
 .sh-seg {
@@ -145,6 +265,7 @@
   font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
 
   &:hover { color: var(--color-text1); }
   &[aria-pressed="true"] {
@@ -202,7 +323,7 @@
   height: 100%;
   background: var(--color-secondary);
   border-radius: inherit;
-  transition: width 0.3s ease;
+  transition: width var(--dur-slow) var(--ease-out);
 
   &-ok     { background: var(--color-success); }
   &-warn   { background: var(--color-warning); }
@@ -224,9 +345,10 @@
   font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
-  transition: var(--theme-transition);
+  transition: var(--theme-transition), scale var(--dur-fast) var(--ease-out);
 
-  &:hover:not(:disabled) { color: var(--color-accent); border-color: var(--color-hover-border); }
+  &:hover:not(:disabled) { color: var(--color-accent-text); border-color: var(--color-hover-border); }
+  &:active:not(:disabled) { scale: 0.97; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -245,7 +367,59 @@
   background: transparent;
 }
 
+/* ── Ayudas de tabla ── */
+.sh-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sh-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.sh-row-click {
+  cursor: pointer;
+
+  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+}
+
+/* ── Paginación (misma que DataTable) ── */
+.sh-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sh-pager-info {
+  font-size: var(--text-sm);
+  color: var(--color-text3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sh-pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text2);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+
+  &:hover:not(:disabled) { color: var(--color-accent-text); border-color: var(--color-hover-border); }
+  &:active:not(:disabled) { scale: 0.95; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
 @media (max-width: 600px) {
   .sh-page { padding: 1.25rem 1rem; }
-  .sh-kpi-value { font-size: var(--text-2xl); }
+  .sh-kpi-value { font-size: var(--text-xl); }
 }

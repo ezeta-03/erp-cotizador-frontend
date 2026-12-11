@@ -16,8 +16,21 @@ $shadow-soft: var(--shadow-soft);
 $shadow-hover: var(--shadow-hover);
 $shadow-modal: var(--shadow-modal);
 
-$transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-$transition-fast: all 0.15s ease-out;
+/* Transiciones por propiedad (nunca `all`); curva y duraciones vienen de _theme.scss */
+$transition-smooth: background-color var(--dur-base) var(--ease-out),
+                    border-color var(--dur-base) var(--ease-out),
+                    color var(--dur-base) var(--ease-out),
+                    box-shadow var(--dur-base) var(--ease-out),
+                    opacity var(--dur-base) var(--ease-out),
+                    transform var(--dur-base) var(--ease-out),
+                    scale var(--dur-fast) var(--ease-out);
+$transition-fast: background-color var(--dur-fast) var(--ease-out),
+                  border-color var(--dur-fast) var(--ease-out),
+                  color var(--dur-fast) var(--ease-out),
+                  box-shadow var(--dur-fast) var(--ease-out),
+                  opacity var(--dur-fast) var(--ease-out),
+                  transform var(--dur-fast) var(--ease-out),
+                  scale var(--dur-fast) var(--ease-out);
 
 /* ── Z-index stack ── */
 $z-dropdown:  100;
@@ -91,8 +104,8 @@ button {
   &:hover:not(:disabled) {
     background: var(--color-accent-hover);
   }
-  &:active:not(:disabled) { transform: translateY(0); }
-  &:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+  &:active:not(:disabled) { scale: 0.97; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 }
 
 .btnOutline {
@@ -109,11 +122,13 @@ button {
   cursor: pointer;
   transition: $transition-smooth;
 
-  &:hover {
+  &:hover:not(:disabled) {
     border-color: var(--color-hover-border);
     background: var(--color-hover);
     color: var(--color-text1);
   }
+  &:active:not(:disabled) { scale: 0.97; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .btnDanger {
@@ -130,11 +145,13 @@ button {
   cursor: pointer;
   transition: $transition-fast;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--color-danger);
     color: var(--color-on-accent);
     border-color: var(--color-danger);
   }
+  &:active:not(:disabled) { scale: 0.97; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .btnGhost {
@@ -151,10 +168,12 @@ button {
   cursor: pointer;
   transition: $transition-fast;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--color-hover);
     color: var(--color-accent);
   }
+  &:active:not(:disabled) { scale: 0.97; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .btnDelete {
@@ -169,7 +188,9 @@ button {
   cursor: pointer;
   transition: $transition-fast;
 
-  &:hover { color: var(--color-danger); background: var(--color-danger-bg); }
+  &:hover:not(:disabled) { color: var(--color-danger); background: var(--color-danger-bg); }
+  &:active:not(:disabled) { scale: 0.95; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .btnClose {
@@ -189,8 +210,8 @@ button {
   &:hover {
     background: var(--color-surface3);
     color: var(--color-text1);
-    transform: rotate(90deg);
   }
+  &:active { scale: 0.95; }
 }
 
 /* ── Badges (Píldoras) ── */
@@ -245,7 +266,7 @@ button {
   flex-direction: column;
 
   &:hover {
-    transform: translateY(-4px);
+    transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
     border-color: var(--color-input-border);
   }
@@ -324,21 +345,24 @@ button {
 }
 
 /* ── Modales / Wizards (Glassmorphism) ── */
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+/* Keyframes compartidos: cualquier módulo que haga @use de este archivo los tiene
+   disponibles (fadeIn, slideUp, popIn, slideInRight, spin). No redefinirlos. */
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes popIn   { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes spin    { to { transform: rotate(360deg); } }
 
 .wizardOverlay, .formOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: var(--color-overlay);
   z-index: $z-modal;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeIn var(--dur-base) var(--ease-out);
 }
 
 .wizardCard, .formModal {
@@ -349,7 +373,7 @@ button {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideUp var(--dur-base) var(--ease-out);
 }
 
 .wizardCard { max-width: 860px; max-height: 90vh; }
@@ -410,21 +434,19 @@ button {
     outline: none;
     font-family: inherit;
 
-    // --color-text3 es demasiado tenue como placeholder sobre el fondo de input en
-    // modo oscuro (contraste ~1.9:1); --color-text2 da un contraste legible (~4.5:1)
-    // manteniéndose más apagado que el texto real (--color-text1).
-    &::placeholder { color: var(--color-text2); }
+    // --color-text3 sobre fondo blanco da ~4.8:1: legible y más apagado que el texto real.
+    &::placeholder { color: var(--color-text3); }
 
     &:focus {
       border-color: var(--color-accent);
       box-shadow: 0 0 0 3px var(--color-focus-ring);
     }
+    &:disabled { background: var(--color-surface2); color: var(--color-text3); cursor: not-allowed; }
   }
 
-  // El popup nativo de <select> no hereda los colores del tema por defecto en algunos
-  // navegadores; se fuerza aquí para que no aparezca claro sobre un layout oscuro.
+  // El popup nativo de <select> no siempre hereda los colores del tema.
   select option {
-    background-color: var(--color-surface2);
+    background-color: var(--color-surface);
     color: var(--color-text1);
   }
 }
@@ -492,7 +514,7 @@ button {
     background: var(--color-surface3);
     border-radius: var(--radius-pill);
     position: relative;
-    transition: background 0.3s ease;
+    transition: background-color var(--dur-base) var(--ease-out);
 
     .toggleThumb {
       position: absolute;
@@ -502,8 +524,8 @@ button {
       height: 20px;
       background: var(--color-surface);
       border-radius: 50%;
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      transition: transform var(--dur-base) var(--ease-out);
+      box-shadow: var(--shadow-soft);
     }
   }
 

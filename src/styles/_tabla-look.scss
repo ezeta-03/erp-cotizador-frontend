@@ -33,9 +33,10 @@
     font-weight: 600;
     color: var(--color-text3);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     border-bottom: 1px solid var(--color-border);
     white-space: nowrap;
+    text-align: inherit;
   }
 
   td {
@@ -48,11 +49,14 @@
   }
 
   tbody tr {
-    transition: background 0.15s ease;
+    transition: background-color var(--dur-fast) var(--ease-out);
 
     &:hover { background: var(--color-surface2); }
     &:last-child td { border-bottom: none; }
   }
+
+  /* Cifras: derecha + tabulares (encabezado y celda llevan la misma clase) */
+  .alignRight, .num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 
 /* Filas-tarjeta: cada fila es un bloque blanco con sombra suave, sin
@@ -83,7 +87,7 @@
     font-weight: 600;
     color: var(--color-text3);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     border: none;
     white-space: nowrap;
   }
@@ -91,7 +95,7 @@
   tbody tr {
     background: var(--color-surface);
     box-shadow: var(--shadow-soft);
-    transition: box-shadow 0.15s ease;
+    transition: box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 
     &:hover { box-shadow: var(--shadow-hover); }
   }
@@ -116,4 +120,7 @@
     border-right: 1px solid var(--color-border2);
     border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
   }
+
+  /* Cifras: derecha + tabulares (encabezado y celda llevan la misma clase) */
+  .alignRight, .num { text-align: right; font-variant-numeric: tabular-nums; }
 }
