@@ -5,7 +5,7 @@ import {
   setMetaMensual,
   getMetaMensualLog,
 } from '../api/stats';
-import { Target, TrendingUp, Users, Edit2, Save, X, RefreshCw, History } from 'lucide-react';
+import { Target, TrendingUp, Users, Edit2, Save, X, RefreshCw, History, ChevronDown, ChevronRight } from 'lucide-react';
 import Spinner from '../coomponents/Spinner';
 import SolicitudesMargenPanel from '../coomponents/SolicitudesMargenPanel';
 import AlertasCobro from '../coomponents/AlertasCobro';
@@ -16,6 +16,7 @@ import { CotizacionesPorDiaChart, MetaDonut, VendedoresChart } from './Dashboard
 import { toneColor } from './tono';
 import { token } from '../styles/tokens';
 import ResumenErp from '../components/dashboard/ResumenErp';
+import { mesActual } from '../components/dashboard/periodo';
 import d from './Dashboard.module.scss';
 import styles from './AdminDashboard.module.scss';
 
@@ -47,6 +48,14 @@ export default function AdminDashboard() {
   const [logEntradas, setLogEntradas] = useState([]);
   const [loadingLog, setLoadingLog] = useState(false);
   const [busquedaVend, setBusquedaVend] = useState('');
+  const [mes, setMes] = useState(mesActual());
+  const [recarga, setRecarga] = useState(0);
+  const [equipoAbierto, setEquipoAbierto] = useState(false);
+
+  const actualizar = () => {
+    setRecarga((n) => n + 1);
+    cargarDatos();
+  };
 
   const cargarDatos = async () => {
     try {
@@ -109,40 +118,20 @@ export default function AdminDashboard() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className={`sh-page ${styles.cargando}`}>
-        <Spinner size={24} /> Cargando estadísticas...
-      </div>
-    );
-  }
+  const g = datos?.general;
+  const vendedoresConMeta = datos ? datos.vendedores.filter((v) => v.meta > 0).length : 0;
+  const tono = g ? toneColor(g.porcentaje) : undefined;
 
-  if (!datos) {
-    return (
-      <div className="sh-page">
-        <p>No se pudieron cargar los datos.</p>
-      </div>
-    );
-  }
+  const resumenEquipo = g
+    ? `Meta ${solesCompacto(g.meta)} · Aprobado ${solesCompacto(g.avance)} · ${vendedoresConMeta} de ${datos.vendedores.length} vendedores con meta`
+    : '';
 
-  const g = datos.general;
-  const tono = toneColor(g.porcentaje);
-  const vendedoresConMeta = datos.vendedores.filter((v) => v.meta > 0).length;
-
-  return (
-    <div className="sh-page">
-      <div className="sh-page-head">
-        <div>
-          <h1 className="sh-page-title">Dashboard administrativo</h1>
-          <div className="sh-breadcrumb">Monitorea el desempeño del equipo de ventas</div>
-        </div>
-        <button className="sh-btn" onClick={cargarDatos}>
-          <RefreshCw size={15} /> Actualizar
-        </button>
-      </div>
-
-      <ResumenErp />
-
+  const equipo = loading ? (
+    <div className={styles.cargando}><Spinner size={20} /> Cargando estadísticas...</div>
+  ) : !datos ? (
+    <p>No se pudieron cargar los datos.</p>
+  ) : (
+    <>
       <div className="sh-kpi-grid">
         <Kpi label="Meta total" value={solesCompacto(g.meta)} icono={<Target size={18} />} sub="Meta mensual del equipo" />
         <Kpi label="Aprobado total" value={solesCompacto(g.avance)} icono={<TrendingUp size={18} />} tono={token('--chart-2')} sub="Cotizaciones aprobadas en el mes" />
@@ -274,6 +263,36 @@ export default function AdminDashboard() {
         <AlertasCobro rol="admin" />
         <AlertasDetraccion rol="admin" />
       </div>
+    </>
+  );
+
+  return (
+    <div className="sh-page">
+      <div className="sh-page-head">
+        <div>
+          <h1 className="sh-page-title">Dashboard administrativo</h1>
+          <div className="sh-breadcrumb">Ventas, finanzas y operaciones del mes</div>
+        </div>
+        <div className={styles.acciones}>
+          <input type="month" className={styles.mes} value={mes} max={mesActual()} aria-label="Mes del resumen"
+            onChange={(e) => e.target.value && setMes(e.target.value)} />
+          <button className="sh-btn" onClick={actualizar}>
+            <RefreshCw size={15} /> Actualizar
+          </button>
+        </div>
+      </div>
+
+      <ResumenErp mes={mes} onMes={setMes} recarga={recarga} />
+
+      <section className={styles.equipo}>
+        <button type="button" className={styles.equipoBarra} aria-expanded={equipoAbierto} aria-controls="equipo-ventas"
+          onClick={() => setEquipoAbierto((v) => !v)}>
+          {equipoAbierto ? <ChevronDown size={16} className={styles.chevron} /> : <ChevronRight size={16} className={styles.chevron} />}
+          <span className={styles.equipoTitulo}>Equipo de ventas</span>
+          <span className={styles.equipoResumen}>{resumenEquipo}</span>
+        </button>
+        {equipoAbierto && <div id="equipo-ventas" className={styles.equipoCuerpo}>{equipo}</div>}
+      </section>
 
             {logVendedor && (
         <div className={styles.modalFondo}>
