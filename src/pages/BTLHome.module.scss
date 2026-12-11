@@ -32,7 +32,7 @@
 
 .erpLabel {
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text3);
@@ -149,8 +149,8 @@
 
 .heroTitle {
   font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: 700;
+  font-size: var(--text-2xl);
+  font-weight: 600;
   color: var(--color-text1);
   letter-spacing: -0.02em;
   margin: 0 0 0.5rem;
@@ -212,7 +212,7 @@
   top: 1rem;
   right: 1rem;
   font-size: var(--text-2xs);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   background: var(--color-surface2);
@@ -234,7 +234,7 @@
 .cardTitle {
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text1);
   margin: 0;
   letter-spacing: -0.01em;
@@ -251,7 +251,7 @@
   display: inline-block;
   margin-top: 0.4rem;
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-accent-text);
 }
 
@@ -302,7 +302,7 @@
   }
 
   .cardTitle {
-    font-size: var(--text-md);
+    font-size: var(--text-lg);
   }
 
   .userInfo {
@@ -319,7 +319,7 @@
     background: var(--color-violet);
     color: var(--color-on-accent);
     font-size: var(--text-xs);
-    font-weight: 800;
+    font-weight: 600;
     flex-shrink: 0;
   }
 

@@ -32,7 +32,7 @@
        </div>
      Dos monedas en una tarjeta: la principal en .sh-kpi-value y la otra debajo en
      <span className="sh-kpi-value sh-kpi-value-sm">US$ 519.20</span> (nunca en la misma línea).
-     .sh-kpi-value-lg (34px) solo para una cifra protagonista por pantalla.
+     .sh-kpi-value usa 22px (--text-3xl); -lg queda igual por compatibilidad.
    · Sección vs tarjeta (nunca ambas con borde):
        <section className="sh-section">
          <div className="sh-section-head"><h2 className="sh-section-title">Ventas</h2><span className="sh-section-sub">…</span></div>
@@ -75,7 +75,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.2;
   color: var(--color-text1);
@@ -119,7 +119,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text1);
 }
 
@@ -165,7 +165,7 @@
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-text1);
 }
@@ -208,8 +208,8 @@
 .sh-kpi-value {
   display: block;
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
   color: var(--color-text1);
@@ -352,11 +352,11 @@
 
 .sh-btn-primary {
   @extend .sh-btn;
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 
-  &:hover:not(:disabled) { background: var(--color-accent-hover); border-color: var(--color-accent-hover); color: var(--color-on-accent); }
+  &:hover:not(:disabled) { background: var(--btn-primary-bg-hover); border-color: var(--btn-primary-bg-hover); color: var(--btn-primary-text); }
 }
 
 .sh-btn-ghost {

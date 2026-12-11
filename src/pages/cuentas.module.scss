@@ -21,13 +21,13 @@
 .heading {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text1);
   margin: 0 0 0.2rem;
 }
 
 .subtitle {
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   color: var(--color-text3);
   margin: 0;
 }
@@ -68,8 +68,8 @@
 
 .kpiValor {
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
+  font-size: var(--text-3xl);
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -342,12 +342,12 @@ th.tcPrimera { background: var(--color-surface2); }
 .tcTotal td {
   background: var(--color-surface2);
   border-top: 1px solid var(--color-border);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text1);
 }
 .tcLinea td { border-top: 2px solid var(--color-text1); }
-.tcNegrita td { font-weight: 700; }
-.tcTotalCol { font-weight: 700; }
+.tcNegrita td { font-weight: 600; }
+.tcTotalCol { font-weight: 600; }
 .tcVacio { color: var(--color-text3); }
 .tcNegativo { color: var(--color-danger); }
 

@@ -33,7 +33,7 @@
 }
 
 /* ── Table Extras ── */
-.tdTotal { font-weight: 700; color: var(--color-success); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tdTotal { font-weight: 600; color: var(--color-success); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ── Estado badges ── */
 .estadoBadge {
@@ -258,18 +258,18 @@
 .btnPrimary {
   width: 100%;
   padding: 0.9rem;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   border: none;
   border-radius: $radius-sm;
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: $transition-smooth;
   margin-top: 0.25rem;
   font-family: inherit;
 
-  &:hover:not(:disabled) { background: var(--color-accent-hover); }
+  &:hover:not(:disabled) { background: var(--btn-primary-bg-hover); }
 
   &:disabled {
     opacity: 0.5;

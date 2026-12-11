@@ -16,18 +16,18 @@
   align-items: center;
   margin-bottom: 2rem;
 
-  .pageTitle    { font-size: var(--text-3xl); font-weight: 700; margin-bottom: 0.25rem; }
+  .pageTitle    { font-size: var(--text-2xl); font-weight: 600; margin-bottom: 0.25rem; }
   .pageSubtitle { font-size: var(--text-base); color: var(--color-text2); margin-top: 0.25rem; }
 }
 
 .btnPrimary {
   display: flex; align-items: center; gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: var(--color-accent); color: white;
+  background: var(--btn-primary-bg); color: var(--btn-primary-text);
   border: none; border-radius: var(--radius-md);
   font-weight: 600; cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out); font-size: var(--text-base); font-family: inherit;
-  &:hover { background: var(--color-accent-hover); }
+  &:hover { background: var(--btn-primary-bg-hover); }
 }
 
 .btnSecondary {
@@ -73,7 +73,7 @@
 .statContent {
   flex: 1;
   .statLabel  { font-size: var(--text-base); color: var(--color-text2); margin-bottom: 0.25rem; }
-  .statValue  { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; margin-bottom: 0.25rem; }
+  .statValue  { font-size: var(--text-3xl); font-weight: 600; line-height: 1.2; margin-bottom: 0.25rem; }
   .statChange { font-size: var(--text-xs); color: var(--color-success); font-weight: 500; }
 }
 

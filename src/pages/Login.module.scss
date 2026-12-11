@@ -41,14 +41,14 @@
 .title {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text1);
   margin: 0 0 0.35rem;
   letter-spacing: -0.015em;
 }
 
 .subtitle {
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   color: var(--color-text3);
   margin: 0 0 2rem;
 }
@@ -122,19 +122,19 @@
 .btnSubmit {
   width: 100%;
   padding: 0.95rem;
-  background: var(--color-text1);
-  color: var(--color-on-accent);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   border: none;
   border-radius: var(--radius-lg);
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   font-family: inherit;
   margin-top: 0.5rem;
   transition: background-color var(--dur-fast) var(--ease-out);
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-text1) 85%, var(--color-surface));
+    background: var(--btn-primary-bg-hover);
   }
 
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
@@ -175,9 +175,9 @@
 }
 
 .loaderPct {
-  font-size: 5rem; /* cifra decorativa del cargador, fuera de escala a propósito */
+  font-size: var(--text-4xl); /* cifra decorativa del cargador, fuera de escala a propósito */
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 600;
   color: var(--color-accent);
   line-height: 1;
   letter-spacing: -0.04em;

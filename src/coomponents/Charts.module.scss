@@ -32,7 +32,7 @@
 /* ── Títulos ── */
 .titulo {
   margin: 0;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-text1);
 }
@@ -46,14 +46,14 @@
 .tituloCentrado {
   margin: 0 0 1rem;
   text-align: center;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-text1);
 }
 
 .tituloLinea {
   margin: 0 0 1rem;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-text1);
 }
@@ -124,7 +124,7 @@
 .kpiEtiqueta {
   margin: 0;
   font-size: var(--text-2xs);
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.8;
@@ -133,7 +133,7 @@
 .kpiValor {
   margin: 0.15rem 0 0;
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -162,7 +162,7 @@
 
 .codigo {
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text3);
   font-variant-numeric: tabular-nums;
 }

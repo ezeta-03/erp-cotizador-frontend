@@ -12,8 +12,8 @@
 
 .btn-primary {
   @extend .btn;
-  background: $primary;
-  color: $white;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   // width: 100%;
 
   &:hover:not(:disabled) {

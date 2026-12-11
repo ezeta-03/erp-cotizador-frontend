@@ -18,8 +18,8 @@
   align-items: center;
   margin-bottom: 2rem;
 
-  .pageTitle    { font-size: var(--text-3xl); font-weight: 700; }
-  .pageSubtitle { font-size: var(--text-md); color: var(--color-text2); }
+  .pageTitle    { font-size: var(--text-2xl); font-weight: 600; }
+  .pageSubtitle { font-size: var(--text-sm); color: var(--color-text2); }
 
   .btn {
     display: flex;
@@ -36,9 +36,9 @@
 
   .btnPrimary {
     @extend .btn;
-    background: var(--color-accent);
-    color: white;
-    &:hover { background: var(--color-accent-hover); }
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    &:hover { background: var(--btn-primary-bg-hover); }
   }
 }
 
@@ -84,7 +84,7 @@
 
   .statContent {
     .statLabel { font-size: var(--text-base); color: var(--color-text2); }
-    .statValue { font-size: var(--text-xl); font-weight: 700; color: var(--color-text1); }
+    .statValue { font-size: var(--text-xl); font-weight: 600; color: var(--color-text1); }
   }
 }
 
@@ -235,7 +235,7 @@
   margin-bottom: 1rem;
 }
 
-.cardTitle { font-size: var(--text-xl); font-weight: 600; color: var(--color-text1); }
+.cardTitle { font-size: var(--text-lg); font-weight: 600; color: var(--color-text1); }
 
 .quickActions {
   display: flex; flex-wrap: wrap; gap: 1rem;
@@ -316,9 +316,9 @@
 
 .btnPrimary {
   @extend .btn;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  &:hover { background: var(--color-accent-hover); }
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  &:hover { background: var(--btn-primary-bg-hover); }
 }
 
 .btnOutline {
@@ -400,7 +400,7 @@
 .progresoPct {
   min-width: 35px;
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -442,8 +442,8 @@
 
 .modalTitulo {
   margin: 0;
-  font-weight: 700;
-  font-size: var(--text-md);
+  font-weight: 600;
+  font-size: var(--text-xl);
   color: var(--color-text1);
 }
 

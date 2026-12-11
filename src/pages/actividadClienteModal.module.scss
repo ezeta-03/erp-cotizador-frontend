@@ -195,7 +195,7 @@
 .trExpanded td { background: var(--badge-green-bg) !important; }
 
 .tdNumero { font-weight: 600; color: var(--color-text1); white-space: nowrap; }
-.tdTotal  { font-weight: 700; color: var(--color-success); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tdTotal  { font-weight: 600; color: var(--color-success); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Cifras a la derecha */
 .table .num,

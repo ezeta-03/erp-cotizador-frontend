@@ -88,8 +88,8 @@
 
 .buscadorButton {
   padding: 0.45rem 0.9rem;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   border: none;
   border-radius: $radius-sm;
   font-size: var(--text-base);
@@ -98,7 +98,7 @@
   font-family: inherit;
   transition: background-color var(--dur-fast) var(--ease-out);
 
-  &:hover { background: var(--color-accent-hover); }
+  &:hover { background: var(--btn-primary-bg-hover); }
 }
 
 .buscadorClear {
@@ -131,7 +131,7 @@
   padding: 0.55rem 0.875rem;
   background: var(--color-surface2);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -203,8 +203,8 @@
 
 .outdoorBtn {
   padding: 0.5rem 1rem;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   border: none;
   border-radius: $radius-sm;
   font-size: var(--text-base);
@@ -214,7 +214,7 @@
   white-space: nowrap;
   transition: background-color var(--dur-fast) var(--ease-out);
 
-  &:hover:not(:disabled) { background: var(--color-accent-hover); }
+  &:hover:not(:disabled) { background: var(--btn-primary-bg-hover); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -327,7 +327,7 @@
 }
 
 .dropdownPrice {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-success);
   white-space: nowrap;
   flex-shrink: 0;
@@ -409,7 +409,7 @@
 .margenOk {
   font-size: var(--text-base);
   color: var(--color-success);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Alerta margen bajo mínimo */
@@ -470,8 +470,8 @@
 .btnSolicitar {
   margin-top: 0.6rem;
   padding: 0.45rem 1rem;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   border: none;
   border-radius: $radius-sm;
   font-size: var(--text-sm);
@@ -480,7 +480,7 @@
   font-family: inherit;
   transition: $transition-fast;
 
-  &:hover { background: var(--color-accent-hover); }
+  &:hover { background: var(--btn-primary-bg-hover); }
 }
 
 .formSolicitud {
@@ -531,8 +531,8 @@
 
 .btnEnviarSolicitud {
   padding: 0.4rem 0.85rem;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   border: none;
   border-radius: $radius-sm;
   font-size: var(--text-sm);
@@ -542,7 +542,7 @@
   transition: $transition-fast;
 
   &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:hover:not(:disabled) { background: var(--color-accent-hover); }
+  &:hover:not(:disabled) { background: var(--btn-primary-bg-hover); }
 }
 
 /* Banner margen aprobado */
@@ -599,7 +599,7 @@
 }
 
 .medidaSep {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text2);
   font-size: var(--text-base);
   line-height: 1;
@@ -751,7 +751,7 @@
 
 .resumenTotal {
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text1);
   border-top: 1px solid var(--color-input-border);
   padding-top: 0.35rem;

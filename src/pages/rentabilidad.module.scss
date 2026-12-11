@@ -47,7 +47,7 @@
 
 .chartAnio {
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text1);
   min-width: 3.5rem;
   text-align: center;
@@ -122,8 +122,8 @@
 .sectionTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-md);
-  font-weight: 700;
+  font-size: var(--text-lg);
+  font-weight: 600;
   color: var(--color-text1);
 }
 
@@ -149,7 +149,7 @@
 
 .filtroLabel {
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text2);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -202,7 +202,7 @@
 .resumenGrupoTitulo {
   margin: 0 0 0.6rem;
   font-size: var(--text-2xs);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -227,7 +227,7 @@
 
 .resumenValor {
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text1);
   display: flex;
   align-items: baseline;
