@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-12-11T21:29:29.549Z",
+        "reason": "Fuente elegida por el usuario para el rediseño Ceniza (Urbanist + Instrument Sans)"
+      }
+    ]
+  }
+}
