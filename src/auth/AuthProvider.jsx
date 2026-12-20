@@ -6,12 +6,24 @@ import api from "../api/axios";
 // Cada 10 minutos con la pestaña abierta, un ping mantiene despierto el backend (Render duerme tras 15 min sin uso).
 const PING_MS = 10 * 60 * 1000;
 
+// Lee los datos del token. Es base64url en UTF-8: atob solo no basta, porque
+// falla con "-" y "_" y rompe las tildes. Si el token no se puede leer, no hay sesión.
+function leerToken(token) {
+  try {
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
 export default function AuthProvider({ children }) {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(() => {
     const token = localStorage.getItem("token");
-    return token ? JSON.parse(atob(token.split(".")[1])) : null;
+    return token ? leerToken(token) : null;
   });
 
   useEffect(() => {
