@@ -8,6 +8,8 @@ import ERPLayout from "../layouts/ERPLayout";
 import Dashboard from "../pages/Dashboard";
 import Clientes from "../pages/Clientes";
 import ActivarCuenta from "../pages/ActivarCuenta";
+import OlvideContrasena from "../pages/OlvideContrasena";
+import RestablecerContrasena from "../pages/RestablecerContrasena";
 import Usuarios from "../pages/Usuarios";
 import Productos from "../pages/Productos";
 import CotizacionesHistorial from "../pages/CotizacionesHistorial";
@@ -102,6 +104,8 @@ export default function AppRouter() {
       {/* ================= PÚBLICAS ================= */}
       <Route path="/erp" element={<Login />} />
       <Route path="/activar" element={<ActivarCuenta />} />
+      <Route path="/recuperar" element={<OlvideContrasena />} />
+      <Route path="/restablecer" element={<RestablecerContrasena />} />
       <Route path="/login" element={<Navigate to="/erp" replace />} />
       <Route path="/cotizador" element={<Navigate to="/erp" replace />} />
 

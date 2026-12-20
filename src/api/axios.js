@@ -23,7 +23,8 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // En el login un 401 es "contraseña incorrecta", no una sesión vencida.
+    if (error.response?.status === 401 && error.config?.url !== "/auth/login") {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       window.location.href = "/";

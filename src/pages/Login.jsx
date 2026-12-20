@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import api from "../api/axios";
 import useAuth from "../auth/useAuth";
@@ -101,6 +102,7 @@ export default function Login() {
           <button type="submit" className={styles.btnSubmit}>
             Iniciar Sesión
           </button>
+          <Link to="/recuperar" className={styles.enlace}>¿Olvidaste tu contraseña?</Link>
         </form>
       </div>
     </div>

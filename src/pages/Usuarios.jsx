@@ -111,7 +111,10 @@ export default function Usuarios() {
         if (form.password) payload.password = form.password;
         await updateUsuario(editId, payload);
       } else {
-        await createUsuario(payload);
+        const creado = await createUsuario(payload);
+        if (creado.correoEnviado === false) {
+          alert("El usuario se creó, pero el correo de invitación no se pudo enviar. Usa «Reinvitar» en unos minutos.");
+        }
       }
     } catch (err) {
       // Ej. "Ya existe un usuario con ese email": se avisa y el modal queda abierto.
