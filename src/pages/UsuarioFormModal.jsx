@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { X } from "lucide-react";
+import CampoPassword, { RequisitosPassword } from "../components/ui/CampoPassword";
 import styles from "../styles/formModal.module.scss";
 
 export default function UsuarioFormModal({ form, setForm, editId, onSubmit, onCancel }) {
@@ -64,13 +65,15 @@ export default function UsuarioFormModal({ form, setForm, editId, onSubmit, onCa
 
           {editId && (
             <div className={styles.formField}>
-              <label>Nueva contraseña</label>
-              <input
-                type="password"
+              <label htmlFor="usuario-password">Nueva contraseña</label>
+              <CampoPassword
+                id="usuario-password"
+                autoComplete="new-password"
                 placeholder="Dejar vacío para no cambiar"
-                value={form.password}
+                value={form.password ?? ""}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
               />
+              {form.password && <RequisitosPassword password={form.password} />}
             </div>
           )}
 

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { KeyRound, Eye, EyeOff, CheckCircle } from "lucide-react";
 import { cambiarPassword } from "../api/auth";
+import { RequisitosPassword } from "../components/ui/CampoPassword";
+import { passwordEsSegura, AVISO_PASSWORD_DEBIL } from "../utils/passwordSegura";
 import styles from "./CambiarContrasena.module.scss";
 
 export default function CambiarContrasena() {
@@ -20,8 +22,8 @@ export default function CambiarContrasena() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (form.nueva.length < 6) {
-      setError("La nueva contraseña debe tener al menos 6 caracteres.");
+    if (!passwordEsSegura(form.nueva)) {
+      setError(AVISO_PASSWORD_DEBIL);
       return;
     }
     if (form.nueva !== form.confirmar) {
@@ -61,34 +63,38 @@ export default function CambiarContrasena() {
 
         {error && <div className={styles.errorBanner}>{error}</div>}
 
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
           {[
             { name: "actual",    label: "Contraseña actual" },
             { name: "nueva",     label: "Nueva contraseña" },
             { name: "confirmar", label: "Confirmar nueva contraseña" },
           ].map(({ name, label }) => (
             <div className={styles.fieldGroup} key={name}>
-              <label className={styles.label}>{label}</label>
+              <label className={styles.label} htmlFor={`pw-${name}`}>{label}</label>
               <div className={styles.inputWrap}>
                 <input
                   className={styles.input}
                   type={mostrar[name] ? "text" : "password"}
+                  id={`pw-${name}`}
                   name={name}
+                  autoComplete={name === "actual" ? "current-password" : "new-password"}
+                  aria-describedby={name === "nueva" ? "requisitos-nueva" : undefined}
                   value={form[name]}
                   onChange={handleChange}
                   placeholder="••••••••"
                   required
-                  minLength={name === "actual" ? 1 : 6}
                 />
                 <button
                   type="button"
                   className={styles.eyeBtn}
                   onClick={() => toggle(name)}
-                  tabIndex={-1}
+                  aria-label={mostrar[name] ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-pressed={mostrar[name]}
                 >
                   {mostrar[name] ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
+              {name === "nueva" && <RequisitosPassword password={form.nueva} id="requisitos-nueva" />}
             </div>
           ))}
 

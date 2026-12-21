@@ -1,6 +1,8 @@
 import { useState } from "react";
 import api from "../api/axios";
 import { useSearchParams, useNavigate } from "react-router-dom";
+import CampoPassword, { RequisitosPassword } from "../components/ui/CampoPassword";
+import { passwordEsSegura, AVISO_PASSWORD_DEBIL } from "../utils/passwordSegura";
 import styles from "./Login.module.scss";
 
 export default function ActivarCuenta() {
@@ -11,19 +13,20 @@ export default function ActivarCuenta() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (password !== confirm) {
-      return alert("Las contraseñas no coinciden");
-    }
+    if (!passwordEsSegura(password)) return setError(AVISO_PASSWORD_DEBIL);
+    if (password !== confirm) return setError("Las contraseñas no coinciden.");
+    setError("");
     setLoading(true);
     try {
       await api.post("/auth/activar", { token, password });
       alert("Cuenta activada correctamente. Ahora puedes iniciar sesión.");
       navigate("/login");
     } catch (err) {
-      alert(err.response?.data?.message || "Error activando cuenta");
+      setError(err.response?.data?.message || "Error activando cuenta");
     } finally {
       setLoading(false);
     }
@@ -69,29 +72,32 @@ export default function ActivarCuenta() {
             <h1 className={styles.title}>Activa tu cuenta</h1>
             <p className={styles.subtitle}>Crea tu contraseña para empezar a usar el sistema</p>
 
-            <form className={styles.form} onSubmit={handleSubmit}>
+            <form className={styles.form} onSubmit={handleSubmit} noValidate>
               <div className={styles.field}>
-                <label>Nueva contraseña</label>
-                <input
-                  type="password"
+                <label htmlFor="nueva">Nueva contraseña</label>
+                <CampoPassword
+                  id="nueva"
+                  autoComplete="new-password"
                   placeholder="••••••••••••"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => { setPassword(e.target.value); setError(""); }}
+                  aria-describedby="requisitos-nueva"
                   required
-                  minLength={6}
                 />
+                <RequisitosPassword password={password} id="requisitos-nueva" />
               </div>
               <div className={styles.field}>
-                <label>Confirmar contraseña</label>
-                <input
-                  type="password"
+                <label htmlFor="confirmar">Confirmar contraseña</label>
+                <CampoPassword
+                  id="confirmar"
+                  autoComplete="new-password"
                   placeholder="••••••••••••"
                   value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
+                  onChange={(e) => { setConfirm(e.target.value); setError(""); }}
                   required
-                  minLength={6}
                 />
               </div>
+              {error && <p className={styles.error} role="alert">{error}</p>}
               <button type="submit" className={styles.btnSubmit} disabled={loading}>
                 {loading ? "Activando..." : "Activar cuenta"}
               </button>
