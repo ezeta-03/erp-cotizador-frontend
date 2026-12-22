@@ -135,7 +135,7 @@
   &:active { scale: 0.95; }
 }
 
-/* Logo de Netwise: morado sobre el header claro; blanco sobre la barra oscura */
+/* Logo de Netwise: morado sobre el header claro */
 .logoNetwise {
   height: 1.75rem;
   width: auto;
@@ -145,7 +145,7 @@
 
 .logoNetwiseLight {
   height: 1.5rem;
-  filter: none; /* sidebar clara: el logo morado va tal cual */
+  filter: brightness(0) invert(1); /* blanco sobre la barra oscura */
 }
 
 /* ── Shell: sidebar + contenido ── */
@@ -159,7 +159,7 @@
   display: none;
 }
 
-/* ── Sidebar: clara, el texto es el protagonista. Sin movimiento: el plegado y el menú móvil son instantáneos ── */
+/* ── Sidebar: oscura, el texto es el protagonista. Sin movimiento: el plegado y el menú móvil son instantáneos ── */
 .sidebar {
   width: 224px;
   flex-shrink: 0;
@@ -179,7 +179,6 @@
 }
 
 .sidebarLogo {
-  filter: brightness(0.2);
   height: 1.5rem;
   width: auto;
   object-fit: contain;
@@ -218,10 +217,10 @@
 
 .navIcon {
   flex-shrink: 0;
-  color: var(--color-text3);
+  color: var(--sidebar-text-muted);
 }
 
-/* Activo: gris tenue, texto fuerte y un punto de acento a la izquierda */
+/* Activo: casi negro, texto blanco y un punto de acento a la izquierda */
 .navItemActive {
   background: var(--sidebar-active-bg);
   color: var(--sidebar-active-text);
@@ -236,7 +235,7 @@
     height: 6px;
     margin-top: -3px;
     border-radius: 50%;
-    background: var(--color-accent);
+    background: var(--sidebar-accent);
     pointer-events: none;
   }
 
@@ -260,7 +259,7 @@
   min-width: 0;
   border-radius: var(--radius-md);
 
-  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+  &:focus-visible { outline: 2px solid var(--sidebar-accent); outline-offset: -2px; }
 }
 
 .navText {
@@ -278,14 +277,14 @@
   margin-right: 0.3rem;
   background: transparent;
   border: none;
-  color: var(--color-text3);
+  color: var(--sidebar-text-muted);
   cursor: pointer;
   border-radius: var(--radius-sm);
   flex-shrink: 0;
   transition: background-color 80ms, color 80ms;
 
   &:hover { background: var(--sidebar-hover); color: var(--sidebar-text-strong); }
-  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+  &:focus-visible { outline: 2px solid var(--sidebar-accent); outline-offset: -2px; }
 }
 
 .navChevronOpen {
@@ -325,7 +324,7 @@
   white-space: nowrap;
   border-radius: var(--radius-sm);
 
-  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+  &:focus-visible { outline: 2px solid var(--sidebar-accent); outline-offset: -2px; }
 }
 
 .navChildActive {
@@ -359,7 +358,7 @@
   svg { flex-shrink: 0; }
 
   &:hover { background: var(--sidebar-hover); color: var(--sidebar-text-strong); }
-  &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+  &:focus-visible { outline: 2px solid var(--sidebar-accent); outline-offset: -2px; }
 }
 
 /* ── Usuario (pie de la sidebar) ── */

@@ -3,6 +3,9 @@
   flex-direction: column;
   gap: 1rem;
   margin-bottom: 1.5rem;
+  padding: 0 2.5rem; /* mismo margen lateral que la página */
+
+  @media (max-width: 600px) { padding: 0 1rem; }
 }
 
 .kpis {

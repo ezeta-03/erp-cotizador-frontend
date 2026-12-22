@@ -36,31 +36,31 @@
   --radius-pill: 999px;
 
   /* ── Fondos ── */
-  --color-bg:       #ffffff;
+  --color-bg:       #eceff3; /* gris frío: las tarjetas blancas resaltan sobre él */
   --color-surface:  #ffffff;
-  --color-surface2: #faf7f4; /* neutro cálido: encabezados de tabla, hover de fila, pies */
-  --color-surface3: #ebe7e2;
+  --color-surface2: #f5f7f9; /* neutro frío: encabezados de tabla, hover de fila, pies */
+  --color-surface3: #e2e6ec;
 
-  /* ── Bordes: neutros cálidos (el naranja queda para acción y estado) ── */
-  --color-border:   #e8e3dd;
-  --color-border2:  #f1ede8;
+  /* ── Bordes: neutros fríos (el naranja queda para acción y estado) ── */
+  --color-border:   #dde1e8;
+  --color-border2:  #ebeef2;
   --radius-card:    var(--radius-lg);  /* tarjetas: 12px, con borde suave */
 
   /* ── Texto ── */
   --color-text1:    #1c2330;
   --color-text2:    #4a5263;
-  --color-text3:    #6b7480;
+  --color-text3:    #5f6874; /* legible (4.5:1) también sobre --color-bg */
   --color-on-accent: #ffffff; /* texto sobre rellenos de color */
 
   /* ── Inputs ── */
   --color-input-bg:     #ffffff;
-  --color-input-border: #d5cfc8;
+  --color-input-border: #c9cfd8;
 
   /* ── Acento de marca: naranja Zaazmago, reservado para acción y estado ── */
   --color-accent:       #f6671e;
   --color-accent-hover: #e0581a;
   --color-accent-light: #ffdece;
-  --color-accent-text:  #c24d00; /* naranja legible como texto sobre blanco */
+  --color-accent-text:  #b84900; /* naranja legible como texto sobre blanco y sobre --color-bg */
 
   /* ── Botón principal: grafito; el acento queda para estado, activo y gráficos ── */
   --btn-primary-bg:       #262b33;
@@ -118,15 +118,16 @@
   --color-hover-border: rgba(246, 103, 30, 0.28);
   --color-focus-ring:   rgba(246, 103, 30, 0.18);
 
-  /* ── Barra lateral (clara y neutra; el acento solo en el punto del ítem activo) ── */
-  --sidebar-bg:          var(--color-surface);
-  --sidebar-border:      var(--color-border);
-  --sidebar-text:        var(--color-text2);
-  --sidebar-text-muted:  var(--color-text3);
-  --sidebar-text-strong: var(--color-text1);
-  --sidebar-hover:       rgba(28, 35, 48, 0.04);
-  --sidebar-active-bg:   rgba(28, 35, 48, 0.06);
-  --sidebar-active-text: var(--color-text1);
+  /* ── Barra lateral (grafito, letras claras; el ítem activo va en casi negro con punto de acento) ── */
+  --sidebar-bg:          #262b33;
+  --sidebar-border:      #3a414c;
+  --sidebar-text:        #d0d5dd;
+  --sidebar-text-muted:  #a3abb8;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-hover:       rgba(255, 255, 255, 0.06);
+  --sidebar-active-bg:   #0d0f13;
+  --sidebar-active-text: #ffffff;
+  --sidebar-accent:      var(--color-accent);
 
   /* ── Movimiento: una sola curva y tres duraciones. Nunca `transition: all`. ── */
   --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);   /* entradas y respuestas a la mano */
@@ -150,7 +151,7 @@
   --font-display: "Poppins", system-ui, sans-serif;
   --font-body:    "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --color-bg:       #f7f7fb;
+  --color-bg:       #edebf5;
   --color-surface:  #ffffff;
   --color-surface2: #f2f1f8;
   --color-surface3: #e6e4f0;
@@ -159,7 +160,7 @@
 
   --color-text1: #16132b;
   --color-text2: #4a4760;
-  --color-text3: #6e6a85;
+  --color-text3: #666280;
   --color-input-border: #d3d0e0;
 
   --color-accent:       #7c3aed;
@@ -182,12 +183,13 @@
   --color-hover-border: rgba(124, 58, 237, 0.3);
   --color-focus-ring:   rgba(124, 58, 237, 0.18);
 
-  --sidebar-bg:          var(--color-surface);
-  --sidebar-border:      var(--color-border);
-  --sidebar-text:        var(--color-text2);
-  --sidebar-text-muted:  var(--color-text3);
-  --sidebar-text-strong: var(--color-text1);
-  --sidebar-hover:       rgba(22, 19, 43, 0.04);
-  --sidebar-active-bg:   rgba(22, 19, 43, 0.06);
-  --sidebar-active-text: var(--color-text1);
+  --sidebar-bg:          #241f3d;
+  --sidebar-border:      #39325a;
+  --sidebar-text:        #d6d2e6;
+  --sidebar-text-muted:  #aca6c6;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-hover:       rgba(255, 255, 255, 0.07);
+  --sidebar-active-bg:   #0e0b1c;
+  --sidebar-active-text: #ffffff;
+  --sidebar-accent:      #a78bfa;
 }
