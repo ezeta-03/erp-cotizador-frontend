@@ -13,6 +13,7 @@ import SelectBuscable from "../coomponents/SelectBuscable";
 import { cuentasSugeridas, getCuentasParaDocumentos } from "../api/cajaBancos";
 import { MARGEN_MINIMO, IGV_RATE } from "../config/negocio";
 import { soles } from "../utils/formato";
+import { margenDeItems } from "../utils/margenCotizacion";
 
 const nombreProducto = (p) => p?.nombre || p?.servicio || p?.material || "(sin nombre)";
 
@@ -52,7 +53,7 @@ function DecimalInput({ value, onChange, className, disabled, min = 0.01, placeh
   );
 }
 
-export default function CotizacionModal({ onClose, onSave, initialClienteId, initialItems, initialCondicion, initialCuentaIds = null, title, saveLabel, modulo, cotizacionId }) {
+export default function CotizacionModal({ onClose, onSave, initialClienteId, initialItems, initialCondicion, initialCuentaIds = null, initialConIgv = true, title, saveLabel, modulo, cotizacionId }) {
   // Netwise: servicios del catálogo Netwise a precio de lista (sin margen,
   // medidas ni adicionales).
   const esNetwise = modulo === "netwise";
@@ -83,7 +84,7 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
   const [inclInstalacion, setInclInstalacion] = useState(true);
 
   // IGV
-  const [conIgv, setConIgv] = useState(true);
+  const [conIgv, setConIgv] = useState(initialConIgv);
   // Condición de pago: se precarga con la del cliente y se puede cambiar.
   const [condicionPago, setCondicionPago] = useState(initialCondicion?.condicionPago || "CONTADO");
   const [diasCredito, setDiasCredito] = useState(initialCondicion?.diasCredito ?? "");
@@ -92,8 +93,11 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
   const [cuentasEmpresa, setCuentasEmpresa] = useState(null);
   const [cuentaIdsElegidas, setCuentaIdsElegidas] = useState(initialCuentaIds);
 
-  // Margen
-  const [margen, setMargen] = useState(esNetwise ? 0 : MARGEN_MINIMO);
+  // Margen: al re-enviar se parte del que tenía la cotización. Si no se puede
+  // recuperar (cambió el catálogo), empieza en el mínimo y se avisa.
+  const [margenOriginal] = useState(() => (cotizacionId && !esNetwise ? margenDeItems(initialItems || []) : null));
+  const margenPerdido = Boolean(cotizacionId) && !esNetwise && margenOriginal === null;
+  const [margen, setMargen] = useState(esNetwise ? 0 : margenOriginal ?? MARGEN_MINIMO);
   const margenBajoMinimo = !esNetwise && margen < MARGEN_MINIMO;
 
   // Solicitud de margen reducido
@@ -534,6 +538,15 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
                 )}
               </div>
             </div>
+            )}
+
+            {margenPerdido && (
+              <div className={styles.margenAlerta}>
+                <div className={styles.margenAlertaTexto}>
+                  <strong>Revisa el margen y el total</strong>
+                  <p>Los precios del catálogo cambiaron desde que se hizo esta cotización y no se pudo recuperar su margen.</p>
+                </div>
+              </div>
             )}
 
             {/* Banner de margen bajo (no aprobado) */}

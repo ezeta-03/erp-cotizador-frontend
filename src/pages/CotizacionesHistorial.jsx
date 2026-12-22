@@ -401,6 +401,7 @@ export default function CotizacionesHistorial({ modulo }) {
           initialItems={buildModalItems(cotizacionARenegociar)}
           initialCondicion={{ condicionPago: cotizacionARenegociar.condicionPago, diasCredito: cotizacionARenegociar.diasCredito }}
           initialCuentaIds={Array.isArray(cotizacionARenegociar.cuentasBancarias) ? cotizacionARenegociar.cuentasBancarias.map((c) => c.id) : null}
+          initialConIgv={cotizacionARenegociar.conIgv !== false}
           cotizacionId={cotizacionARenegociar.id}
           title="Re-enviar Cotización"
           saveLabel="Re-enviar Cotización"
