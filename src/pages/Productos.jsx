@@ -9,6 +9,7 @@ import {
   eliminarTodosProductos,
   updateTipoMedida,
 } from "../api/productos";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./productos.module.scss";
 import {
   Upload,
@@ -568,7 +569,7 @@ export default function Productos() {
       {/* ── Encabezado ── */}
       <div className={styles.header}>
         <div>
-          <h2 className={styles.title}>Productos</h2>
+          <h2 className={styles.title}>Productos<Ayuda pantalla="productos" /></h2>
           <p className={styles.subtitle}>
             {productos.length} producto{productos.length !== 1 ? "s" : ""} activo{productos.length !== 1 ? "s" : ""}
           </p>

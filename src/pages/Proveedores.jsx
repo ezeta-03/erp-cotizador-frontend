@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Plus, Edit2, Trash2, RefreshCw, X, FileText, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import useAuth from "../auth/useAuth";
 import DataTable from "../components/ui/DataTable";
+import Ayuda from "../components/ayuda/Ayuda";
 import dt from "../components/ui/DataTable.module.scss";
 import {
   getProveedores, createProveedor, updateProveedor, deleteProveedor, getAlertasPagos, getResumenPagos,
@@ -469,7 +470,7 @@ export default function Proveedores() {
       {/* Header */}
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Proveedores Outdoor</h1>
+          <h1 className={styles.title}>Proveedores Outdoor<Ayuda pantalla="proveedoresOutdoor" /></h1>
           <p className={styles.subtitle}>
             {loading ? "Cargando…" : q
               ? `${provFiltrados.length} de ${proveedores.length} proveedores`

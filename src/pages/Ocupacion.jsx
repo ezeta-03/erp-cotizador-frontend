@@ -6,6 +6,7 @@ import { getPaneles } from "../api/paneles";
 import { getClientes, createCliente } from "../api/clientes";
 import { getReservas, createReserva, updateReserva, deleteReserva } from "../api/reservas";
 import { getCotizaciones } from "../api/cotizaciones";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./ocupacion.module.scss";
 import { ESTADOS_PANEL, ESTADO_META, esEstadoExterno } from "../constants/estados";
 import { solesEntero } from "../utils/formato";
@@ -641,7 +642,7 @@ export default function Ocupacion() {
       {/* Header */}
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Ocupación de {seccion === "mupis" ? "Mupis" : "Paneles"}</h1>
+          <h1 className={styles.title}>Ocupación de {seccion === "mupis" ? "Mupis" : "Paneles"}<Ayuda pantalla="ocupacion" /></h1>
           <p className={styles.subtitle}>
             {loading ? "Cargando…" : `${reservasSeccion.filter(r => r.estado === "OCUPADO").length} contratos activos · ${panelesMostrados.length} ${seccion === "mupis" ? "mupis" : "paneles"}`}
           </p>

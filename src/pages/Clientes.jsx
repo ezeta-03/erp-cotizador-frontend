@@ -9,6 +9,7 @@ import {
   invitarCliente,
   getActividadClientes,
 } from "../api/clientes";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./clientes.module.scss";
 import DataTable, { TableToolbar } from "../components/ui/DataTable";
 import dt from "../components/ui/DataTable.module.scss";
@@ -186,7 +187,7 @@ export default function Clientes() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Clientes</h1>
+          <h1 className={styles.title}>Clientes<Ayuda pantalla="clientes" /></h1>
           <p className={styles.subtitle}>Gestión y control de clientes</p>
         </div>
         <div className={styles.headerActions}>

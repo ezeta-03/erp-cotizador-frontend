@@ -9,6 +9,7 @@ import {
   reinvitarUsuario,
   getUsuarioLog,
 } from "../api/usuarios";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./usuarios.module.scss";
 import DataTable, { TableToolbar } from "../components/ui/DataTable";
 import dt from "../components/ui/DataTable.module.scss";
@@ -171,7 +172,7 @@ export default function Usuarios() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Usuarios</h1>
+          <h1 className={styles.title}>Usuarios<Ayuda pantalla="usuarios" /></h1>
           <p className={styles.subtitle}>Gestión de accesos y roles del sistema</p>
         </div>
         <div className={styles.headerActions}>

@@ -10,6 +10,7 @@ import Spinner from "../coomponents/Spinner";
 import {
   getConfigRRHH, guardarConfigRRHH, getEmpleados, crearEmpleado, actualizarEmpleado, getAsistencia, importarAsistencia,
 } from "../api/rrhh";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./RRHH.module.scss";
 import PlanillaRRHH from "../components/rrhh/PlanillaRRHH";
 import SelectorMes from "../components/ui/SelectorMes";
@@ -32,7 +33,7 @@ export default function RRHH() {
       {ToastNode}
       <div className={styles.head}>
         <div>
-          <h1 className={styles.title}>Recursos humanos</h1>
+          <h1 className={styles.title}>Recursos humanos<Ayuda pantalla="rrhh" /></h1>
           <p className={styles.sub}>Asistencia del reloj, empleados y reglas de tardanza</p>
         </div>
         <div className={styles.tabs}>

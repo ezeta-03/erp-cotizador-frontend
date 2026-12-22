@@ -5,9 +5,11 @@ import { ArrowRight, ChevronLeft, ChevronRight, CircleHelp } from "lucide-react"
 import useAuth from "../../auth/useAuth";
 import useModulosHabilitados from "../../hooks/useModulosHabilitados";
 import Badge from "../ui/Badge";
-import { CONCEPTOS, PANTALLAS, PROCESO } from "./contenidoFinanzas";
+import { CONCEPTOS, PANTALLAS as FINANZAS, PROCESO } from "./contenidoFinanzas";
+import { PANTALLAS_OPERACION } from "./contenidoOperacion";
 import styles from "./Ayuda.module.scss";
 
+const PANTALLAS = { ...FINANZAS, ...PANTALLAS_OPERACION };
 const ANCHO = 340;
 const MARGEN = 12;
 

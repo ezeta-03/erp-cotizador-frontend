@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LayoutGrid, List, Plus, X, Download } from "lucide-react";
 import { getCotizaciones, getCotizacionById, renegociarCotizacion, getCotizacionLog } from "../api/cotizaciones";
 import { descargarPDFInteligente } from "../api/pdf";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./cotizacionesHistorial.module.scss";
 import DataTable from "../components/ui/DataTable";
 import dt from "../components/ui/DataTable.module.scss";
@@ -214,7 +215,7 @@ export default function CotizacionesHistorial({ modulo }) {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Cotizaciones</h1>
+          <h1 className={styles.title}>Cotizaciones<Ayuda pantalla="cotizaciones" /></h1>
           <p className={styles.subtitle}>{SUBTITULOS[modulo] || "Historial de cotizaciones emitidas"}</p>
         </div>
         <div className={styles.headerActions}>

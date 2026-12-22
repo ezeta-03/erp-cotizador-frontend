@@ -12,6 +12,7 @@ import {
 } from "../api/almacen";
 import { getClientes } from "../api/clientes";
 import { getProyectos, getProyectosExternos } from "../api/proyectos";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./almacen.module.scss";
 import { useToast } from "../coomponents/Toast";
 import ProveedoresItemDrawer from "../coomponents/ProveedoresItemDrawer";
@@ -888,7 +889,7 @@ export default function Almacen() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Almacén</h1>
+          <h1 className={styles.title}>Almacén<Ayuda pantalla="almacen" /></h1>
           <p className={styles.subtitle}>
             {loading ? "Cargando…" : `${items.length} ítem${items.length !== 1 ? "s" : ""} en catálogo · Valor del inventario ${fmtMoney(valorInventario(items))}`}
           </p>

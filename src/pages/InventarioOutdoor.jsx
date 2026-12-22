@@ -7,6 +7,7 @@ import {
   getPaneles, createPanel, updatePanel,
   deletePanel, importarPaneles,
 } from "../api/paneles";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./paneles.module.scss";
 import { EstadoBadge } from "../components/ui";
 import DataTable from "../components/ui/DataTable";
@@ -441,7 +442,7 @@ export default function InventarioOutdoor({ tipo }) {
       {/* Header */}
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>{cfg.titulo}</h1>
+          <h1 className={styles.title}>{cfg.titulo}<Ayuda pantalla="inventarioOutdoor" /></h1>
           <p className={styles.subtitle}>{loading ? "Cargando…" : conteo}</p>
         </div>
         <div className={styles.headerActions}>

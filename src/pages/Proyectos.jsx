@@ -6,6 +6,7 @@ import { getUsuarios } from "../api/usuarios";
 import { getClientes } from "../api/clientes";
 import PresupuestoProyectoModal from "./PresupuestoProyectoModal";
 import CatalogoPartidasModal from "./CatalogoPartidasModal";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./proyectos.module.scss";
 import DataTable from "../components/ui/DataTable";
 
@@ -489,7 +490,7 @@ export default function Proyectos() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}><Briefcase size={26} style={{ verticalAlign: "-4px", marginRight: 8 }} />Proyectos</h1>
+          <h1 className={styles.title}><Briefcase size={26} style={{ verticalAlign: "-4px", marginRight: 8 }} />Proyectos<Ayuda pantalla="proyectos" /></h1>
           <p className={styles.subtitle}>Se crean en cualquier momento, a la par de las cotizaciones — Almacén va sumando lo que les asigna.</p>
         </div>
         {puedeCrear && (

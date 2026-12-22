@@ -10,6 +10,7 @@ import {
   updateReservaPrecioMensual,
 } from "../api/rentabilidad";
 import { getEventosProduccion, crearEventoProduccion, eliminarEventoProduccion } from "../api/eventosProduccion";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./rentabilidad.module.scss";
 import DataTable from "../components/ui/DataTable";
 import { soles } from "../utils/formato";
@@ -752,7 +753,7 @@ export default function Rentabilidad() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Rentabilidad de Paneles y Mupis</h1>
+          <h1 className={styles.title}>Rentabilidad de Paneles y Mupis<Ayuda pantalla="rentabilidad" /></h1>
           <p className={styles.subtitle}>Paneles y Mupis por separado, y un resumen combinado con la evolución mensual</p>
         </div>
         <button className={styles.btnOutline} onClick={cargar} title="Actualizar"><RefreshCw size={16} /></button>

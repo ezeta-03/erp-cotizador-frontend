@@ -8,6 +8,7 @@ import { useToast } from "../coomponents/Toast";
 import Spinner from "../coomponents/Spinner";
 import OrdenCompraDrawer from "../coomponents/OrdenCompraDrawer";
 import { ESTADO_OC, ESTADO_PAGO_OC } from "../constants/compras";
+import Ayuda from "../components/ayuda/Ayuda";
 import styles from "./cuentas.module.scss";
 
 const PROPUESTOS = 3;
@@ -131,7 +132,7 @@ export default function Compras() {
       <div className={styles.container}>
         <div className={styles.header}>
           <div>
-            <h2 className={styles.heading}>Compras</h2>
+            <h2 className={styles.heading}>Compras<Ayuda pantalla="compras" /></h2>
             <p className={styles.subtitle}>Órdenes de compra con validación de Finanzas, recepción en almacén y pago vía Por pagar</p>
           </div>
           <div className={styles.acciones}>
