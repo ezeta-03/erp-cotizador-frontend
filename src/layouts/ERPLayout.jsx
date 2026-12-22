@@ -112,14 +112,14 @@ function buildMenuRol(role) {
       item("Contraseña", "perfil", KeyRound),
     ];
   }
-  // Ventas y Contable comparten menú, salvo Finanzas (solo Contable: vender y
+  // Ventas y Contable comparten menú, salvo Finanzas y RRHH (solo Contable: vender y
   // facturar quedan separados). El Admin decide qué módulos ve cada rol
   // (Usuarios → Módulos por rol).
   if (role === "ventas" || role === "contable") {
     return [
       item("Dashboard", "dashboard", BarChart3),
       item("Clientes", "clientes", UserCircle),
-      ...(role === "contable" ? [carpeta("Finanzas", Landmark, "finanzas", FINANZAS_CHILDREN)] : []),
+      ...(role === "contable" ? [carpeta("Finanzas", Landmark, "finanzas", FINANZAS_CHILDREN), item("RRHH", "rrhh", IdCard)] : []),
       item("Almacén", "almacen", Boxes),
       item("Compras", "compras", ShoppingCart),
       item("Proyectos", "proyectos", Briefcase),

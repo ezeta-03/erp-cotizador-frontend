@@ -10,6 +10,8 @@ export const MODULO_LABEL = {
   "caja-bancos": "Caja y Bancos",
   "libro-mayor": "Libro Mayor",
   "flujo-efectivo": "Flujo de Efectivo",
+  reportes: "Reportes",
+  rrhh: "RRHH",
   almacen: "Almacén",
   compras: "Compras",
   proyectos: "Proyectos",
