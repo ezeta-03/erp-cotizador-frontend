@@ -22,7 +22,7 @@
   transition: $transition-smooth;
   white-space: nowrap;
 
-  &:hover { border-color: $text-slate-400; background: $bg-slate-50; }
+  &:hover { border-color: $text-slate-400; background: $bg-slate-100; }
   &:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
   &.active {
