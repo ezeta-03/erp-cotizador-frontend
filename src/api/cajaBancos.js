@@ -33,6 +33,13 @@ export const getCuentasParaDocumentos = async () => {
   return data;
 };
 
+// Cuentas de una cotización llevadas a su comprobante: la de detracciones va solo si el
+// comprobante la tiene (misma regla que el backend).
+export const ajustarCuentaDetraccion = (ids, cuentas, conDetraccion) => {
+  const deDetraccion = cuentas.filter((c) => c.tipo === "DETRACCIONES").map((c) => c.id);
+  return [...ids.filter((id) => !deDetraccion.includes(id)), ...(conDetraccion ? deDetraccion : [])];
+};
+
 // Precarga: las de la moneda del documento y la de detracciones si corresponde
 // (misma regla que el backend).
 export const cuentasSugeridas = (cuentas, { moneda = "PEN", conDetraccion = false } = {}) =>

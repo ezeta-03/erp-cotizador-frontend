@@ -5,7 +5,8 @@ import {
   consultarDocumento, emitirComprobanteManual, getBorradorCotizacion, getOpcionesComprobante, getTipoCambio,
 } from "../api/comprobantes";
 import { IGV_RATE } from "../config/negocio";
-import { cuentasSugeridas, getCuentasParaDocumentos } from "../api/cajaBancos";
+import { r2, totalesDe } from "../utils/importes";
+import { ajustarCuentaDetraccion, cuentasSugeridas, getCuentasParaDocumentos } from "../api/cajaBancos";
 import CuentasBancariasPicker from "./CuentasBancariasPicker";
 import { monto, soles } from "../utils/formato";
 import fd from "./finanzasDrawer.module.scss";
@@ -15,7 +16,6 @@ const UNIDADES = [
   ["NIU", "Unidad"], ["ZZ", "Servicio"], ["MTK", "m²"], ["MTR", "Metro"], ["KGM", "Kg"],
 ];
 
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const itemVacio = () => ({ cantidad: "1", unidad: "NIU", descripcion: "", valorUnitario: "" });
 const esRuc = (doc) => /^(10|15|16|17|20)\d{9}$/.test(String(doc || "").trim());
 
@@ -40,6 +40,8 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
   const [items, setItems] = useState([itemVacio()]);
   const [formaPago, setFormaPago] = useState("CONTADO");
   const [cuotas, setCuotas] = useState([]);
+  // Mientras nadie escriba un monto, las cuotas siguen al neto en partes iguales.
+  const [cuotasManuales, setCuotasManuales] = useState(false);
   // Días de crédito pactados (cotización o cliente): fijan el vencimiento sugerido.
   const [diasCredito, setDiasCredito] = useState(null);
   // null = automática (factura > monto mínimo); true/false = elegida por el usuario
@@ -53,6 +55,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
   // cotización o las de la moneda, más la de detracciones si aplica).
   const [cuentasEmpresa, setCuentasEmpresa] = useState(null);
   const [cuentaIdsElegidas, setCuentaIdsElegidas] = useState(null);
+  const [cuentaIdsCotizacion, setCuentaIdsCotizacion] = useState(null);
   const [emitiendo, setEmitiendo] = useState(false);
   const [error, setError] = useState(null);
 
@@ -65,6 +68,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
     setItems([itemVacio()]);
     setFormaPago("CONTADO");
     setCuotas([]);
+    setCuotasManuales(false);
     setDiasCredito(null);
     setAplicarDetraccion(null);
     setMoneda("PEN");
@@ -75,6 +79,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
     setError(null);
     setCotizacion(null);
     setCuentaIdsElegidas(null);
+    setCuentaIdsCotizacion(null);
 
     let vigente = true;
     setCargando(true);
@@ -87,9 +92,9 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
         if (!vigente) return;
         setOpciones(ops);
         setCuentasEmpresa(cuentas);
-        if (borrador?.cuentaBancariaIds?.length) setCuentaIdsElegidas(borrador.cuentaBancariaIds);
+        if (borrador?.cuentaBancariaIds?.length) setCuentaIdsCotizacion(borrador.cuentaBancariaIds);
         if (borrador) {
-          setCotizacion({ ...borrador.cotizacion, puedeFactura: borrador.puedeFactura });
+          setCotizacion({ ...borrador.cotizacion, puedeFactura: borrador.puedeFactura, numDoc: borrador.cliente.numDoc || "", nombreCliente: borrador.cliente.nombre });
           setAgenteRetencion(borrador.agenteRetencion);
           setTipo(borrador.puedeFactura ? tipoInicial : "BOLETA");
           setCliente({ numDoc: borrador.cliente.numDoc || "", nombre: borrador.cliente.nombre || "", direccion: borrador.cliente.direccion || "" });
@@ -109,9 +114,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
   // En dólares: topes de S/ 700 y detracción en soles (tipo de cambio venta SUNAT);
   // total, neto y cuotas en dólares.
   const totales = useMemo(() => {
-    const valorVenta = r2(items.reduce((a, it) => a + r2((Number(it.cantidad) || 0) * (Number(it.valorUnitario) || 0)), 0));
-    const igv = r2(valorVenta * IGV_RATE);
-    const total = r2(valorVenta + igv);
+    const { valorVenta, igv, total } = totalesDe(items.map((it) => r2((Number(it.cantidad) || 0) * (Number(it.valorUnitario) || 0))));
     const totalSoles = moneda === "USD" ? r2(total * (tipoCambio?.venta || 0)) : total;
     const superaMinimo = tipo === "FACTURA" && totalSoles > (opciones?.detraccion.montoMinimo ?? 700);
     const aplica = superaMinimo && (aplicarDetraccion ?? true);
@@ -125,6 +128,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
   }, [items, tipo, opciones, aplicarDetraccion, datosCodigo, moneda, tipoCambio, agenteRetencion]);
   const M = (v) => monto(v, moneda);
   const cuentaIds = cuentaIdsElegidas
+    ?? (cuentasEmpresa && cuentaIdsCotizacion ? ajustarCuentaDetraccion(cuentaIdsCotizacion, cuentasEmpresa, totales.aplica) : null)
     ?? (cuentasEmpresa ? cuentasSugeridas(cuentasEmpresa, { moneda, conDetraccion: totales.aplica }) : []);
 
   // Las cotizaciones están en soles: al cambiar de moneda sus precios se convierten
@@ -143,8 +147,10 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
     }
     setMoneda(m);
     setCuotas([]);
+    setCuotasManuales(false);
     setFormaPago("CONTADO");
     setCuentaIdsElegidas(null);
+    setCuentaIdsCotizacion(null);
     if (cotizacion && tc?.venta) {
       const convertir = (v) => String(m === "USD" ? Number((v / tc.venta).toFixed(4)) : r2(v * tc.venta));
       setItems((prev) => prev.map((it) => ({ ...it, valorUnitario: convertir(Number(it.valorUnitario) || 0) })));
@@ -157,14 +163,24 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
     setDiasCredito(condicion.diasCredito || 30);
     setFormaPago("CREDITO");
     setCuotas([]);
+    setCuotasManuales(false);
   }
 
-  // Crédito sin cuotas aún (recién precargado): una sola cuota por el neto.
+  // Cuotas automáticas: una por el neto (o las que haya, en partes iguales) y se
+  // recalculan si cambian los ítems o la detracción. La última absorbe los céntimos.
   useEffect(() => {
-    if (formaPago === "CREDITO" && cuotas.length === 0 && totales.neto > 0) {
-      setCuotas([{ monto: String(totales.neto), fechaVencimiento: enDias(diasCredito || 30) }]);
-    }
-  }, [formaPago, cuotas.length, totales.neto, diasCredito]);
+    if (formaPago !== "CREDITO" || cuotasManuales || !(totales.neto > 0)) return;
+    setCuotas((prev) => {
+      const lista = prev.length ? prev : [{ fechaVencimiento: enDias(diasCredito || 30) }];
+      const parte = r2(totales.neto / lista.length);
+      return lista.map((q, i) => ({
+        ...q, monto: String(i === lista.length - 1 ? r2(totales.neto - parte * (lista.length - 1)) : parte),
+      }));
+    });
+  }, [formaPago, cuotasManuales, cuotas.length, totales.neto, diasCredito]);
+
+  // El aviso de un intento anterior se quita al corregir el formulario.
+  useEffect(() => { setError(null); }, [items, cuotas, tipo, formaPago, aplicarDetraccion, codigoDetraccion, cliente]);
 
   const sumaCuotas = r2(cuotas.reduce((a, q) => a + (Number(q.monto) || 0), 0));
   const facturaSinRuc = tipo === "FACTURA" && cliente.numDoc && !esRuc(cliente.numDoc);
@@ -191,21 +207,10 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
   const cambiarItem = (i, campo, valor) =>
     setItems((prev) => prev.map((it, j) => (j === i ? { ...it, [campo]: valor } : it)));
 
-  const cambiarFormaPago = (fp) => {
-    setFormaPago(fp);
-    if (fp === "CREDITO" && cuotas.length === 0) {
-      setCuotas([{ monto: String(totales.neto), fechaVencimiento: enDias(diasCredito || 30) }]);
-    }
-  };
-
-  // Reparte el neto pendiente en partes iguales (la última absorbe los céntimos).
-  const repartirCuotas = () => {
-    const n = cuotas.length || 1;
-    const parte = r2(totales.neto / n);
-    setCuotas((prev) => (prev.length ? prev : [{ fechaVencimiento: enDias(diasCredito || 30) }]).map((q, i) => ({
-      ...q, monto: String(i === n - 1 ? r2(totales.neto - parte * (n - 1)) : parte),
-    })));
-  };
+  // Diferencias con la cotización que conviene confirmar antes de emitir.
+  const totalConIgv = cotizacion && !cotizacion.conIgv ? totalesDe([cotizacion.total]).total : null;
+  const soloFaltaIgv = totalConIgv !== null && Math.abs(totales.totalSoles - totalConIgv) <= (moneda === "USD" ? 1 : 0.009);
+  const otroDocumento = cotizacion?.numDoc && cliente.numDoc && cliente.numDoc !== cotizacion.numDoc;
 
   const emitir = async () => {
     setError(null);
@@ -254,6 +259,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
       title={tipo === "FACTURA" ? "Nueva factura" : "Nueva boleta"}
       footer={
         <>
+          {error && <div role="alert" className={`${fd.aviso} ${fd.avisoError} ${fd.avisoPie}`}>{error}</div>}
           <Button variant="ghost" onClick={onClose}>Cancelar</Button>
           <Button onClick={emitir} loading={emitiendo} disabled={cargando || facturaSinRuc}>Emitir a SUNAT</Button>
         </>
@@ -288,6 +294,11 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
           <Button variant="secondary" icon={Search} loading={buscando} onClick={buscar}>Buscar en SUNAT</Button>
         </div>
         {advertencia && <div className={`${fd.aviso} ${fd.avisoError}`}>⚠ {advertencia}</div>}
+        {otroDocumento && (
+          <div className={`${fd.aviso} ${fd.avisoAlerta}`}>
+            Este documento no es el del cliente de la cotización ({cotizacion.nombreCliente}, {cotizacion.numDoc}). Confírmalo antes de emitir.
+          </div>
+        )}
         <Field label="Razón social / Nombre" value={cliente.nombre} onChange={(e) => setCliente((c) => ({ ...c, nombre: e.target.value }))} />
         <Field label="Dirección" value={cliente.direccion} onChange={(e) => setCliente((c) => ({ ...c, direccion: e.target.value }))} />
 
@@ -353,8 +364,10 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
           )}
         </div>
         {cotizacion && Math.abs(totales.totalSoles - cotizacion.total) > (moneda === "USD" ? 1 : 0.009) && (
-          <div className={fd.aviso}>
-            El total ({soles(totales.totalSoles)}) es distinto al de la cotización ({soles(cotizacion.total)}).
+          <div className={`${fd.aviso} ${fd.avisoAlerta}`}>
+            {soloFaltaIgv
+              ? `La cotización se aprobó sin IGV por ${soles(cotizacion.total)}. El comprobante suma el ${IGV_RATE * 100} % de IGV (${soles(r2(totalConIgv - cotizacion.total))}): el cliente pagará ${soles(totales.totalSoles)}. Confirma que lo sepa.`
+              : `El total (${soles(totales.totalSoles)}) es distinto al de la cotización (${soles(cotizacion.total)}).`}
           </div>
         )}
         {totales.retencion > 0 && (
@@ -383,7 +396,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
 
         {tipo === "FACTURA" && (
           <div className={fd.pilaChica}>
-            <Field as="select" label="Forma de pago" ayuda="formaPago" value={formaPago} onChange={(e) => cambiarFormaPago(e.target.value)}
+            <Field as="select" label="Forma de pago" ayuda="formaPago" value={formaPago} onChange={(e) => setFormaPago(e.target.value)}
               hint={diasCredito ? `Condición pactada: crédito a ${diasCredito} días` : undefined}>
               <option value="CONTADO">Contado</option>
               <option value="CREDITO">Crédito</option>
@@ -394,7 +407,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
                   <div key={i} className={fd.fila}>
                     <span className={fd.cuotaEtiqueta}>Cuota {i + 1}</span>
                     <input className={fd.inputCelda} type="number" step="any" value={q.monto}
-                      onChange={(e) => setCuotas((p) => p.map((x, j) => (j === i ? { ...x, monto: e.target.value } : x)))} />
+                      onChange={(e) => { setCuotasManuales(true); setCuotas((p) => p.map((x, j) => (j === i ? { ...x, monto: e.target.value } : x))); }} />
                     <input className={fd.inputCelda} type="date" value={q.fechaVencimiento}
                       onChange={(e) => setCuotas((p) => p.map((x, j) => (j === i ? { ...x, fechaVencimiento: e.target.value } : x)))} />
                     <Button size="sm" variant="ghost" icon={Trash2} aria-label="Quitar cuota" disabled={cuotas.length === 1}
@@ -404,7 +417,7 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
                 <div className={fd.filaWrap}>
                   <Button size="sm" variant="ghost" icon={Plus}
                     onClick={() => setCuotas((p) => [...p, { monto: "0", fechaVencimiento: enDias(diasCredito || 30) }])}>Agregar cuota</Button>
-                  <Button size="sm" variant="ghost" onClick={repartirCuotas}>Repartir neto en partes iguales</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setCuotasManuales(false)}>Repartir neto en partes iguales</Button>
                   <span className={`${fd.cuotaSuma} ${Math.abs(sumaCuotas - totales.neto) > 0.009 ? fd.cuotaDescuadre : ""}`}>
                     Cuotas: {M(sumaCuotas)} de {M(totales.neto)}
                   </span>
@@ -417,8 +430,6 @@ export default function NuevaFacturaDrawer({ open, onClose, onEmitido, showToast
         <CuentasBancariasPicker cuentas={cuentasEmpresa} value={cuentaIds} onChange={setCuentaIdsElegidas} />
 
         <Field as="textarea" label="Observación (uso interno)" rows={2} value={observacion} onChange={(e) => setObservacion(e.target.value)} />
-
-        {error && <div className={`${fd.aviso} ${fd.avisoError}`}>{error}</div>}
       </div>
       )}
     </Drawer>

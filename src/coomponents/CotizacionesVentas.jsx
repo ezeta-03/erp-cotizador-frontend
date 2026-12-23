@@ -73,7 +73,7 @@ export default function CotizacionesVentas() {
 
   const filtradas = cotizaciones.filter((c) => {
     const matchEstado = filtroEstado === "TODAS" || c.estado === filtroEstado;
-    const matchCliente = !filtroCliente || c.cliente?.nombreComercial?.toLowerCase().includes(filtroCliente.toLowerCase());
+    const matchCliente = !filtroCliente || `${c.numero} ${c.cliente?.nombreComercial ?? ""}`.toLowerCase().includes(filtroCliente.trim().toLowerCase());
     const matchVendedor = !filtroVendedor || c.usuario?.nombre?.toLowerCase().includes(filtroVendedor.toLowerCase());
     return matchEstado && matchCliente && matchVendedor;
   });
@@ -119,7 +119,7 @@ export default function CotizacionesVentas() {
 
       <DataTable
         rows={filtradas}
-        search={{ value: filtroCliente, onChange: setFiltroCliente, placeholder: "Buscar por cliente…" }}
+        search={{ value: filtroCliente, onChange: setFiltroCliente, placeholder: "Buscar por número o cliente…" }}
         filters={[
           {
             label: "Estado", value: filtroEstado, onChange: setFiltroEstado,
@@ -152,7 +152,7 @@ export default function CotizacionesVentas() {
             ),
           },
           {
-            key: "sol", label: "Portal SOL", width: "170px",
+            key: "sol", label: "Portal SOL", width: "200px",
             render: (c) => (
               <button
                 className={styles.btnFacturar}

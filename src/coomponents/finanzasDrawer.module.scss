@@ -75,6 +75,8 @@
 
   svg { flex-shrink: 0; margin-top: 2px; }
 }
+/* Error de emisión junto a los botones: siempre a la vista. */
+.avisoPie { flex: 1; text-align: left; }
 .avisoError { color: var(--badge-red-text); background: var(--color-danger-bg); }
 .avisoAlerta { color: var(--badge-yellow-text); background: var(--color-warning-bg); }
 

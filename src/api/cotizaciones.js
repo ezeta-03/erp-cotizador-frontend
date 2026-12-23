@@ -11,13 +11,6 @@ export const getCotizaciones = async () => {
   return data;
 };
 
-// ADMIN / CONTABLE → marcar como facturada una cotización aprobada
-// comprobanteExterno: n.° de la factura emitida fuera del ERP (p. ej. "E001-1042")
-export const facturarCotizacion = async (id, comprobanteExterno) => {
-  const { data } = await api.post(`/cotizaciones/${id}/facturar`, { comprobanteExterno });
-  return data;
-};
-
 // Obtener cotización específica por ID
 export const getCotizacionById = async (id) => {
   const { data } = await api.get(`/cotizaciones/${id}`);

@@ -11,7 +11,8 @@ import CotizacionPDFPreview from "../coomponents/CotizacionPDFPreview";
 import CuentasBancariasPicker from "../coomponents/CuentasBancariasPicker";
 import SelectBuscable from "../coomponents/SelectBuscable";
 import { cuentasSugeridas, getCuentasParaDocumentos } from "../api/cajaBancos";
-import { MARGEN_MINIMO, IGV_RATE } from "../config/negocio";
+import { MARGEN_MINIMO } from "../config/negocio";
+import { r2, totalesDe } from "../utils/importes";
 import { soles } from "../utils/formato";
 import { margenDeItems } from "../utils/margenCotizacion";
 
@@ -175,7 +176,7 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
         precioBase,
         precio,
         subtotalBase: parseFloat((precioBase * item.cantidad).toFixed(2)),
-        subtotal: parseFloat((precio * item.cantidad).toFixed(2)),
+        subtotal: r2(precio * item.cantidad),
       };
     });
 
@@ -196,7 +197,7 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
       precioBase,
       precio,
       subtotalBase: parseFloat((precioBase * item.cantidad).toFixed(2)),
-      subtotal: parseFloat((precio * item.cantidad).toFixed(2)),
+      subtotal: r2(precio * item.cantidad),
     };
   };
 
@@ -260,7 +261,7 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
       cantidad,
       descripcion,
       subtotalBase: parseFloat((precio * cantidad).toFixed(2)),
-      subtotal: parseFloat((precio * (1 + margen / 100) * cantidad).toFixed(2)),
+      subtotal: r2(parseFloat((precio * (1 + margen / 100)).toFixed(2)) * cantidad),
       adicionales: [],
       esOutdoor: true,
     });
@@ -330,7 +331,7 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
       const next = [...prev];
       const item = { ...next[idx], cantidad: value };
       item.subtotalBase = parseFloat((item.precioBase * value).toFixed(2));
-      item.subtotal = parseFloat((item.precio * value).toFixed(2));
+      item.subtotal = r2(item.precio * value);
       next[idx] = item;
       return next;
     });
@@ -338,10 +339,9 @@ export default function CotizacionModal({ onClose, onSave, initialClienteId, ini
 
   // ── Totales ────────────────────────────────────────────────────────────────
   const totalBase = parseFloat(items.reduce((s, i) => s + (i.subtotalBase ?? i.subtotal), 0).toFixed(2));
-  const margenMonto = parseFloat((totalBase * margen / 100).toFixed(2));
-  const valorVenta = parseFloat((totalBase + margenMonto).toFixed(2));
-  const igvMonto = parseFloat((conIgv ? valorVenta * IGV_RATE : 0).toFixed(2));
-  const totalFinal = parseFloat((valorVenta + igvMonto).toFixed(2));
+  // Se suman los importes de línea, igual que el backend y la factura.
+  const { valorVenta, igv: igvMonto, total: totalFinal } = totalesDe(items.map((i) => i.subtotal), conIgv);
+  const margenMonto = r2(valorVenta - totalBase);
 
   const cuentaIds = cuentaIdsElegidas ?? (cuentasEmpresa ? cuentasSugeridas(cuentasEmpresa, { moneda: "PEN", conDetraccion: totalFinal > 700 }) : []);
 

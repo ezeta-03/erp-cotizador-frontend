@@ -37,6 +37,9 @@ export default function MiCotizacion() {
 
   const ultimaId = cotizaciones.length > 0 ? Math.max(...cotizaciones.map((c) => c.id)) : null;
 
+  // Aprobar está dentro de la vista: una pendiente siempre se puede abrir, aunque haya otra más nueva.
+  const puedeVer = (c) => c.id === ultimaId || c.estado === "PENDIENTE";
+
   const filtradas = cotizaciones.filter(
     (c) => filtroEstado === "TODAS" || c.estado === filtroEstado
   );
@@ -131,8 +134,8 @@ export default function MiCotizacion() {
               <button
                 className={styles.btnOutline}
                 onClick={() => { setSelected(c); setComentario(""); }}
-                disabled={c.id !== ultimaId}
-                title={c.id !== ultimaId ? "Solo puedes ver la última cotización" : ""}
+                disabled={!puedeVer(c)}
+                title={puedeVer(c) ? "" : "Solo puedes ver la última cotización y las que esperan tu respuesta"}
               >
                 Ver
               </button>

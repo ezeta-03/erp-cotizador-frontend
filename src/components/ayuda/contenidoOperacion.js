@@ -63,7 +63,7 @@ export const PANTALLAS_OPERACION = {
       { id: "cliente", titulo: "El cliente no puede aprobar", bloques: [
         { lista: [
           "Revisa en Clientes que su portal esté activo.",
-          "Comprueba que sea su última cotización: solo puede abrir esa.",
+          "Comprueba que sea su última cotización o una pendiente de respuesta: solo puede abrir esas.",
         ] },
         { ir: "clientes", etiqueta: "Ir a Clientes" },
       ] },
